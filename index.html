@@ -296,6 +296,13 @@ footer p,footer h2{margin-bottom:1.35vh}
 #modal.v3 #vQueue[aria-pressed=true]{color:#132241;background:#80e8ca}
 .routeCard{padding:10px 0;color:#a5fbe5}
 @media(max-width:660px),(max-height:530px){.gateLabel{font-size:11px;padding:5px 7px;max-width:36%;border-radius:9px}.gateLabel span{font-size:8px;letter-spacing:.6px}.gateLabel strong{font-size:11px}}
+#modal.v3 .reader{border:1px solid #43577e;border-radius:13px;background:#121b36;padding:10px 12px;margin:12px 0}
+#modal.v3 .readerBar{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+#modal.v3 .readerBar .readPlay{background:#85eacb;color:#101c38;padding:9px 14px;flex:1;white-space:nowrap}
+#modal.v3 .readerBar .readPlay[aria-pressed=true]{background:#ffd268}
+#modal.v3 .readerBar select{font:inherit;background:#253659;color:#f5f7ff;padding:7px 10px;border:1px solid #7489bb;border-radius:10px;cursor:pointer;min-width:120px}
+#modal.v3 .readInfo{margin-top:8px;color:#bfcce6;font-size:13px;line-height:1.3}
+@media(max-width:390px){#modal.v3 .readerBar select{flex:1}}
 </style>
 <section id=home><div id=hero><canvas id=art></canvas><button type="button" class="location" id="viewHome"></button><header><span id="byline">A game by Keith Punches</span><button id="logout" hidden>Sign out</button><button id=sound aria-label="Toggle sound"></button><button hidden id=guideHome aria-label="My guide"></button><button hidden id=saved aria-label="Bookmarks"></button></header><h1>Success <span>Prep Park</span></h1></div>
 <footer><p><b class="introHero">Build your own mock interview</b>Guide Nim past the clocks and open scrolls to learn what interviewers look for. Choose <b>Add to My Interview</b> to mix topics. Blue takes you back anytime. Collect eight scrolls to open the green gate. Review your picks in <b>My Interview</b> and start when you’re ready. Score <b>70%</b> to graduate.</p><form id="entry"><h2>Ready to enter the park?</h2>
@@ -4677,6 +4684,7 @@ function pH(t,gate=false) {
     (jl = new Set()),
     (Nf = $c = hH = jy = 0),
     (Mg = 3),
+    releaseChase(3),pursuit.next=Math.random()<.5?0:3,
     fH(),
     sH(ZA),
     zy());
@@ -4803,7 +4811,7 @@ function X5() {
         [
           [
             Vy,
-            "Dodge red clocks. Three hits end your run. Nim is 3% faster than the clocks.",
+            "Two clocks wander. Two can spot you and take turns chasing for up to four seconds. Watch for the golden ! and jump to shake them off. Three hits end your run. Nim is 3% faster than the clocks.",
           ],
           [
             V5,
@@ -4870,7 +4878,7 @@ function Y5(t) {
       return;
     }
     if (!t) {
-      !yh && !wh && ((yh = 0.594), hA(800));
+      !yh && !wh && ((yh = 0.594), pursuit.hunt && releaseChase(3.5), hA(800));
       return;
     }
     (wh && !ZA.has(pi.n + t)) ||
@@ -4923,6 +4931,68 @@ Vr("field").onpointerup = (t) => {
   ),
     (Eg = null));
 };
+// The opposite-corner clocks take turns. Only a single clock can pursue Nim.
+const pursuit={hunt:null,remaining:0,rest:3,next:0};
+function releaseChase(seconds=4.5) {
+  pursuit.hunt=null;
+  pursuit.remaining=0;
+  pursuit.rest=seconds;
+}
+function routeDistances(target) {
+  const dist=new Map([[target,0]]);
+  for (const [node,length] of dist) {
+    for (const d of fhe) {
+      const next=node+d;
+      if (ZA.has(next)&&!dist.has(next))dist.set(next,length+1);
+    }
+  }
+  return dist;
+}
+function chaseUpdate(dt){
+  if(Mo||vh||yh){
+    if(pursuit.hunt)releaseChase(3.5);
+    return;
+  }
+  if(pursuit.hunt){
+    pursuit.remaining-=dt;
+    if(pursuit.remaining<=0||_g(pursuit.hunt,pi)>14)releaseChase(4.5+Math.random()*2);
+    return;
+  }
+  pursuit.rest-=dt;
+  if(pursuit.rest>0)return;
+  pursuit.rest=1.4;
+  const distance=routeDistances(pi.n);
+  const eligible=[Cg[0],Cg[3]].filter(clock=>{
+    const steps=distance.get(clock.n);
+    return !(clock.sleep>0)&&steps>=4&&steps<=12;
+  });
+  if(!eligible.length||Math.random()>=.7)return;
+  const preferred=Cg[pursuit.next];
+  pursuit.hunt=eligible.includes(preferred)?preferred:eligible[0];
+  pursuit.next=pursuit.hunt===Cg[0]?3:0;
+  pursuit.remaining=2.6+Math.random()*1.4;
+}
+function clockDirection(clock,paths) {
+  const options=paths.filter(d=>d!==-clock.d);
+  if(clock!==pursuit.hunt||Mo||vh||yh||To)return qy(options.length?options:paths);
+  const target=pi.f>.5?pi.n+pi.d:pi.n;
+  if(clock.n===target)return qy(options.length?options:paths);
+  const distances=routeDistances(target);
+  const closer=paths.filter(d=>distances.get(clock.n+d)<distances.get(clock.n));
+  return qy(closer.length?closer:paths);
+}
+function drawChase(ctx,clock,x,z,scale,time){
+  if(clock!==pursuit.hunt||Mo||vh||yh||To||wh)return;
+  ctx.save();
+  const s=Math.max(0.55,scale/40);
+  ctx.translate(x,z-scale*1.17);
+  ctx.scale(s,s);
+  ctx.shadowColor='#ff8726';ctx.shadowBlur=9;
+  ctx.fillStyle='#172140';ctx.beginPath();ctx.arc(0,-5,10,0,Math.PI*2);ctx.fill();
+  ctx.shadowBlur=0;ctx.strokeStyle='#ffe467';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#ffe467';ctx.fillRect(-2,-12,4,9);ctx.fillRect(-2,-1,4,3);
+  ctx.restore()
+}
 function AH(t, e) {
   for (; e > 0;) {
     if (!t.f) {
@@ -4937,8 +5007,7 @@ function AH(t, e) {
           break;
         }
       } else {
-        let i = n.filter((a) => a != -t.d);
-        t.d = qy(i.length ? i : n);
+        t.d=clockDirection(t,n);
       }
     }
     let r = Math.min(e, 1 - t.f);
@@ -4972,6 +5041,7 @@ function phe(t) {
       (Mo = Math.max(0, Mo - t)),
       AH(pi, t * 3.52 * 1.03 * (Wl ? 1.5 : 1)));
     if(travelling||wh)return;
+    chaseUpdate(t);
     for (let e of Cg) {
       if (e.sleep > 0) {
         e.sleep -= t;
@@ -4992,10 +5062,10 @@ function phe(t) {
               ),
               i = n.filter((s) => _g(Xc(s), pi) > 10),
               a = qy(i.length ? i : n) ?? 1212;
-            ((To = kT(pi, Xc(a))), (xh = 0), hA(390), zy());
+            (releaseChase(3), (To = kT(pi, Xc(a))), (xh = 0), hA(390), zy());
             return;
           } else if (r.img == V5)
-            ((Mo = Wy),
+            (releaseChase(2), (Mo = Wy),
               vH("Hunt! Eat the yellow clocks for " + Wy + " seconds"));
           else if (r.img == G5) Wl = 9;
           else {
@@ -5018,7 +5088,7 @@ function phe(t) {
                 sleep: 0.585,
               }));
           else if (!vh) {
-            (Mg--, hA(140), (To = DT(pi, ZA)), (Vr("hint").textContent = ""));
+            (releaseChase(3),Mg--, hA(140), (To = DT(pi, ZA)), (Vr("hint").textContent = ""));
             break;
           }
         }
@@ -5067,6 +5137,7 @@ function mhe(t) {
         r.col || (s ? "#ffea36" : A ? "#ffdd00" : null),
       ),
       (e.globalAlpha = 1));
+    drawChase(e,r,n,i,a,t);
   }
   To && HT(e, To, bg, Gy);
 }
@@ -5989,6 +6060,20 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       signOut: K,
       play: he,
       ask: ae,
+      readQuestion:async(track,question,voice,signal)=>{
+        const cancel=new AbortController(),abort=()=>cancel.abort();
+        const timer=setTimeout(abort,19000);
+        signal.addEventListener("abort",abort,{once:true});
+        try{
+          const out=await fetch(t.url+"/functions/v1/park-coach",{
+            method:"POST",headers:{apikey:t.key,"Content-Type":"application/json"},
+            body:JSON.stringify({ticket:t.ticket(),action:"read",play:true,track,question,voice}),
+            credentials:"omit",referrerPolicy:"no-referrer",signal:cancel.signal
+          });
+          if(!out.ok)throw Error("Reader unavailable");
+          return (await out.json()).result
+        }finally{clearTimeout(timer);signal.removeEventListener("abort",abort)}
+      },
       prepare: i=>ae(i,null,true),
       cancel: F,
       ctx: () => (S ? a : null),
@@ -6022,6 +6107,82 @@ var assessmentModule = (() => {
   var ct = (l) => st(He({}, "__esModule", { value: !0 }), l);
   var ut = {};
   rt(ut, { create: () => dt });
+  let readerChoice="marin";
+  const clips=new Map();
+  function questionReader(host,question,connected,fetchSpeech){
+    const root=document.createElement("div");
+    root.className="reader";
+    root.innerHTML='<div class="readerBar"><button type="button" class="readPlay">▶ Hear question</button><select aria-label="Reading voice">'+
+      (connected?'<option value="marin">Marin · AI</option><option value="cedar">Cedar · AI</option>':'')+
+      '<option value="local">Device voice</option></select></div><div class="readInfo" role="status"></div>';
+    host.prepend(root);
+    const button=root.querySelector('button'),menu=root.querySelector('select'),status=root.querySelector('.readInfo');
+    const synth=window.speechSynthesis;
+    let active=0,job=null,source=null,context=null,utterance=null;
+    if(connected)menu.value=readerChoice;
+    const describe=()=>menu.value==="local"?"Reads on this device.":"AI-generated voice. Play sends the question to OpenAI.";
+    const reset=()=>{button.textContent="▶ Hear question";button.setAttribute('aria-pressed','false');status.textContent=describe()};
+    function stop(){
+      ++active;
+      job?.abort();job=null;
+      if(source){source.onended=null;try{source.stop()}catch{}source.disconnect();source=null}
+      if(utterance){utterance.onend=utterance.onerror=null;synth?.cancel();utterance=null}
+      reset();
+    }
+    function device(key,fallback){
+      const voices=(synth?.getVoices()||[]).filter(v=>v.localService&&/^en\b/i.test(v.lang));
+      const score=v=>(/premium|neural|natural|enhanced/i.test(v.name)?20:0)+(/samantha|ava|serena|daniel|karen|zoe|evan|allison/i.test(v.name)?4:0)+(/^en-US/i.test(v.lang)?2:0)+Number(v.default);
+      const voice=voices.sort((a,b)=>score(b)-score(a))[0];
+      if(!voice){stop();status.textContent=(fallback?"AI voice unavailable. ":"")+"No English device voice is ready. Try again.";return}
+      utterance=new SpeechSynthesisUtterance(question.replace(/S\.T\.A\.R\.?/gi,"star"));
+      utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=.94;
+      utterance.onend=()=>{if(key===active)stop()};
+      utterance.onerror=()=>{if(key===active){stop();status.textContent="Device voice unavailable."}};
+      status.textContent=(fallback?"AI unavailable. Using ":"Reading with ")+voice.name+".";
+      button.textContent="■ Stop reading";synth.speak(utterance)
+    }
+    menu.onchange=()=>{readerChoice=menu.value;stop()};
+    button.onclick=async()=>{
+      if(job||source||utterance){stop();return}
+      host.querySelectorAll('audio').forEach(a=>a.pause());
+      const key=++active,voice=menu.value,cacheKey=voice+"\n"+question;
+      button.setAttribute("aria-pressed","true");
+      if(voice==="local"){device(key,false);return}
+      button.textContent="■ Stop";status.textContent="Preparing the AI voice…";
+      const request=job=new AbortController();
+      try{
+        context??=new (window.AudioContext||window.webkitAudioContext)();
+        if(context.state!=="running")await context.resume();
+        if(key!==active)return;
+        let clip=clips.get(cacheKey);
+        if(!clip){
+          const data=await fetchSpeech(voice,request.signal);
+          if(key!==active)return;
+          const bytes=Uint8Array.from(atob(data.mp3),c=>c.charCodeAt(0));
+          clip=await context.decodeAudioData(bytes.buffer);
+          if(key!==active)return;
+          if(clips.size>=6)clips.delete(clips.keys().next().value);
+          clips.set(cacheKey,clip);
+        }
+        job=null;source=context.createBufferSource();source.buffer=clip;
+        source.connect(context.destination);
+        source.onended=()=>{if(key===active)stop()};
+        source.start();button.textContent="■ Stop reading";status.textContent=menu.selectedOptions[0].text+" · Reading aloud";
+      }catch{
+        if(key!==active)return;
+        job=source=null;device(key,true)
+      }
+    };
+    const hidden=()=>{if(document.hidden)stop()};
+    document.addEventListener('visibilitychange',hidden);
+    host.addEventListener('play',stop,true);
+    synth?.getVoices();reset();
+    return {
+      stop,
+      lock(flag){if(flag)stop();menu.disabled=button.disabled=flag},
+      dispose(){stop();document.removeEventListener("visibilitychange",hidden);host.removeEventListener('play',stop,true);context?.close().catch(()=>{});context=null}
+    }
+  }
   function Ge(l, p, c, T, _, F, q) {
     let y,
       n,
@@ -6033,9 +6194,7 @@ var assessmentModule = (() => {
       oe = !1,
       W = 0,
       w = "",
-      r = !1,
       f = !0,
-      b = window.speechSynthesis,
       Y = (m, R, M = "") => {
         let z = document.createElement(m);
         return ((z.textContent = M), R.append(z), z);
@@ -6052,34 +6211,6 @@ var assessmentModule = (() => {
     let x = Y("div", l);
     x.className = "vrow";
     let C = ["Text", "Voice"].map((m, R) => V(se, m, () => E(R)));
-    function le() {
-      if (!f || oe) return;
-      if (!b) {
-        v.textContent = "No speech service here. Read the prompt above.";
-        return;
-      }
-      if (r) {
-        (b.cancel(), (r = !1), (D.textContent = "\u25B6 Hear question"));
-        return;
-      }
-      let m = b.getVoices().find((M) => M.localService && /^en/i.test(M.lang));
-      if (!m) {
-        v.textContent =
-          "No local English voice available. Read the prompt above or try again once voices load.";
-        return;
-      }
-      let R = new SpeechSynthesisUtterance(c);
-      ((R.voice = m),
-        (R.rate = 0.98),
-        (R.onend = R.onerror =
-          () => {
-            ((r = !1), (D.textContent = "\u25B6 Hear question"));
-          }),
-        (r = !0),
-        (D.textContent = "\u25A0 Stop reading"),
-        b.speak(R));
-    }
-    let D = V(se, "\u25B6 Hear question", le);
     function ne() {
       (clearInterval(U),
         clearInterval(o),
@@ -6095,9 +6226,7 @@ var assessmentModule = (() => {
       (X++,
         ne(),
         (n = null),
-        r && b?.cancel(),
-        (r = !1),
-        (D.textContent = "\u25B6 Hear question"));
+        _.reader.stop());
       for (let m of G.querySelectorAll("audio"))
         (m.pause(), (m.srcObject = null), m.removeAttribute("src"), m.load());
       ($ && URL.revokeObjectURL($),
@@ -6108,7 +6237,7 @@ var assessmentModule = (() => {
         P(!1));
     }
     function P(m) {
-      ((oe = m), F(m), (D.disabled = m), C.forEach((R) => (R.disabled = m)));
+      ((oe = m), F(m), _.reader.lock(m), C.forEach((R) => (R.disabled = m)));
     }
     function E(m) {
       if (
@@ -6865,7 +6994,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
             ? "Saved in this browser"
             : "Session only";
     function Ae() {
-      (ue(),
+      (clips.clear(),ue(),
         (U = {}),
         (y = n = S = o = null),
         (q = -1),
@@ -7621,6 +7750,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       o.current?.type === 4 && o.current?.items && delete o.current;
       let a = (o.current ??= Ze(t, e));
       ((N = o.mode===1?1:0), I());
+      let reader;
       let h = !a.items,
         s = e && o.inline ? "Related question · Practice only" : e
           ? "Extra practice \xB7 " + (n.mock.length + 1)
@@ -7658,7 +7788,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
                 " " +
                 de() +
                 "</p>"
-              : '<div id="vItems"></div>') +
+              : '<div id="vMedia"></div><div id="vItems"></div>') +
             (!e || o.inline ? '<button type="button" id="vQueue" aria-pressed="'+!!a.addNext+'">'+(a.addNext?'✓ Follow-up queued · Undo':'+ Add a follow-up question')+'</button>' : '')+
             '<div role="status" id="vError"></div><div class="vrow"><button id="vSubmit" class="vgold">' +
             (h
@@ -7673,6 +7803,8 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
             "</button></div>",
           e && !o.inline ? Ne : te,
         ),
+        reader=questionReader(c("vMedia"),a.text,l.connected,(voice,signal)=>T.readQuestion(d,a.text,voice,signal)),
+        X=reader.dispose,
         (c("vLeave").onclick = e && !o.inline ? Ne : te),
         c("vQueue")&&(c("vQueue").onclick=()=>{
           a.addNext=!a.addNext;
@@ -7696,13 +7828,13 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
             ((g.disabled = A), k && (k.disabled = A));
           },
           ce = oe;
-        X = Ge(
+        const disposeMedia = Ge(
           c("vMedia"),
           u,
           a.text,
           N,
           {
-            live: l.connected,
+            reader,live: l.connected,
             transcribe: (A) => T.ask({ track: d, audio: A }),
           },
           L,
@@ -7710,7 +7842,9 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
             ((a.metric = A), I());
           },
         );
+        X=()=>{disposeMedia();reader.dispose()};
         let H = async (A) => {
+          reader.stop();
           if (u.value.trim().length < 12) {
             j.textContent = "Give Nim at least one short sentence to review.";
             return;
