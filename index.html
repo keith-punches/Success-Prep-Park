@@ -303,6 +303,12 @@ footer p,footer h2{margin-bottom:1.35vh}
 #modal.v3 .readerBar select{font:inherit;background:#253659;color:#f5f7ff;padding:7px 10px;border:1px solid #7489bb;border-radius:10px;cursor:pointer;min-width:120px}
 #modal.v3 .readInfo{margin-top:8px;color:#bfcce6;font-size:13px;line-height:1.3}
 @media(max-width:390px){#modal.v3 .readerBar select{flex:1}}
+
+#choices button.recommended:before{content:'✦';position:absolute;top:-7px;left:-3px;color:#11213d;background:#80ffe0;border:2px solid #11213d;border-radius:50%;width:21px;line-height:21px;font-size:16px;box-shadow:0 0 9px #80ffe0}
+#aiNotice{min-height:1.3em}
+@media(max-width:510px){#aiNotice{min-height:2.6em}}
+#inputs .pair:has(#company){grid-template-columns:1fr}
+#overviewBody p{overflow-wrap:anywhere}
 </style>
 <section id=home><div id=hero><canvas id=art></canvas><button type="button" class="location" id="viewHome"></button><header><span id="byline">A game by Keith Punches</span><button id="logout" hidden>Sign out</button><button id=sound aria-label="Toggle sound"></button><button hidden id=guideHome aria-label="My guide"></button><button hidden id=saved aria-label="Bookmarks"></button></header><h1>Success <span>Prep Park</span></h1></div>
 <footer><p><b class="introHero">Build your own mock interview</b>Guide Nim past the clocks and open scrolls to learn what interviewers look for. Choose <b>Add to My Interview</b> to mix topics. Blue takes you back anytime. Collect eight scrolls to open the green gate. Review your picks in <b>My Interview</b> and start when you’re ready. Score <b>70%</b> to graduate.</p><form id="entry"><h2>Ready to enter the park?</h2>
@@ -323,9 +329,9 @@ footer p,footer h2{margin-bottom:1.35vh}
 <div class="top"><img id="studioNim" alt=""><div><div class="tag">Nim’s interview studio</div><h2 id="studioTitle">Make this park yours</h2></div><button id="studioClose" type="button" aria-label="Close studio">×</button></div>
 <section id="brief" hidden></section>
 <section id="create"><button id="sample" hidden>Explore a sample</button>
-<p>Pick a track. Add a résumé, a job description or both. I’ll turn your experience and the role’s priorities into eight practice questions.</p>
+<p>Add a résumé, a job description or both. Choose any of the 16 mazes and start playing while Nim prepares your examples.</p>
 <fieldset id="inputs">
-<div class="pair"><label>First track<select id="aiTrack"></select></label><label>Company (optional)<input id="company" maxlength="120" placeholder="Where are you interviewing?"></label></div>
+<div class="pair"><label>Company (optional)<input id="company" maxlength="120" placeholder="Where are you interviewing?"></label></div>
 <div class="pair">
 <div><label>Résumé<input type="file" accept=".pdf,.docx,.txt" id="cvFile"></label><textarea rows="6" id="cv" aria-label="Résumé text" placeholder="Or paste résumé text here…"></textarea><small id="cvState">PDF, DOCX or TXT · up to 8 MB</small></div>
 <div><label>Job description<input type="file" accept=".pdf,.docx,.txt" id="jdFile"></label><textarea rows="6" id="jd" aria-label="Job description text" placeholder="Or paste the role here…"></textarea><small id="jdState">PDF, DOCX or TXT · up to 8 MB</small></div>
@@ -334,7 +340,7 @@ footer p,footer h2{margin-bottom:1.35vh}
 <small>Check the text above and remove personal names, addresses and confidential material before sharing. Contact filtering can miss details. Use only documents you have permission to share.</small>
 <div class="box">
 <label><input id="consent" type="checkbox"> I agree to share my reviewed document text with TypeSafe AI (Jev) to plan my route and with OpenAI to write my scrolls. When I add a topic, OpenAI can prepare exercises from relevant excerpts. Only OpenAI receives answers I submit for AI review.</label>
-<small>Files stay on your device. Your reviewed text stays in this tab for additional tracks until reload or sign-out. Jev runs once per new plan. Additional mazes share the reviewed text with OpenAI. Saved plans use excerpts after reload. OpenAI may retain submitted content in safety logs for up to 30 days. Check every AI suggestion for accuracy.</small>
+<small>Files stay on your device. Your reviewed text stays in this tab for additional tracks until reload or sign-out. Jev suggests a route. OpenAI selects reusable excerpts and writes examples in small groups as you play. Before excerpts are ready, it can use the reviewed text. Saved plans use excerpts after reload. OpenAI may retain submitted content in safety logs for up to 30 days. Check every AI suggestion for accuracy.</small>
 <label><input id="remember" type="checkbox"> Remember my plan and practice on this browser</label>
 <small>Saved plans include progress, résumé excerpts, submitted answers and drafts. Anyone using this browser and the same email can reopen them. Uncheck on a shared device. You can delete your plan at any time.</small>
 </div>
@@ -4694,6 +4700,9 @@ function pH(t,gate=false) {
     Vr("hint").textContent=pa[t]+" · Move to start";
     exam3.checkpoint()
   }
+  const dist=routeDistances(pi.n);
+  const order=gh.filter(z=>Number.isInteger(z.id)).sort((i,j)=>dist.get(i.n)-dist.get(j.n)).map(z=>z.id);
+  parkCoach.prepareMaze(t,[...new Set([...order,...ro[t].map((_,i)=>i)])]);
   parkLabels();
   gH();
 }
@@ -4807,7 +4816,7 @@ function X5() {
     Mr.open ||
     (bh(
       "Game rules",
-      "<b>Game paused \xB7 Your timers are frozen</b><p>Walk to a gate halfway along either edge. Press outward at the blue gate to go back anytime. All eight scrolls unlock the green gate to the right. New personalized mazes use one AI request each. The route loops around the park.</p><p>Read a scroll for knowledge points and 25 gold. Choose Add to My Interview to practice that topic later, or head back to the maze. Tap collected titles to revisit them. Collect all eight for a maze star. My Interview combines your choices from every maze. Review or remove topics and start whenever you like. Score 70% to graduate. Retry missed topics and keep your best scores.</p><section><kbd>W A S D</kbd> or <kbd>\u2190 \u2191 \u2193 \u2192</kbd> Move<br><kbd>Space</kbd> Jump over clocks or items\u3000<kbd>P</kbd> Pause<br>On touchscreens, swipe to move and tap to jump.</section><article>" +
+      "<b>Game paused \xB7 Your timers are frozen</b><p>Walk to a gate halfway along either edge. Press outward at the blue gate to go back anytime. All eight scrolls unlock the green gate to the right. In AI mode, Nim prepares nearby examples first. You can save any topic right away. The route loops around the park.</p><p>Read a scroll for knowledge points and 25 gold. Choose Add to My Interview to practice that topic later, or head back to the maze. Tap collected titles to revisit them. Collect all eight for a maze star. My Interview combines your choices from every maze. Review or remove topics and start whenever you like. Score 70% to graduate. Retry missed topics and keep your best scores.</p><section><kbd>W A S D</kbd> or <kbd>\u2190 \u2191 \u2193 \u2192</kbd> Move<br><kbd>Space</kbd> Jump over clocks or items\u3000<kbd>P</kbd> Pause<br>On touchscreens, swipe to move and tap to jump.</section><article>" +
         [
           [
             Vy,
@@ -5349,92 +5358,124 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       O.replaceChildren(),
       (e("inputs").disabled = !1));
   }
-  async function ee(i, o = !1, fromEntry = false) {
-    if (J || y) return;
-    let c = (J = { initial: o,gateTravel:i.gateTravel }),
-      l = Q(),
-      { track: B, company: U, resume: u, job: p } = i,
-      Y = () => {
-        (D(!o), ee(i, o));
-      };
-    ((e("create").hidden = n.hidden = !0),
-      (O.hidden = !1),
-      (e("inputs").disabled = !0),
-      (e("studioTitle").textContent = "Preparing " + t.names[B]),
-      (s.textContent =
-        "Matching your experience to the role. All eight scrolls will be ready before you play."),
-      $(),
-      A.open || A.showModal(),
-      (A.scrollTop = 0));
-    try {
-      let {gateTravel,...body}=i;let L=await ae({action:"build",...body,format:"compact1",jevConsent:!!(o && e("consent").checked)});
-      if (J !== c || Q() !== l) return;
-      if (!Array.isArray(L?.scrolls))
-        throw Error("The coach returned an unfinished set. Please try again.");
-      const lessons = t.topics[B].map(([topic], index) => {
-        const items = L.scrolls.filter((z) => z?.topic === topic),
-          card = items[0];
-        if (
-          items.length === 1 &&
-          !card.standard &&
-          card.lessonVersion === 1 &&
-          [
-            "question",
-            "followup",
-            "scenario",
-            ...(card.compact===true?[]:["best","alternative","trap","second","rationale","sample"]),
-            "approach",
-          ].every(
-            (field) => typeof card[field] === "string" && card[field].trim(),
-          )
-        )
-          return card;
-        return { topic, lessonVersion: 1, standard: true, priority: index + 1 };
-      });
-      if (lessons.every((card) => card.standard))
-        throw Error(
-          "The coach couldn’t personalize these lessons. Please check the text or try again.",
-        );
-      L.scrolls = lessons;
-      w();
-      if (o) {
-        const protectedPlan = !!(fromEntry && a?.remember) || priorPlan;
-        const remember = e("remember").checked && !protectedPlan;
-        if (!protectedPlan && a?.remember && !remember)
-          localStorage.removeItem(l);
-        priorPlan = protectedPlan;
-        v = { resume: u, job: p };
-        X(L, B, U, remember);
-      } else te(L, B, !!i.gateTravel);
-      return true;
-    } catch (L) {
-      if (J !== c || !A.open || l !== Q()) return;
-      if(i.gateTravel){w();A.close();throw L;}
-      (w(),
-        D(!o),
-        s.replaceChildren(
-          r("p", L.message + " No maze was started."),
-          I("Try again", o ? () => e("buildPlan").click() : Y, "gold"),
-        ),
-        s.scrollIntoView({ block: "nearest" }));
+  // A plan exists before a single scroll does. Gameplay always uses the real topics.
+  const readyCount=track=>track?.scrolls?.filter(z=>z&&!z.standard).length||0;
+  let bypass=false,queue=[],workers=0,buildingProfile=false,routeBusy=false;
+  function publish(owner,track){
+    if(owner!==a)return;
+    ce(); G();
+    if(S&&t.playing())parkLabels();
+    window.dispatchEvent(new CustomEvent("parkcontent",{detail:track}));
+    if(A.open&&!n.hidden)updatePlan();
+  }
+  function createProfile(docs,fromEntry){
+    const protectedPlan=!!(fromEntry&&a?.remember)||priorPlan;
+    const remember=e("remember").checked&&!protectedPlan;
+    if(!protectedPlan&&a?.remember&&!remember){try{localStorage.removeItem(Q())}catch{}}
+    stopDrills();
+    priorPlan=protectedPlan;
+    g=true;S=false;
+    v={resume:docs.resume,job:docs.job};
+    const owner=a={tracks:{},profile:{role:"",company:docs.company,resumeFacts:[],jobNeeds:[]},practice:{},remember,background:true};
+    A.close();_();s.textContent="";
+    routeBusy=buildingProfile=true;
+    G(); ce();
+    setTimeout(()=>{if(a===owner&&buildingProfile){bypass=true;drain()}},8000);
+    const source={...v,company:docs.company};
+    ae({action:"route",jevConsent:true,...source},null,true).then(result=>{
+      if(owner!==a)return;
+      owner.route=result.route.filter(name=>t.names.includes(name));
+      owner.picks=result.picks.filter(name=>t.names.includes(name));
+      owner.classifier=owner.route.length?"Jev":"fallback";
+    }).catch(()=>{if(a===owner)owner.classifier="fallback"}).finally(()=>{
+      if(owner!==a)return;
+      routeBusy=false;publish(owner);
+    });
+    ae({action:"profile",...source},null,true).then(p=>{
+      if(owner!==a||!Array.isArray(p.resumeFacts)||!Array.isArray(p.jobNeeds))return;
+      const cv=p.resumeFacts.join(" • "),jd=p.jobNeeds.join(" • ");
+      if(cv.length+jd.length<40||(docs.resume&&!cv)||(docs.job&&!jd))return;
+      Object.assign(owner.profile,{role:p.role,advantage:p.advantage,gap:p.gap,resumeFacts:p.resumeFacts,jobNeeds:p.jobNeeds});
+      owner.extracted=true;
+    }).catch(()=>{}).finally(()=>{
+      if(owner!==a)return;
+      buildingProfile=false;publish(owner);drain();
+    });
+  }
+  function sourceFor(owner){
+    const p=owner.profile;
+    const compact={resume:p.resumeFacts.join(" • "),job:p.jobNeeds.join(" • ")};
+    return (owner.extracted||!v)?compact:v;
+  }
+  function initMaze(id){
+    if(x(id))return;
+    const prev=a.tracks[id];
+    a.tracks[id]={version:4,effort:"medium",explore:prev?.explore,
+      scrolls:t.topics[id].map(([topic],i)=>({topic,priority:i+1,lessonVersion:1,standard:true,waiting:true}))};
+  }
+  function prepare(id,order,retry=false){
+    if(!S||!a||a.sample||!x(id))return;
+    const cards=a.tracks[id].scrolls;
+    const needed=order.filter(i=>cards[i]?.standard&&!cards[i].busy&&(retry||cards[i].waiting));
+    if(!needed.length)return;
+    const jobs=[];
+    while(needed.length){
+      const ids=needed.splice(0,jobs.length?3:2);
+      for(const i of ids){cards[i].busy=true;cards[i].waiting=true}
+      jobs.push({owner:a,id,ids,first:jobs.length===0});
+    }
+    queue.unshift(...jobs);drain()
+  }
+  function drain(){
+    while(queue.length&&workers<3){
+      // Prioritize the closest two immediately. Wait briefly for the reusable
+      // profile before sending further requests containing reviewed text.
+      if(buildingProfile&&!bypass&&!queue[0].first)return;
+      const job=queue.shift();
+      if(job.owner!==a)continue;
+      workers++;generate(job).finally(()=>{if(job.owner===a){workers--;drain()}});
     }
   }
-  function ge(i,gateTravel=false) {
-    let o = a.profile,
-      { resume: c, job: l } = v || {
-        resume: o.resumeFacts.join(`
-`),
-        job: o.jobNeeds.join(`
-`),
-      };
-    if ((c + l).length < 40) {
-      if(gateTravel)throw Error("Open My AI plan from the park to add your documents for this maze.");
-      (D(!1),
-        (e("aiTrack").value = i),
-        (s.textContent = "Please add your documents again for this maze."));
-      return;
+  async function generate({owner,id,ids}){
+    const track=owner.tracks[id],cards=track.scrolls;
+    try{
+      const source=sourceFor(owner);
+      if((source.resume+source.job).length<40)throw Error("Missing documents");
+      const result=await ae({action:"batch",indices:ids,track:id,...source,company:owner.profile.company||""},null,true);
+      if(owner!==a||track!==owner.tracks[id])return;
+      for(const i of ids){
+        const matches=result.scrolls.filter(z=>z.topic===cards[i].topic);
+        const card=matches[0];
+        if(matches.length===1&&!card.standard&&card.lessonVersion===1&&["question","scenario","approach","followup"].every(field=>typeof card[field]==="string"&&card[field].trim()))cards[i]=card;
+      }
+    }catch{}finally{
+      if(owner===a&&track===owner.tracks[id]){
+        for(const i of ids){delete cards[i].busy;delete cards[i].waiting}
+        publish(owner,id);
+      }
     }
-    return ee({ track: i, resume: c, job: l, company: o.company,gateTravel });
+  }
+  function retry(id,index){
+    if(!S||!a?.tracks[id])return;
+    prepare(id,[index],true);publish(a,id)
+  }
+  function updatePlan(){
+    const el=e("overviewBody");if(!el||!a)return;
+    const profile=a.profile;
+    el.replaceChildren(r("h3",profile.role||profile.company||"Your interview practice","mint"));
+    if(profile.advantage)el.append(r("b","Your advantage"),r("p",profile.advantage));
+    if(profile.gap)el.append(r("b","Practice focus"),r("p",profile.gap));
+    el.append(r("b","Suggested route"),r("p",routeBusy?"Nim is reviewing your documents. You can play any maze now.":parkRoute(a).map(i=>t.names[i]).join(" → "),"quiet"));
+    if(a.classifier==="Jev")el.append(r("p","Jev suggested this route based on your documents. Choose any starting point.","mint"));
+    else if(!routeBusy)el.append(r("p","Standard route · choose any starting point.","quiet"));
+    if(buildingProfile)el.append(r("p","Organizing your experience in the background."));
+    else if(!a.extracted&&a.background)el.append(r("p",v?"Profile unavailable. New mazes use your reviewed text in this tab.":"Add your documents again to personalize more examples."));
+    for(const [id,track] of Object.entries(a.tracks)){
+      const count=readyCount(track);
+      el.append(r("p",t.names[id]+" · "+count+" of 8 personalized"+(track.scrolls.some(z=>z.busy)?" · preparing":"")));
+    }
+    const facts=e("savedFacts");
+    if(facts)facts.replaceChildren(...[["Résumé",profile.resumeFacts],["Job description",profile.jobNeeds]].flatMap(([title,lines])=>[r("b",title),...lines.map(text=>r("p",text,"quiet"))]));
   }
   function ce() {
     if (!a?.remember || !t.name()) return !0;
@@ -5480,53 +5521,40 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       (s.textContent =
         "Your personalization has been deleted from this browser. Your park progress is unchanged."));
   }
-  function G() {
-    (window.dispatchEvent(new Event("parkplan")),
-      (h.textContent = a
-        ? g
-          ? "\u2726  My AI plan \xB7 " +
-            Object.keys(a.tracks).filter(x).length +
-            " ready"
-          : "\u2726  Resume my AI plan"
-        : "\u2726  Personalize with AI"));
-    let i = e("aiNotice");
-    ((i.hidden = !g || !a || a.sample),
-      (i.textContent = i.hidden
-        ? ""
-        : "\u2726 Ready to play \xB7 Choose any other maze to prepare 8 questions " +
-          (v ? "from your documents." : "from saved excerpts.")),
-      Array.from(e("choices").children).forEach((o, c) => {
-        let l = g && x(c);
-        (o.classList.toggle("prepped", l),
-          (o.title = l
-            ? "Personalized questions ready"
-            : g && !a?.sample
-              ? "Prepare with AI"
-              : "Classic practice"));
-      }));
+  function G(){
+    window.dispatchEvent(new Event("parkplan"));
+    h.textContent=a?(g?"✦ My AI plan":"✦ Resume my AI plan"):"✦ Personalize with AI";
+    const notice=e("aiNotice");
+    notice.hidden=!g||!a||!!a.sample;
+    notice.textContent=notice.hidden?"":routeBusy?"Choose any maze. Nim is finding your best matches…":a.picks?.length?"✦ marks your suggested mazes. Start anywhere.":"Start anywhere. Your examples load as you play.";
+    Array.from(e("choices").children).forEach((btn,i)=>{
+      const rec=!!(g&&a?.picks?.includes(t.names[i]));
+      const done=g&&readyCount(a?.tracks[i])===8;
+      btn.classList.toggle("recommended",rec);
+      btn.classList.toggle("prepped",!!done&&!rec);
+      btn.title=[rec?"Recommended for you":"",done?"Personalized examples ready":g&&!a?.sample?"Personalizes as you play":"Classic practice"].filter(Boolean).join(" · ");
+      btn.setAttribute("aria-label",t.names[i]+(rec?", recommended":"")+(btn.classList.contains("done")?", completed":""));
+    });
   }
-  function le() {
-    ((a = null), (v = null), (d = 0), (S = !1));
-    try {
-      let i = JSON.parse(localStorage.getItem(Q()));
-      i?.tracks && i?.profile && i.remember && i?.practice && (a = i);
-    } catch {}
-    g = !!a;
-    priorPlan = false;
-    G();
-    if (b && e("consent").checked) {
-      const reviewed = b;
-      retryFromEntry = true;
-      b = null;
-      e("cancelBuild").textContent = a
-        ? "Back to my plan"
-        : "Classic adventure";
-      e("buildPlan").textContent = "Create my track";
-      ee(reviewed, true, true);
-    }
+  function le(){
+    stopDrills();
+    a=v=null;d=0;S=false;
+    try{
+      const plan=JSON.parse(localStorage.getItem(Q()));
+      if(plan?.tracks&&plan?.profile&&plan.remember&&plan.practice){
+        a=plan;
+        for(const track of Object.values(a.tracks))for(const card of track.scrolls||[]){
+          delete card.busy;
+          if(card.standard&&a.background)card.waiting=true;
+        }
+      }
+    }catch{}
+    g=!!a;priorPlan=false;
+    if(b&&e("consent").checked)createProfile(b,true);
+    else G();
   }
   const inflight=new Set();
-  function stopDrills(){for(const c of inflight)c.abort();inflight.clear()}
+  function stopDrills(){for(const c of inflight)c.abort();inflight.clear();queue=[];workers=0;bypass=buildingProfile=routeBusy=false}
   function K() {
     stopDrills();
     (F(),
@@ -5541,24 +5569,13 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       A.close(),
       G());
   }
-  function V() {
-    if (J) {
-      if(J.gateTravel){F();w();A.close();return}
-      let i = J.initial;
-      (F(),
-        w(),
-        D(!i),
-        (s.textContent =
-          "Preparation stopped. Try again when you\u2019re ready."));
-      return;
-    }
-    (F(), A.close(), _());
-  }
+  function V(){w();F();A.close();_()}
   ((e("studioClose").onclick = V),
     (A.oncancel = (i) => {
       (i.preventDefault(), V());
     }));
   function D(i = !!a) {
+    w();
     ((s.textContent = ""),
       (n.hidden = !i),
       (e("create").hidden = i),
@@ -5572,7 +5589,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
             ? "Back to my plan"
             : "Classic adventure"),
           (e("buildPlan").textContent = t.name()
-            ? "Create my track"
+            ? "Choose my interview"
             : "Continue to check-in"),
           t.connected ||
             (s.textContent =
@@ -5601,8 +5618,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       }),
         (s.textContent =
           "Check names, addresses and sensitive details manually before continuing."));
-    }),
-    t.names.forEach((i, o) => e("aiTrack").add(new Option(i, o))));
+    }));
   function Z(i) {
     e(i + "State").textContent =
       e(i).value.length.toLocaleString() + " / 20,000 characters";
@@ -5660,7 +5676,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         : ((B["Content-Type"] = "application/json"),
           (U = JSON.stringify({
             ...i,
-            objectives: Array.from({ length: 8 }, (Y, L) => be(i.track, L)),
+            objectives: Number.isInteger(i.track)?Array.from({length:8},(_,L)=>be(i.track,L)):undefined,
             ticket: t.ticket(),
           })));
       let u = await fetch(t.url + "/functions/v1/park-coach", {
@@ -5688,7 +5704,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
             "Coaching is unavailable right now. Classic play is still available.",
         );
       if (!background && y !== c) throw Error("Canceled.");
-      if (!i.audio && p.effort !== "medium")
+      if (!i.audio && i.action!=="route" && p.effort !== "medium")
         throw Error(
           "Medium reasoning could not be confirmed. Please reload the park.",
         );
@@ -5757,8 +5773,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       }
       let i = e("cv").value.trim(),
         o = e("jd").value.trim(),
-        c = e("company").value.trim(),
-        l = +e("aiTrack").value;
+        c = e("company").value.trim();
       if (i.length > 2e4 || o.length > 2e4 || i.length + o.length < 40) {
         s.textContent =
           "Add at least 40 characters in total and keep each document under 20,000 characters.";
@@ -5770,11 +5785,11 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         return;
       }
       if (!t.name()) {
-        ((b = { resume: i, job: o, company: c, track: l }),
+        ((b = { resume: i, job: o, company: c }),
           (e("aiStart").textContent = "✓ AI setup complete · Edit documents"),
           A.close(),
           (e("entryStatus").textContent =
-            "Enter your name and email to start preparing " + t.names[l] + "."),
+            "Enter your name and email to choose an interview type."),
           e("given").focus());
         return;
       }
@@ -5785,161 +5800,16 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
             ? "Start over with new documents for this session? Your earlier saved plan will stay on this browser."
             : "Replace this browser’s current AI plan and its saved practice? Download your work first if you want a copy.",
         )) ||
-        (await ee(
-          { resume: i, job: o, company: c, track: l },
-          !0,
-          retryFromEntry,
-        ));
+        createProfile({resume:i,job:o,company:c},false);
     }));
-  function ie() {
+  function ie(){
     n.replaceChildren();
-    let i = a.profile,
-      o = a.tracks;
-    o[d] || (d = Number(Object.keys(o)[0]));
-    let c = o[d];
-    if (a.sample) {
-      n.append(
-        r(
-          "div",
-          "Offline example \xB7 Fictional candidate \xB7 No API calls",
-          "tip",
-        ),
-      );
-      let u = r("details", null, "box"),
-        p = c.scrolls[0],
-        Y = r("details");
-      (Y.append(r("summary", "Reveal a sample answer"), r("p", p.sample)),
-        u.append(
-          r("summary", "Try the first question"),
-          r("h3", p.question),
-          r("p", p.approach),
-          Y,
-        ),
-        n.append(u));
-    }
-    n.append(r("h3", i.role + (i.company ? " \xB7 " + i.company : ""), "mint"));
-    let l = r("div", null, "savedTracks");
-    for (let u of Object.keys(o))
-      l.append(
-        I(
-          "\u2726 " + t.names[u],
-          () => {
-            ((d = +u), ie());
-          },
-          +u === d ? "sel" : "",
-        ),
-      );
-    let B = r("div", null, "box");
-    for (let [u, p] of [
-      ["Your advantage", c.advantage],
-      ["Prepare for", c.gap],
-      a.route?.length?["Green gate · "+t.names[parkNeighbor(d,1,a)],"Collect all eight scrolls to open it. Blue takes you back anytime."]:["Try next · "+c.recommendation,c.reason],
-    ])
-      B.append(r("b", u), r("p", p));
-    if(a.route?.length){
-      const path=r("details",null,"routeCard");
-      path.append(r("summary","Your recommended route"),r("p",parkRoute(a).map(id=>t.names[id]).join(" → "),"quiet"));
-      if(a.classifier)path.append(r("p",a.classifier==="Jev"?"Jev mapped your practice route. OpenAI wrote your scrolls.":"Using the standard route for this role. Your scrolls are personalized by OpenAI.","quiet"));
-      n.append(path)
-    }
-    x(d)
-      ? (n.append(
-          r(
-            "div",
-            "\u2726 " + t.names[d] + " \xB7 8 of 8 scrolls ready",
-            "tag",
-          ),
-        ),
-        !a.sample && c.scrolls.some((u) => u.lessonVersion !== 1)
-          ? n.append(
-              r(
-                "p",
-                "This plan uses earlier examples. Download any work you want to keep, then choose New documents for updated lessons.",
-                "tip",
-              ),
-            )
-          : !a.sample &&
-            c.effort !== "medium" &&
-            n.append(
-              r(
-                "p",
-                "These questions come from an earlier plan. Choose New documents to rebuild with medium reasoning. Save your workbook before replacing your plan.",
-                "tip",
-              ),
-            ))
-      : n.append(
-          r(
-            "p",
-            "Earlier plan \xB7 Choose New documents to include your full work history. Your old answers stay available until you replace the plan.",
-            "tip",
-          ),
-        );
-    const standardTopics = c.scrolls
-      .filter((z) => z.standard)
-      .map((z) => z.topic);
-    if (standardTopics.length)
-      n.append(
-        r(
-          "p",
-          "Using standard lessons where the coach couldn’t verify a complete example for " +
-            standardTopics.join(", ") +
-            ".",
-          "tip",
-        ),
-      );
-    let U = I(
-      (x(d) ? "Play " : "Update ") + t.names[d] + " \u2192",
-      () => {
-        if (!x(d)) {
-          (D(!1), (e("aiTrack").value = d));
-          return;
-        }
-        ((g = !0), G(), V(), t.play(d));
-      },
-      "gold",
-    );
-    if (
-      (n.append(
-        l,
-        B,
-        U,
-        I("Play classic", () => {
-          ((g = !1), G(), V());
-        }),
-      ),
-      !a.sample && Object.keys(o).length < t.names.length)
-    ) {
-      let u = r("div", null, "box"),
-        p = r("select"),
-        Y = r("div", null, "row");
-      (p.setAttribute("aria-label", "New track"),
-        t.names.forEach((z, Ce) => {
-          o[Ce] || p.add(new Option(z, Ce, !1, z === c.recommendation));
-        }),
-        u.append(
-          r("b", "Personalize another track"),
-          r(
-            "p",
-            (v
-              ? "Uses the reviewed text in this tab."
-              : "Uses saved r\xE9sum\xE9 and job excerpts.") +
-              " One AI request per new track. Choose any maze on the map to prepare it.",
-            "quiet",
-          ),
-        ));
-      let L = I("Create track", () => ge(+p.value));
-      (Y.append(p, L), u.append(Y), n.append(u));
-    }
-    if (!a.sample) {
-      let u = r("details");
-      u.append(r("summary", "See what\u2019s saved for new tracks"));
-      for (let [p, Y] of [
-        ["R\xE9sum\xE9", i.resumeFacts],
-        ["Job description", i.jobNeeds],
-      ])
-        (u.append(r("b", p)), Y.forEach((L) => u.append(r("p", L, "quiet"))));
-      n.append(u);
-    }
+    const content=r("section",null,"box"),detail=r("details"),facts=r("div");
+    content.id="overviewBody";facts.id="savedFacts";
+    detail.append(r("summary","Saved excerpts"),facts);
+    n.append(I("All Interview Types",()=>{g=true;G();V()},"gold"),I("Play Classic",()=>{g=S=false;G();V()}),content,detail,
+      I("Nim’s riddles",()=>{O.hidden=!O.hidden;if(!O.hidden){$();A.scrollTop=0}}));
+    updatePlan();
     (n.append(
       r(
         "p",
@@ -5998,13 +5868,11 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         );
       })());
   }
-  function he(i) {
-    return J || A.open
-      ? !1
-      : ((S = !1),
-        g && a && !x(i) && !a.sample
-          ? (a.tracks[i] ? ((d = i), D(!0)) : ge(i), !1)
-          : ((S = !!(g && x(i))), !0));
+  function he(i){
+    if(A.open)return false;
+    S=!!(g&&a&&(!a.sample||x(i)));
+    if(S)initMaze(i);
+    return true;
   }
   function ue(i) {
     let [o, c] = i.split("-");
@@ -6051,10 +5919,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         t.clearPrivate());
     }),
     {
-      travel:async target=>{
-        if(!S||!a||a.sample||x(target))return true;
-        return !!(await ge(target,true));
-      },
+      travel:async()=>true, prepareMaze:prepare,retry,
       role: () => (S && a?.profile?.role) || "",
       signIn: le,
       signOut: K,
@@ -7226,6 +7091,30 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         K());
       scheduleDrills();
     }
+    function examples(h){
+      const card=h[0]==="a"&&T.all()?.tracks[b(h)]?.scrolls[Y(h)];
+      const status=card?.standard?(card.waiting?"Nim is preparing your personalized example. Try this one while you play.":'Classic example · Personalization unavailable. <button type="button" data-retry-example>Retry</button>'):"";
+      return (status?'<p class="vnote" role="status">'+status+'</p>':"")+Ce(h);
+    }
+    p.addEventListener("click",ev=>{
+      if(!ev.target.closest("[data-retry-example]"))return;
+      const h=c("lessonSummary")?.dataset.skill;
+      if(h)T.retry(b(h),Y(h));
+    });
+    window.addEventListener("parkcontent",({detail})=>{
+      if(!w||!S||S!==T.all()||!Number.isInteger(detail))return;
+      if(n.ids.some(id=>b(id)===detail&&C(id)))scheduleDrills();
+      const el=c("lessonSummary"),box=c("lessonExamples");
+      if(!el||!box||!p.open)return;
+      const h=el.dataset.skill;
+      if(b(h)!==detail||h[0]!=="a")return;
+      const card=S.tracks[detail].scrolls[Y(h)];
+      if(el.dataset.state===String(!!card.waiting)+String(!!card.standard))return;
+      el.dataset.state=String(!!card.waiting)+String(!!card.standard);
+      const open=Array.from(box.querySelectorAll("details"),z=>z.open);
+      el.innerHTML=Ee(h);box.innerHTML=examples(h);
+      box.querySelectorAll("details").forEach((z,i)=>z.open=!!open[i]);
+    });
     function Qe(e, t, i = null) {
       if (!n) return;
       let d = i !== null,
@@ -7259,9 +7148,9 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         ce,
         v(h),
         '<div class="vtag">What we\u2019d cover</div>' +
-          Ee(h) +
+          '<div id="lessonSummary" data-skill="'+h+'">'+Ee(h)+'</div>' +
           '<details class="vmore"><summary>Examples of what we\u2019d cover</summary>' +
-          Ce(h) +
+          '<div id="lessonExamples">'+examples(h)+'</div>' +
           "</details>" +
           (j && j !== h
             ? '<p class="vnote">You already chose this topic from ' +
@@ -7309,6 +7198,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
           (l.toggle(s), H());
         }),
         (c("vCopy").onclick = async () => {
+          const u=C(h);
           let A = [
             x(h),
             v(h),
@@ -7529,6 +7419,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         k = { i: e, kind: ze[g], answer: "", metric: "", type: g, picks: [] },
         j = i?.best || a,
         L = i?.alternative || h;
+      k.classic=!i;
       k.tip = i?.rationale || i?.approach || G(e)[1];
       let ce =
         (s
@@ -7749,6 +7640,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         d = b(t);
       o.current?.type === 4 && o.current?.items && delete o.current;
       let a = (o.current ??= Ze(t, e));
+      if(a.classic)i=false;
       ((N = o.mode===1?1:0), I());
       let reader;
       let h = !a.items,
