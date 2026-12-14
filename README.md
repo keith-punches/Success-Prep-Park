@@ -4,6 +4,8 @@
 
 I’m Keith Punches. I built this game from 27 years of recruiting experience to help job seekers practice the questions they hope nobody asks. Pick a maze, find Nim’s wisdom scrolls, and build an interview around what you want to work on. The game is free to play.
 
+If you’re looking for work, please keep your money and enjoy the game. Sharing it with a friend helps, too. [Why I built this](https://www.patreon.com/NimsInterVerse/posts/everyone-someone-178226180) · [Support Nim on Patreon](https://www.patreon.com/NimsInterVerse)
+
 **Example practice run** — Take *Your opening pitch* from Recruiter Screen, add *Setting priorities* from Manager Screen, then open **My Interview**. Practice both topics together and take your workbook with you.
 
 ## Run your own copy
