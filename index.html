@@ -475,6 +475,13 @@ dialog:is(#modal,#viewPicker,#resetDialog,#studio,#film) :is(button,summary,a,in
 }
 @media(max-width:355px){#mazeCinema .cinTabs button{font-size:13px}}
 #cinTranscript [hidden]{display:none}
+@media(min-width:851px) and (max-height:820px){#home:has(#menu:not([hidden])) #hero{min-height:clamp(282px,41vh,360px)}}
+#menu #watchInterview{display:flex;align-items:center;justify-content:center;gap:9px;margin:19px auto 0;max-width:100%;min-height:42px;padding:9px 15px;background:linear-gradient(#334565,#233154);color:#f4f7ff;border:1px solid #708ab0;box-shadow:0 3px #080e28;border-radius:12px;font:16px/1.2 N,sans-serif;scroll-margin:16px}
+#watchInterview svg{color:#85f5d2;width:20px;height:20px;flex:none}
+#watchInterview small{border-left:1px solid #7390ae;color:#9cf7df;padding-left:10px;white-space:nowrap;font:14px N,sans-serif}
+#watchInterview:focus-visible{outline:3px solid #ffda59;outline-offset:3px}
+@media(max-width:430px){#menu #watchInterview{font-size:14px;gap:6px;padding:8px 9px}#watchInterview small{font-size:13px;padding-left:7px}}
+@media(max-width:342px){#menu #watchInterview{font-size:13px}}
 </style>
 <section id=home><div id=hero><canvas id=art role="img" aria-label="Nim the fox, wearing trail goggles, an orange scarf and a compass pendant, offers a paw between two red clocks"></canvas><button type="button" class="location" id="viewHome"></button><header><span id="byline">A game by Keith Punches</span><button id="logout" hidden>Sign out</button><button id=sound aria-label="Toggle sound"></button><button hidden id=guideHome aria-label="My guide"></button><button hidden id=saved aria-label="Bookmarks"></button></header><h1>Nim's <span>InterVerse</span></h1></div>
 <button type="button" id="watchMaze" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M9 6.8v10.4l8-5.2z"/></svg>Watch How to Play<small>1 min</small></button><footer><p><b class="introHero">Build your own mock interview</b>Guide Nim the fox past the clocks and open scrolls. Turn toward a daisy on a wall for a tip. Choose <b>Add to My Interview</b> to mix topics. Both gates are always open. Blue takes you back and green takes you forward. Review your picks in <b>My Interview</b> and start when you’re ready. Score <b>70%</b> to graduate.</p><form id="entry"><h2>Ready for your first adventure?</h2>
@@ -482,7 +489,8 @@ dialog:is(#modal,#viewPicker,#resetDialog,#studio,#film) :is(button,summary,a,in
 <label>Email address<input id="address" required type="email" autocomplete="email" maxlength="254" placeholder="you@example.com"></label>
 <button id="enter" class="gold">Enter the InterVerse →</button></div>
 <p id="notice"></p><div id="entryStatus" role="status"></div></form>
-<section id="menu" hidden><div id="aiBar"><h2 id="question"></h2><button type="button" id="resetHome">↺ Reset to Classic</button><button id="aiManage">✦  Personalize with AI</button><button id="myHome" class="myIv">My Interview (0)</button></div><div id="aiNotice" hidden></div><div id="resetStatus" role="status" hidden></div><div id=choices></div></section></footer></section>
+<section id="menu" hidden><div id="aiBar"><h2 id="question"></h2><button type="button" id="resetHome">↺ Reset to Classic</button><button id="aiManage">✦  Personalize with AI</button><button id="myHome" class="myIv">My Interview (0)</button></div><div id="aiNotice" hidden></div><div id="resetStatus" role="status" hidden></div><div id=choices></div>
+<button id="watchInterview" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M9 6.8v10.4l8-5.2z"/></svg>Watch the Interview Tutorial<small>1 min</small></button></section></footer></section>
 <section id=game hidden><nav><span id=playerName></span><button id=back>‹ Park</button><span id=life style="color:#ff647b"></span><b id=coins></b><span id=xp></span><span id=power></span><button id=pause>Pause</button><button id=help aria-label="Game rules">?</button></nav><div id=field tabindex="-1" role="group" aria-label="Maze. Arrows move, Space jumps, Tab pauses to browse controls."><canvas id=sky></canvas><canvas id=board></canvas><canvas id=actors></canvas><h2 id="mazePlate" aria-live="polite" aria-atomic="true"><span id="mazeEmblem" aria-hidden="true"></span><span id="mazeTitle"></span></h2><div id=hint></div><div id="keyPause" role="status">Paused · Esc to play</div></div><aside><div id=list></div><section id=guide><button type="button" id="typesMaze"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>All Interview Types</button><button id="myMaze" class="myIv">My Interview (0)</button><button id=rules>Game rules</button><button id="libraryMaze" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M9 6.8v10.4l8-5.2z"/></svg>Video Library</button><div><kbd>W A S D</kbd> or <kbd>← ↑ ↓ →</kbd> Move</div><div><kbd>Space</kbd> Jump　<kbd>P</kbd> Pause</div></section></aside><div id=keys><button type="button" id="viewGame" class="location"></button><span>Arrows / WASD · Move　 Space · Jump　 P · Pause　 Tab · Controls</span><div id=pad></div><label>Tilt <input id=tilt type=range min=30 max=88 value=57></label></div></section>
 <dialog id="mazeCinema" aria-labelledby="cinHeading">
  <div class="cinTop"><img alt="" id="cinFox"><div class="cinTitle"><div class="cinLabel" id="cinLabel">Video library</div><h2 id="cinHeading">How to play the maze</h2></div><div role="group" aria-label="Choose a one-minute tutorial" class="cinTabs"><button type="button" id="cinMaze" aria-pressed="true">Maze play</button><button type="button" id="cinInterview" aria-pressed="false">My Interview</button></div><button id="cinClose" type="button" autofocus aria-label="Close video">×</button></div>
@@ -9083,14 +9091,15 @@ const mazeCinema=Vr("mazeCinema");
     };
   }
   Vr("cinRetry").onclick=start;
-  function show(){
+  function show(lesson){
     if(travelling||mazeCinema.open||Mr.open||Vr("film").open||Vr("studio").open)return;
     Vr("cinFox").src=foxPortrait;
     Vr("cinLabel").textContent=Ua>=0?"Video library · Game paused":"Video library · 1 min";
     mazeCinema.showModal();mazeCinema.scrollTop=0;
-    choose(lessons[0]);
+    choose(lesson);
   }
-  watch.onclick=library.onclick=show;
+  watch.onclick=library.onclick=()=>show(lessons[0]);
+  Vr("watchInterview").onclick=()=>show(lessons[1]);
   Vr("cinClose").onclick=()=>mazeCinema.close();
   mazeCinema.addEventListener("close",()=>{
     if(mazeCinema.open)return;
@@ -9160,6 +9169,7 @@ const parkKeys=(()=>{
       focus(start,false);
     });
   }
+  let lastTile;
   function grid(el,key){
     const group=el.closest("#choices,#placeList");
     if(!group)return false;
@@ -9168,6 +9178,7 @@ const parkKeys=(()=>{
     const dx=key==='ArrowLeft'?-1:key==='ArrowRight'?1:0;
     const wanted=i+(dx||(key==='ArrowUp'?-cols:cols));
     if(all[wanted])focus(all[wanted]);
+    else if(key==='ArrowDown'&&group===tiles){lastTile=el;focus(Vr('watchInterview'))}
     else if(key==='ArrowUp'&&group===tiles)focus(Vr("myHome"));
     else if(key==='ArrowUp')focus(Vr("smartView"));
     return true;
@@ -9261,6 +9272,7 @@ const parkKeys=(()=>{
     if(arrow&&!e.shiftKey&&!home.hidden&& !Vr('menu').hidden){
       e.preventDefault();
       if(grid(el,key))return;
+      if(el.id==='watchInterview'&&key==='ArrowUp'){focus(tiles.contains(lastTile)?lastTile:tiles.lastElementChild);return}
       if(el.id==='myHome'&&key==='ArrowDown'){focus(tiles.firstElementChild);return}
       step(stops(home),el,dir);
     }
