@@ -296,11 +296,6 @@ footer p,footer h2{margin-bottom:1.35vh}
 #modal.v3 #vQueue[aria-pressed=true]{color:#132241;background:#80e8ca}
 .routeCard{padding:10px 0;color:#a5fbe5}
 @media(max-width:660px),(max-height:530px){.gateLabel{font-size:11px;padding:5px 7px;max-width:36%;border-radius:9px}.gateLabel span{font-size:8px;letter-spacing:.6px}.gateLabel strong{font-size:11px}}
-#modal.v3 .reader{color:#85eacb;font-size:14px;margin:10px 0}
-#modal.v3 .interviewer{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:#85eacb;margin:10px 0}
-#modal.v3 .interviewer select{font:inherit;background:#253659;color:#f5f7ff;padding:7px 10px;border:1px solid #7489bb;border-radius:10px;cursor:pointer}
-
-
 #choices button.recommended:before{content:'✦';position:absolute;top:-7px;left:-3px;color:#11213d;background:#80ffe0;border:2px solid #11213d;border-radius:50%;width:21px;line-height:21px;font-size:16px;box-shadow:0 0 9px #80ffe0}
 #aiNotice{min-height:1.3em}
 @media(max-width:510px){#aiNotice{min-height:2.6em}}
@@ -6452,20 +6447,6 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       signOut: K,refresh:G,
       play: he,
       ask: ae,
-      readQuestion:async(track,question,voice,signal)=>{
-        const cancel=new AbortController(),abort=()=>cancel.abort();
-        const timer=setTimeout(abort,19000);
-        signal.addEventListener("abort",abort,{once:true});
-        try{
-          const out=await fetch(t.url+"/functions/v1/park-coach",{
-            method:"POST",headers:{apikey:t.key,"Content-Type":"application/json"},
-            body:JSON.stringify({ticket:t.ticket(),action:"read",play:true,track,question,voice}),
-            credentials:"omit",referrerPolicy:"no-referrer",signal:cancel.signal
-          });
-          if(!out.ok)throw Error("Reader unavailable");
-          return (await out.json()).result
-        }finally{clearTimeout(timer);signal.removeEventListener("abort",abort)}
-      },
       prepare: i=>ae(i,null,true),
       cancel: F,
       ctx: () => (S ? a : null),
@@ -6499,79 +6480,6 @@ var assessmentModule = (() => {
   var ct = (l) => st(He({}, "__esModule", { value: !0 }), l);
   var ut = {};
   rt(ut, { create: () => dt });
-  let readerChoice="marin";
-  const clips=new Map();
-  function questionReader(host,question,connected,fetchSpeech){
-    const root=document.createElement("div");
-    root.className="reader";
-    root.innerHTML='<div class="readInfo" role="status"></div>';
-    host.prepend(root);
-    const status=root.firstElementChild;
-    const synth=window.speechSynthesis;
-    let active=0,job=null,source=null,context=null,utterance=null;
-    const reset=()=>{status.textContent="";root.hidden=true};
-    function stop(){
-      ++active;
-      job?.abort();job=null;
-      if(source){source.onended=null;try{source.stop()}catch{}source.disconnect();source=null}
-      if(utterance){utterance.onend=utterance.onerror=null;synth?.cancel();utterance=null}
-      reset();
-    }
-    function device(key,fallback){
-      const voices=(synth?.getVoices()||[]).filter(v=>v.localService&&/^en\b/i.test(v.lang));
-      const score=v=>(/premium|neural|natural|enhanced/i.test(v.name)?20:0)+(/samantha|ava|serena|daniel|karen|zoe|evan|allison/i.test(v.name)?4:0)+(/^en-US/i.test(v.lang)?2:0)+Number(v.default);
-      const voice=voices.sort((a,b)=>score(b)-score(a))[0];
-      if(!voice){stop();root.hidden=false;status.textContent=(fallback?"AI voice unavailable. ":"")+"Audio unavailable. You can still answer below.";return}
-      utterance=new SpeechSynthesisUtterance(question.replace(/S\.T\.A\.R\.?/gi,"star"));
-      utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=.94;
-      utterance.onend=()=>{if(key===active)stop()};
-      utterance.onerror=()=>{if(key===active){stop();root.hidden=false;status.textContent="Device voice unavailable."}};
-      status.textContent=(fallback?"AI unavailable. Using ":"Reading with ")+voice.name+".";
-      synth.speak(utterance)
-    }
-    async function narrate(){
-      if(document.hidden||!host.isConnected)return;
-      const key=++active,voice=connected?readerChoice:"local",cacheKey=voice+"\n"+question;
-      root.hidden=false;
-      if(voice==="local"){device(key,false);return}
-      status.textContent="Preparing the AI voice…";
-      const request=job=new AbortController();
-      try{
-        context??=new (window.AudioContext||window.webkitAudioContext)();
-        if(context.state!=="running"){
-          await Promise.race([context.resume(),new Promise(resolve=>setTimeout(resolve,900))]);
-          if(context.state!=="running")throw Error("Audio blocked");
-        }
-        if(key!==active)return;
-        let clip=clips.get(cacheKey);
-        if(!clip){
-          const data=await fetchSpeech(voice,request.signal);
-          if(key!==active)return;
-          const bytes=Uint8Array.from(atob(data.mp3),c=>c.charCodeAt(0));
-          clip=await context.decodeAudioData(bytes.buffer);
-          if(key!==active)return;
-          if(clips.size>=32)clips.delete(clips.keys().next().value);
-          clips.set(cacheKey,clip);
-        }
-        job=null;source=context.createBufferSource();source.buffer=clip;
-        source.connect(context.destination);
-        source.onended=()=>{if(key===active)stop()};
-        source.start();status.textContent=(voice==="cedar"?"Cedar":"Marin")+" · AI voice · Reading aloud";
-      }catch{
-        if(key!==active)return;
-        job=source=null;device(key,true)
-      }
-    };
-    const hidden=()=>{if(document.hidden)stop()};
-    document.addEventListener('visibilitychange',hidden);
-    host.addEventListener('play',stop,true);
-    synth?.getVoices();reset();narrate();
-    return {
-      stop,
-      lock(flag){if(flag)stop()},
-      dispose(){stop();document.removeEventListener("visibilitychange",hidden);host.removeEventListener('play',stop,true);context?.close().catch(()=>{});context=null}
-    }
-  }
   function Ge(l, p, c, T, _, F, q) {
     let y,
       n,
@@ -6625,7 +6533,7 @@ var assessmentModule = (() => {
         P(!1));
     }
     function P(m) {
-      ((oe = m), F(m), _.reader.lock(m), C.forEach((R) => (R.disabled = m)));
+      ((oe = m), F(m), C.forEach((R) => (R.disabled = m)));
     }
     function E(m) {
       if (
@@ -7414,8 +7322,8 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
             ? "Saved in this browser"
             : "Session only";
     function Ae() {
-      clearTimeout(batchTimer);readerChoice="marin";
-      (clips.clear(),ue(),
+      clearTimeout(batchTimer);
+      (ue(),
         (U = {}),
         (y = n = S = o = null),
         (q = -1),
@@ -7789,7 +7697,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
           We(n.ids.length) +
           '. The green gate is open. Walk through it on the right to visit ' +r(l.nextName())+'.</p><div class="vrow"><button id="vWalk" class="vmint">Back to the Maze →</button><button id="vExplore">All Interview Types</button><button id="vReview">Review My Interview</button>' +
           (n.ids.length
-            ? '<button id="vStartNow" class="vmint">' + De() + "</button></div><p class='vnote'>Questions play automatically. "+(l.connected&&readerChoice!=="local"?"OpenAI receives the question text to generate the voice.":"Your device reads the questions.")+"</p><div>"
+            ? '<button id="vStartNow" class="vmint">' + De() + "</button>"
             : "") +
           "</div>",
         ve,
@@ -7854,7 +7762,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
           (t
             ? "<p>Use Previous, Next or Jump to move between questions. Your drafts stay with each topic. Answer every question to see your score. Follow-ups are optional practice.</p>"
             : "<h3>Build your own interview</h3><p>Explore any maze. Open a scroll and choose <b>Add to My Interview</b>. Combine topics from as many interview types as you like.</p>") +
-            ((t||o)?(l.connected?'<label class="interviewer">Interviewer voice <select id="interviewerVoice"><option value="marin">Marin · AI</option><option value="cedar">Cedar · AI</option><option value="local">Device voice</option></select></label><p id="readerNotice" class="vnote"></p>':'<p class="vnote">Questions are read aloud automatically on this device.</p>'):"")+
+
             (o
               ? '<div class="vtip">' +
                 (Re() ? "Your interview" : "Previous interview") +
@@ -7889,7 +7797,6 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
             '</div>'+(t?'<button id="vBegin" class="vgold">'+De()+' →</button>':'')+'</div>',
           ve,
         ),
-        configureVoice(),
         (c("vAll").onclick = he),
         d && (c("vReturn").onclick = ve),
         c("vOpts").append(Q()),
@@ -7921,16 +7828,6 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
             }));
       };
       (h(N), (c("vBegin").onclick = qe));
-    }
-    function configureVoice(){
-      const select=c("interviewerVoice");
-      if(!select)return;
-      select.value=readerChoice;
-      select.onchange=()=>{
-        readerChoice=select.value;
-        c("readerNotice").textContent=readerChoice==="local"?"Questions are read aloud automatically on this device.":"Questions play automatically. OpenAI receives the question text to generate the voice.";
-      };
-      select.onchange();
     }
     function qe() {
       scheduleDrills(0);
@@ -8290,7 +8187,6 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       let a = (o.current ??= Ze(t, e));
       if(a.classic)i=false;
       ((N = o.mode===1?1:0), I());
-      let reader;
       let h = !a.items,
         s = e && o.inline ? "Related question · Practice only" : e
           ? "Extra practice \xB7 " + (n.mock.length + 1)
@@ -8329,7 +8225,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
                 " " +
                 de() +
                 "</p>"
-              : '<div id="vMedia"></div><div id="vItems"></div>') +
+              : '<div id="vItems"></div>') +
             (!e || o.inline ? '<button type="button" id="vQueue" aria-pressed="'+!!a.addNext+'">'+(a.addNext?'✓ Follow-up queued · Undo':'+ Add a follow-up question')+'</button>' : '')+
             '<div role="status" id="vError"></div><div class="vrow"><button id="vSubmit" class="vgold">' +
             (h
@@ -8345,8 +8241,6 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
           e && !o.inline ? Ne : te,
         ),
         wireNav(),
-        reader=questionReader(c("vMedia"),a.text,l.connected,(voice,signal)=>T.readQuestion(d,a.text,voice,signal)),
-        X=reader.dispose,
         (c("vLeave").onclick = e && !o.inline ? Ne : te),
         c("vMainScore")&&(c("vMainScore").onclick=()=>jumpTo(o.pos,true)),
         c("vQueue")&&(c("vQueue").onclick=()=>{
@@ -8380,7 +8274,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
           a.text,
           N,
           {
-            reader,live: l.connected,
+            live: l.connected,
             transcribe: (A) => T.ask({ track: d, audio: A }),
           },
           L,
@@ -8388,9 +8282,8 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
             ((a.metric = A), I());
           },
         );
-        X=()=>{disposeMedia();reader.dispose()};
+        X=disposeMedia;
         let H = async (A) => {
-          reader.stop();
           if (u.value.trim().length < 12) {
             j.textContent = "Give Nim at least one short sentence to review.";
             return;
