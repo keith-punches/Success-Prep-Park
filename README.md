@@ -1,2 +1,168 @@
-# Success-Prep-Park
-Interview Advice from a 27 year Recruiting Veteran
+# Nim’s InterVerse
+
+[Play the game](https://keith-punches.github.io/Success-Prep-Park/) · [Maze tutorial, 60 seconds](./maze-play.mp4) · [Interview tutorial, 60 seconds](./my-interview.mp4) · [Run your own copy](#run-your-own-copy)
+
+I’m Keith Punches. I built this game from 27 years of recruiting experience to help job seekers practice the questions they hope nobody asks. Pick a maze, find Nim’s wisdom scrolls, and build an interview around what you want to work on. The game is free to play.
+
+**Example practice run** — Take *Your opening pitch* from Recruiter Screen, add *Setting priorities* from Manager Screen, then open **My Interview**. Practice both topics together and take your workbook with you.
+
+## Run your own copy
+
+Classic mode runs in a modern browser with WebGL. You don’t need an API key, database, Node.js, or a build step. The HTML includes the game, Three.js, lesson content, and other bundled dependencies. Keep these three files together, with their names unchanged.
+
+| File | Purpose |
+| --- | --- |
+| `index.html` | The game, styles, scripts, graphics, and video transcripts |
+| `maze-play.mp4` | How to play, opened from the welcome screen |
+| `my-interview.mp4` | How to practice and download results, opened from the interview types page |
+
+Keep [LICENSE](./LICENSE) and the embedded third-party notices with copies you distribute.
+
+> [!IMPORTANT]
+> This repository also serves the live game. Its checked-in `index.html` points to the original Supabase project. **Disconnect your copy before entering any details or turning on hosting.** Otherwise it can send check-ins and coaching requests to the original operator. Choosing Classic in the game does **not** disconnect attendance.
+
+### Option A — Copy and paste in Terminal
+
+Use Git and Python 3 on macOS, Linux, or WSL. Run this in a directory where you want a new copy. The Python step replaces just the connection data in your local HTML. The server starts only if the steps succeed.
+
+```bash
+git clone https://github.com/keith-punches/Success-Prep-Park.git &&
+cd Success-Prep-Park &&
+python3 - <<'PY' &&
+from pathlib import Path
+
+page = Path("index.html")
+html = page.read_bytes()
+tag = b'<script id="connection" type="application/json">'
+assert html.count(tag) == 1, "Check the connection tag before continuing"
+start = html.index(tag) + len(tag)
+end = html.index(b"</script>", start)
+page.write_bytes(html[:start] + b'{"url":"","key":""}' + html[end:])
+print("Preview mode enabled")
+PY
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Press **Ctrl+C** in Terminal to stop the server.
+
+### Option B — Download a ZIP or edit a fork
+
+1. Choose **Code → Download ZIP** and extract it, or click **Fork** to create your own GitHub copy. Keep Pages off until step 3 is saved.
+2. Open `index.html` in a plain-text code editor. Find `id="connection"` near the start of the file. The first line also contains other code.
+3. Replace only the connection script from its opening `<script` through the next `</script>` with the line below. Save the file. If you’re using a fork, commit this change to your fork.
+
+```html
+<script id="connection" type="application/json">{"url":"","key":""}</script>
+```
+
+4. To play locally, open a terminal in the extracted folder containing `index.html`. On Windows with Python 3 installed, run the following in PowerShell.
+
+```powershell
+py -m http.server 8000 --bind 127.0.0.1
+```
+
+On macOS or Linux, use `python3 -m http.server 8000 --bind 127.0.0.1`. Visit [http://127.0.0.1:8000/](http://127.0.0.1:8000/).
+
+### Check your copy
+
+- Look for **Preview mode** under the entry form **before** typing anything. If it’s missing, stop and recheck the connection script.
+- Use `Alex` and `alex@example.com`. Pick **Enter the InterVerse** and skip AI setup. You should see 16 interview types. Open Recruiter Screen and look for eight scrolls.
+- Try **Video Library**. Both videos should load from your own site. In your browser’s developer tools, the Network tab should show no requests to `supabase.co` during preview play.
+- Repeat these checks whenever you replace `index.html` or merge updates from upstream. A fresh upstream file can restore the original connection.
+
+## Publish a Classic copy on GitHub Pages
+
+1. Use your disconnected fork, or create a new repository and upload the edited HTML, both MP4s, and the license to the top level of `main`. Include the README and update its play link to your site.
+2. Open **Settings → Pages**. Under **Build and deployment**, select **Deploy from a branch**, choose **main** and **/(root)**, then **Save**.
+3. After deployment, follow **Visit site** in Pages settings. A project site usually looks like `https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/`.
+4. Open that address in a private window and repeat the checks above. Share the Pages URL with players.
+
+Any static HTTPS host can serve the same files. Keep video paths relative. [GitHub Pages publishing guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+
+## Play a round
+
+Choose any maze. Each has eight scrolls and twelve daisies. The order is up to you.
+
+| Practice area | Mazes |
+| --- | --- |
+| Interview conversations | Recruiter Screen, Manager Screen, Technical Screen, Panel Interview |
+| Showing your work | Demo, Take-Home Test, Coding Challenge |
+| Culture and motivation | Core Values, AI Familiarity, Start with Why |
+| Working with others | Management, Leading Without Authority, Leadership |
+| Navigating a search | Protocol, Negotiations, Networking |
+
+- **Scrolls** give you a lesson, examples, knowledge points, and gold. Pick **Add to My Interview** to save a topic for practice. Collect all eight for a star.
+- **Daisies** sit on walls. Turn toward one to pause and read a tip. The tip goes into your workbook.
+- **Clocks** cost a life on contact. Two can chase you. Jump to dodge them. Grab an orange clock to chase yellow clocks, an orange to sprint, or an apple to teleport.
+- **Gates** are always open. Green takes you forward and blue takes you back. Returning through a gate preserves what you collected during the run.
+
+| Action | Controls |
+| --- | --- |
+| Move and jump | Arrows or WASD, then Space to jump. On touchscreens swipe to move and tap to jump. |
+| Pause or resume | P. Tab pauses and moves focus to the controls. |
+| Navigate menus | Tab, Shift+Tab, or arrows. Enter selects. Esc closes or resumes. |
+| Practice | On a choice, use ↑ ↓ for answers and ← → for questions. In a text box, Enter adds a line and Ctrl+Enter or ⌘+Enter requests review. |
+
+Open **My Interview** from any maze or the interview types page. Review your picks and choose **Start My Interview**. You can move between questions, return to drafts, and add unscored follow-ups. Classic includes self-review. Finish the questions to see results and download your workbook as PDF or Word. Score **70%** to graduate and save a certificate. Retry missed topics to improve your score.
+
+## What the connected game adds
+
+The live deployment uses separate services for attendance, résumé-based examples, voice transcription, and AI feedback. **This repository contains the browser client.** The database setup, owner console, and deployed coaching service are separate. Copying the files gives you a working Classic game. A new Supabase project alone won’t enable coaching.
+
+### Player privacy
+
+- On the original hosted site, entry shares your first name, email, and activity times with the operator for attendance. The email is self-reported. It is not a password or identity check.
+- **Personalize with AI** is optional. Paste text or load a résumé and job description as PDF, DOCX, or TXT files up to 8 MB each. Review the extracted text and remove contact details and confidential information before consenting.
+- The original files stay on your device. Reviewed text can go to TypeSafe AI (Jev) for route planning and OpenAI for coaching. Transcription sends recorded audio, and AI review sends submitted responses and relevant context.
+- On shared devices, leave **Remember my plan and practice on this browser** off. Someone using that browser and email could reopen saved material. Download your work first if you want to keep it. **Reset to Classic** clears local practice and progress for that player. It leaves attendance records and downloaded files intact.
+
+### Developer notes for an independent backend
+
+If you want connected features, build and test your own services first. Use synthetic data throughout development. The table summarizes what the browser sends and expects back.
+
+| POST path | Request and expected response |
+| --- | --- |
+| `/rest/v1/rpc/park_enter` | JSON `{"given":"Alex","mail":"alex@example.com"}` → a JSON string containing an opaque, unpredictable session ticket |
+| `/rest/v1/rpc/park_pulse` | JSON `{"ticket":"…","is_active":true}` → JSON boolean. Called about every 30 seconds and on activity changes. |
+| `/rest/v1/rpc/park_out` | JSON `{"ticket":"…"}` → end the session. An empty HTTP 204 is accepted. |
+| `/functions/v1/park-coach` | JSON with a ticket and action (`route`, `profile`, `batch`, `drills`, or `grade`), or multipart `ticket`, `track`, and `audio` for transcription |
+
+The client sends the public key in the `apikey` header. Search `index.html` for `/functions/v1/park-coach` and each action to inspect payloads and the expected fields inside `result`. For coaching responses other than routing and transcription, the current client also checks for `"effort":"medium"`. Transcription expects `{"result":{"text":"…"}}`.
+
+Follow these steps to connect your fork.
+
+1. Restrict database access, keep reporting private, validate tickets server-side, and add abuse protection for paid operations. A public key and an origin check alone cannot authenticate a player. Plan for provider charges.
+2. Keep AI credentials and privileged database keys in server-side secrets. Configure CORS for your own origin, such as `https://YOUR-USERNAME.github.io`, without the repository path. Support browser preflight requests.
+3. Update the operator notice (search for `Keith Punches runs`), consent text, and retention information to describe your own deployment.
+4. Only then replace the empty connection values with **your** Supabase project URL and browser publishable key. Never put a secret or service-role key in HTML, a commit, an issue, or a screenshot.
+
+```html
+<script id="connection" type="application/json">{"url":"https://YOUR-PROJECT-REF.supabase.co","key":"sb_publishable_YOUR_KEY"}</script>
+```
+
+Test check-in, sign-out, and consent with sample data. Verify every request goes to your own project before sharing. To disconnect, restore the empty configuration from Option B.
+
+## Troubleshooting
+
+| Symptom | What to try |
+| --- | --- |
+| Check-in is unavailable | For a local copy, empty both connection fields, save, and reload. Use localhost or HTTPS so browser cryptography is available. |
+| Port 8000 is busy | Replace `8000` with `8080` in both the command and browser address. |
+| Blank maze | Try an updated browser with WebGL and hardware acceleration enabled. Check the browser console for errors. |
+| Video won’t play | Check both filenames, capitalization, and the folder. Open the MP4 directly. The in-game player also has transcripts. |
+| Progress looks missing | Use the same browser profile, site address, port, and email. Private windows and cleared site data can lose progress. |
+| Coaching is unavailable | Preview mode does not call a live coach. Use Classic for local testing. A connected host needs its own working services. |
+
+## Contribute
+
+[Report a bug or suggest a lesson](https://github.com/keith-punches/Success-Prep-Park/issues). Include the maze, device, browser, steps, and expected result. Use fictional examples. Leave out résumés, emails, tickets, keys, and personal interview answers.
+
+For a change, fork the repository, create a branch, and test a disconnected working copy. The shipped HTML is bundled and partly minified. Search for an existing lesson title, `daisyAdvice` for the tip lists, `petalColors` for the flowers, or `cinTranscript` for tutorial text. Preserve topic order and third-party notices. Avoid reformatting the entire file.
+
+Before opening a pull request, check the diff for accidental configuration changes. Keep your preview or deployment settings out of the proposed patch. Include what changed and what you tested. A useful smoke test is to play a video, enter a maze, collect a scroll and a daisy, switch gates and return, then finish a short Classic interview and open the downloaded workbook.
+
+## License
+
+Copyright © 2026 Keith Punches. The [MIT License](./LICENSE) applies to all original code and creative assets in this repository, including the original artwork, lessons, and tutorial videos. You can use, modify, redistribute, and sell copies. Include the copyright and permission notices in copies or substantial portions.
+
+Third-party libraries, fonts, and other third-party material retain their own licenses. Preserve the notices embedded in `index.html`. The license does not include access to the original operator’s accounts, player data, or paid services.
