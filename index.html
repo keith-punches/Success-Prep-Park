@@ -309,6 +309,16 @@ footer p,footer h2{margin-bottom:1.35vh}
 @media(max-width:510px){#aiNotice{min-height:2.6em}}
 #inputs .pair:has(#company){grid-template-columns:1fr}
 #overviewBody p{overflow-wrap:anywhere}
+#modal.v3 .questionNav{display:grid;grid-template-columns:1fr minmax(0,1.2fr) 1fr;gap:10px;align-items:center;margin:6px 0 16px}
+#modal.v3 .questionNav button,.questionPick{padding:8px 5px;font:15px/1.2 N,sans-serif;white-space:nowrap;min-height:40px}
+#modal.v3 .questionNav button:disabled{cursor:default;opacity:.42;transform:none}
+.questionPick{display:grid;place-items:center;position:relative;border:1px solid #417f87;background:#153443;color:#92f4dd;border-radius:11px;box-sizing:border-box;box-shadow:0 3px #060d28}
+.questionPick select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font:16px N,sans-serif}
+.questionPick:focus-within{outline:3px solid #3fb9ef;outline-offset:3px}
+.questionPick:hover{background:#224958}
+.navBusy{opacity:.5}
+@media(max-width:470px){#modal.v3 .questionNav{gap:6px;grid-template-columns:auto 1fr auto}#modal.v3 .questionNav button,.questionPick{font-size:13px;padding:6px;min-height:40px}#modal.v3 .questionNav button{min-width:68px}}
+@media(max-width:355px){#modal.v3 .questionNav{grid-template-columns:1fr 1fr}.questionPick{grid-row:1;grid-column:1/-1}}
 </style>
 <section id=home><div id=hero><canvas id=art></canvas><button type="button" class="location" id="viewHome"></button><header><span id="byline">A game by Keith Punches</span><button id="logout" hidden>Sign out</button><button id=sound aria-label="Toggle sound"></button><button hidden id=guideHome aria-label="My guide"></button><button hidden id=saved aria-label="Bookmarks"></button></header><h1>Success <span>Prep Park</span></h1></div>
 <footer><p><b class="introHero">Build your own mock interview</b>Guide Nim past the clocks and open scrolls to learn what interviewers look for. Choose <b>Add to My Interview</b> to mix topics. Blue takes you back anytime. Collect eight scrolls to open the green gate. Review your picks in <b>My Interview</b> and start when you’re ready. Score <b>70%</b> to graduate.</p><form id="entry"><h2>Ready to enter the park?</h2>
@@ -7295,7 +7305,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
           We(t) + " \xB7 " + de(),
           "My Interview",
           (t
-            ? "<p>One scored question per topic, highest priorities first. Add follow-ups for extra practice without changing your score. Expand a topic to review it or remove it from your list.</p>"
+            ? "<p>Use Previous, Next or Jump to move between questions. Your drafts stay with each topic. Answer every question to see your score. Follow-ups are optional practice.</p>"
             : "<h3>Build your own interview</h3><p>Explore any maze. Open a scroll and choose <b>Add to My Interview</b>. Combine topics from as many interview types as you like.</p>") +
             (o
               ? '<div class="vtip">' +
@@ -7303,10 +7313,10 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
                 " \xB7 " +
                 (o.pos === o.queue.length
                   ? Number(Ie(o).toFixed(1)) + "% overall"
-                  : Object.keys(o.best).length +
+                  : roundAnswers().size +
                     " / " +
-                    o.list.length +
-                    " scored") +
+                    o.queue.length +
+                    " scored this round") +
                 ' <button id="vExisting">' +
                 (o.pos === o.queue.length ? "Results" : "Resume") +
                 "</button></div>"
@@ -7626,7 +7636,85 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       const i=seen.length
       return 'In '+(25+(i*5)%90)+' seconds, give a different answer about '+v(id).toLowerCase()+'. '+variants[i%variants.length]
     }
+    // Each round owns its drafts. Only submitted answers in this round count.
+    function roundAnswers(){
+      return new Map(n.history.filter(a=>(a.round??0)===o.round).map(a=>[a.i,a]));
+    }
+    function nextOpen(){
+      const done=roundAnswers(),count=o.queue.length;
+      for(let offset=1;offset<=count;offset++){
+        const pos=(o.pos+offset)%count;
+        if(!done.has(o.queue[pos]))return pos;
+      }
+      return -1;
+    }
+    function stash(){
+      if(!o.current)return;
+      const data=o.inline?(o.related??={}):(o.drafts??={});
+      data[o.current.i]=o.current;
+    }
+    function hasDraft(item){
+      return !!(item?.answer||item?.picks?.length||item?.addNext);
+    }
+    function jumpTo(pos,review=false){
+      if(pos<0||pos>=o.queue.length)return;
+      if(c("vMedia")?.querySelector("audio")&& !confirm("Moving on will discard this audio clip. Your typed or transcribed text will stay. Continue?"))return;
+      stash();
+      delete o.current;delete o.pending;delete o.hot;delete o.hotMode;delete o.inline;
+      o.pos=pos;
+      const id=o.queue[pos],result=roundAnswers().get(id);
+      if(result){
+        if(!review&&o.related?.[id]){
+          o.inline=o.hotMode=true;o.hot=id;o.current=o.related[id];
+          delete o.related[id];
+        }else o.pending=result;
+      }else if(o.drafts?.[id]){
+        const draft=o.drafts[id];
+        // An untouched classic placeholder can now use a ready personal example.
+        if(!draft.classic||!C(id)||hasDraft(draft))o.current=draft;
+        delete o.drafts[id];
+      }
+      I();Be();
+      if(o.pending){
+        const exchange=p.querySelector(".vwrap > details");
+        if(exchange)exchange.open=true;
+      }
+    }
+    function navigatorRow(){
+      if(o.hotMode&&!o.inline||o.queue.length<2)return '';
+      const answered=roundAnswers(),left=nextOpen(),last=o.pos===o.queue.length-1;
+      const options=o.queue.map((id,index)=>{
+        const active=index===o.pos;
+        const pendingPractice=active&&o.inline?o.current:o.related?.[id];
+        const item=active?o.current:o.drafts?.[id];
+        const status=pendingPractice?"Follow-up":answered.has(id)?"Scored":hasDraft(item)?"Draft":"Unanswered";
+        return '<option value="'+index+'" '+(active?'selected':'')+'>'+(index+1)+'. '+r(v(id))+' · '+status+'</option>';
+      }).join('');
+      return '<nav class="questionNav" aria-label="Interview questions">'+
+        '<button id="vPrevQ" type="button" aria-label="Previous question" '+(o.pos===0?'disabled':'')+'>← Previous</button>'+
+        '<label class="questionPick"><span>Jump to '+(o.pos+1)+' / '+o.queue.length+' ▾</span><select id="vJumpQ" aria-label="Jump to question">'+options+'</select></label>'+
+        '<button id="vNextQ" type="button" '+(last&&(left<0||left===o.pos)?'disabled':'')+'>'+(last&&left>=0&&left!==o.pos?'Unanswered ↻':'Next →')+'</button></nav>';
+    }
+    function updateLabel(){
+      if(!c("vJumpQ")||o.inline||!o.current)return;
+      c("vJumpQ").selectedOptions[0].textContent=(o.pos+1)+". "+v(o.current.i)+" · "+(hasDraft(o.current)?"Draft":"Unanswered");
+    }
+    function wireNav(){
+      if(!c("vJumpQ"))return;
+      const index=o.pos;
+      c("vPrevQ").onclick=()=>jumpTo(index-1);
+      c("vNextQ").onclick=()=>jumpTo(index+1<o.queue.length?index+1:nextOpen());
+      c("vJumpQ").onchange=event=>{
+        const pos=Number(event.target.value);
+        event.target.value=String(index);
+        if(pos!==index)jumpTo(pos);
+      };
+    }
     function askRelated(last){
+      if(o.related?.[last.i]){
+        jumpTo(o.pos);
+        return;
+      }
       o.inline=true;o.hotMode=true;o.hot=last.i
       const next=Ze(last.i,true);
       next.text=nextPrompt(last);
@@ -7656,8 +7744,8 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         (Z(
           s + " \xB7 " + x(t),
           v(t),
-          '<div class="vprogress"><i style="width:' +
-            (e ? 1 : (o.pos + 1) / o.queue.length) * 100 +
+          navigatorRow()+'<div class="vprogress"><i style="width:' +
+            (e&&!o.inline ? 1 : (o.pos + 1) / o.queue.length) * 100 +
             '%"></i></div><h3>' +
             r(a.text) +
             "</h3>" +
@@ -7667,6 +7755,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
                 r(D(t)) +
                 "</p></details>"
               : "") +
+            (e&&o.inline?'<button id="vMainScore" type="button">View original feedback</button>':'')+
             (a.previous
               ? "<details><summary>Previous exchange</summary><p>" +
                 r(a.previous) +
@@ -7695,11 +7784,13 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
             "</button></div>",
           e && !o.inline ? Ne : te,
         ),
+        wireNav(),
         reader=questionReader(c("vMedia"),a.text,l.connected,(voice,signal)=>T.readQuestion(d,a.text,voice,signal)),
         X=reader.dispose,
         (c("vLeave").onclick = e && !o.inline ? Ne : te),
+        c("vMainScore")&&(c("vMainScore").onclick=()=>jumpTo(o.pos,true)),
         c("vQueue")&&(c("vQueue").onclick=()=>{
-          a.addNext=!a.addNext;
+          a.addNext=!a.addNext;updateLabel();
           c("vQueue").setAttribute("aria-pressed",String(a.addNext));
           c("vQueue").textContent=a.addNext?"✓ Follow-up queued · Undo":"+ Add a follow-up question";I()
         }),
@@ -7714,10 +7805,13 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
             ((a.answer = u.value),
               (c("vCount").textContent = a.answer.length + " / 4,000"),
               I());
+            updateLabel();
           }),
           u.oninput());
         let L = (A) => {
             ((g.disabled = A), k && (k.disabled = A));
+            const nav=p.querySelector(".questionNav");
+            if(nav){nav.inert=A;nav.classList.toggle("navBusy",A)}
           },
           ce = oe;
         const disposeMedia = Ge(
@@ -7830,7 +7924,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
                       : e.correct.length === 1
                         ? (e.picks = [a])
                         : e.picks.length < e.correct.length && e.picks.push(a),
-                      I(),
+                      I(),updateLabel(),
                       i(),
                       c("vItems")
                         .querySelector('[data-id="' + a + '"]')
@@ -7871,7 +7965,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       (Z(
         "Self-check \xB7 25 points each",
         v(e.i),
-        "<p>" +
+        navigatorRow()+"<p>" +
           r(e.answer) +
           '</p><div class="vtip">' +
           r(C(e.i)?.approach || G(e.i)[1]) +
@@ -7887,9 +7981,14 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
           '<div class="vrow"><button id="vScore" class="vgold">Score my answer</button><button id="vEdit">Edit answer</button></div>',
         () => re(!!o.hotMode),
       ),
+        wireNav(),
+        p.querySelectorAll('input[type="checkbox"]').forEach((box,index)=>{
+          box.checked=!!e.checks?.[index];
+          box.onchange=()=>{(e.checks??=[])[index]=box.checked;I()};
+        }),
         (c("vEdit").onclick = () => re(!!o.hotMode)),
         (c("vScore").onclick = () => {
-          let i = [...p.querySelectorAll("input")].map((a) => a.checked),
+          let i = [...p.querySelectorAll('input[type="checkbox"]')].map((a) => a.checked),
             d = i.indexOf(!1);
           ((e.method = "Self-check"),
             (e.tip =
@@ -7932,12 +8031,13 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     function Fe() {
       let e = o.pending,
         t = o.hotMode, inline=!!o.inline, extra=!t||inline;
-      const again=extra?'<button id="vAnother" class="'+(e.addNext?'vgold':'vmint')+'">'+(e.addNext?'Answer follow-up →':'+ Ask me another')+'</button>':'';
-      const advance='<button id="vNext" class="'+(e.addNext?'':'vgold')+'">'+(t&&!inline?'Push me further →':o.pos+1<o.queue.length?'Next topic →':'See results')+'</button>';
+      const open=extra?nextOpen():-1;
+      const again=extra?'<button id="vAnother" class="'+(e.addNext?'vgold':'vmint')+'">'+(o.related?.[e.i]?'Resume follow-up →':e.addNext?'Answer follow-up →':'+ Ask me another')+'</button>':'';
+      const advance='<button id="vNext" class="'+(e.addNext?'':'vgold')+'">'+(t&&!inline?'Push me further →':open<0?'See results':open===o.pos+1?'Next topic →':'Return to question '+(open+1)+' →')+'</button>';
       (Z(
         e.method + " \xB7 " + (t ? "Extra practice" : "Round " + (o.round + 1)),
         v(e.i),
-        "<h3>" +
+        navigatorRow()+"<h3>" +
           e.score +
           "%" +
           (t
@@ -7957,13 +8057,15 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
           '<div class="vrow">'+(e.addNext?again+advance:advance+again)+(t&&!inline?'<button id="vEnd">Finish practice</button>':'')+'</div>',
         t&&!inline ? Ne : te,
       ),
+        wireNav(),
         t&&!inline && (c("vEnd").onclick = Ne),
         extra && (c("vAnother").onclick=()=>askRelated(e)),
         (c("vNext").onclick = () => {
           delete o.pending;
           if(t&&!inline){re(true);return}
           delete o.inline;delete o.hot;delete o.hotMode;
-          o.pos++;I();o.pos < o.queue.length ? re() : je()
+          if(open>=0){jumpTo(open);return}
+          o.pos=o.queue.length;I();je()
         }));
     }
     let Ie = (e) =>
@@ -8064,7 +8166,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
             ((o.passed = !0), I(), a ? Ve() : l.celebrate(Ve));
             return;
           }
-          ((o.queue = i), o.round++, (o.pos = 0), I(), re());
+          ((o.queue = i), o.round++, (o.pos = 0), delete o.drafts,delete o.related, I(), re());
         }),
         (c("vHot").onclick = () => {
           ((o.hotMode = !0),
@@ -8137,9 +8239,8 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
               "My answer \xB7 " + L.answer,
               ...Me(L),
             );
-        (o?.current?.i === s &&
-          o.current.answer &&
-          j.push("Draft \xB7 " + o.current.answer),
+        const draft=o?.current?.i===s?o.current:o?.drafts?.[s]||o?.related?.[s];
+        (draft?.answer && j.push("Draft · " + draft.answer),
           t.push({
             track: x(s) + (u ? " \xB7 Personalized" : " \xB7 Classic"),
             title: v(s),
