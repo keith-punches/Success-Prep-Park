@@ -5259,18 +5259,8 @@ function mazePlate(id){
   Vr("mazeTitle").textContent=pa[id];
 }
 
-function pH(t,gate=false) {
-  if (!mu()) return;
-  if (!parkCoach.play(t)) return;
-  Vr("resetStatus").hidden=true;mazePlate(t);
-  chapters.play();
-  (Mr.close(),
-    (Ua = t),
-    hA(),
-    (Vr("home").hidden = !0),
-    (Vr("game").hidden = !1),
-    (ZA = new Set()));
-  parkKeys.enterBoard();mazePaths(t);
+function populateMaze(t){
+  mazePaths(t);
   ((Sg = new Set(ZA)), Sg.delete(1212), (gh = []));
   function i(s, o, A, l) {
     (gh.push({ ...Xc(s), img: o, col: A, id: l }), Sg.delete(s));
@@ -5289,7 +5279,23 @@ function pH(t,gate=false) {
     fH(),
     sH(ZA),
     zy());
-  plantFlowers();exam3.start(t,gate);
+  plantFlowers();
+  return gh.length;
+}
+function pH(t,gate=false) {
+  if (!mu()) return;
+  if (!parkCoach.play(t)) return;
+  Vr("resetStatus").hidden=true;mazePlate(t);
+  chapters.play();
+  (Mr.close(),
+    (Ua = t),
+    hA(),
+    (Vr("home").hidden = !0),
+    (Vr("game").hidden = !1),
+    (ZA = new Set()));
+  parkKeys.enterBoard();
+  // A return through either gate must never roll or paint a replacement board.
+  exam3.start(t,gate,()=>populateMaze(t));
   if(gate){
     pi=Xc(600);wh=true;vh=1.8;xh=yh=0;To=null;
     Vr("hint").textContent="Move to start";
@@ -5413,7 +5419,7 @@ function X5() {
     Mr.open ||
     (bh(
       "Game rules",
-      "<b>Game paused \xB7 Your timers are frozen</b><p>Walk to a gate halfway along either edge. Both gates are always open. Press left at the blue gate to go back or right at the green gate to move ahead. You can return for any scrolls you missed. In AI mode, Nim prepares nearby examples first. You can save any topic right away. The route loops around the park.</p><p>Turn toward a floating daisy from an adjacent path for a tip. Close the thought bubble to resume. Your collected tips appear at the end of your results and workbook.</p><p>Read a scroll for knowledge points and 25 gold. Choose Add to My Interview to practice that topic later, or head back to the maze. Tap collected titles to revisit them. Collect all eight for a maze star. My Interview combines your choices from every maze. Review or remove topics and start whenever you like. Score 70% to graduate. Retry missed topics and keep your best scores.</p><section><kbd>W A S D</kbd> or <kbd>\u2190 \u2191 \u2193 \u2192</kbd> Move<br><kbd>Space</kbd> Jump over clocks or items\u3000<kbd>P</kbd> Pause<br>On touchscreens, swipe to move and tap to jump.</section><section class=deskHint><b>Keyboard shortcuts</b><br>Press <kbd>Tab</kbd> in the maze to pause on My Interview. Use the arrows or <kbd>Tab</kbd> to move between controls and <kbd>Enter</kbd> to choose. <kbd>Shift + Tab</kbd> goes back. <kbd>Esc</kbd> closes a window or returns to play.<br>Use <kbd>↑ ↓</kbd> to browse answers and <kbd>← →</kbd> on a choice to switch questions. In a text answer, <kbd>Enter</kbd> adds a line. <kbd>Ctrl / ⌘ + Enter</kbd> requests review.</section><article>" +
+      "<b>Game paused \xB7 Your timers are frozen</b><p>Walk to a gate halfway along either edge. Both gates are always open. Press left at the blue gate to go back or right at the green gate to move ahead. Return through either gate to find just the dots, daisies, scrolls and power-ups you left behind. In AI mode, Nim prepares nearby examples first. You can save any topic right away. The route loops around the park.</p><p>Turn toward a floating daisy from an adjacent path for a tip. Close the thought bubble to resume. Your collected tips appear at the end of your results and workbook.</p><p>Read a scroll for knowledge points and 25 gold. Choose Add to My Interview to practice that topic later, or head back to the maze. Tap collected titles to revisit them. Collect all eight for a maze star. My Interview combines your choices from every maze. Review or remove topics and start whenever you like. Score 70% to graduate. Retry missed topics and keep your best scores.</p><section><kbd>W A S D</kbd> or <kbd>\u2190 \u2191 \u2193 \u2192</kbd> Move<br><kbd>Space</kbd> Jump over clocks or items\u3000<kbd>P</kbd> Pause<br>On touchscreens, swipe to move and tap to jump.</section><section class=deskHint><b>Keyboard shortcuts</b><br>Press <kbd>Tab</kbd> in the maze to pause on My Interview. Use the arrows or <kbd>Tab</kbd> to move between controls and <kbd>Enter</kbd> to choose. <kbd>Shift + Tab</kbd> goes back. <kbd>Esc</kbd> closes a window or returns to play.<br>Use <kbd>↑ ↓</kbd> to browse answers and <kbd>← →</kbd> on a choice to switch questions. In a text answer, <kbd>Enter</kbd> adds a line. <kbd>Ctrl / ⌘ + Enter</kbd> requests review.</section><article>" +
         [
           [
             Vy,
@@ -6369,6 +6375,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     }
     let { scrolls: c, advantage: l, gap: B, reason: U, recommendation: u } = i;
     ((a.tracks[o] = {
+      explore: a.tracks[o]?.explore,
       version: 4,
       effort: a.sample ? "sample" : "medium",
       scrolls: c,
@@ -7482,12 +7489,23 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       document.addEventListener("visibilitychange", () => {
         document.hidden && ee();
       }));
-    function Se(e,gate=false) {
+    function Se(e,gate,populate) {
       (ue(), fe(), (q = e));
       let t = T.ctx(),
         i = t ? t.tracks[e] : U,
         d = t ? "explore" : e;
       y = i[d];
+      const saved = y?.board;
+      const resumable = saved?.actor && !y.over;
+      if (gate && resumable) {
+        ye();
+        l.restore(saved);
+        y.version = 7;
+        delete y.pending;
+        // The gate sets Nim at the entrance before the next checkpoint.
+        return;
+      }
+      const startingItems = populate();
       let a = () => {
         let s = y;
         ((y = i[d] =
@@ -7500,14 +7518,16 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
           ee(),
           l.list());
       };
-      if (!y?.board || y.over || (!gate && !y.seen.length && !y.bloomed && !y.board.gold)) {
+      // A player can leave after only a dot, an apple or a timed power-up.
+      const progress = resumable && (y.seen.length || y.bloomed || saved.gold ||
+        saved.dots || saved.bag.length !== startingItems || saved.lives < 3);
+      if (!progress) {
         a();
         return;
       }
       let h = () => {
         (ye(), l.restore(y.board), (y.version = 7), delete y.pending, ee());
       };
-      if(gate){h();return}
       (Z(
         de(),
         F[e],
@@ -8895,13 +8915,15 @@ const parkCoach=studioModule.create({resetAll:askReset,names:pa,topics:ro,connec
 const exam3=assessmentModule.create({nextName:()=>pa[parkNeighbor(Ua,1)],d:Mr,$:Vr,coach:parkCoach,topics:ro,names:pa,kp:mH,connected:g0,name:mu,scope:()=>v0,active:()=>Ua,dead:()=>Mg<1,
  nim:()=>foxPortrait,home:Ky,list:gH,collect:bw,marked:id=>el.has(id),toggle:id=>{el.has(id)?el.delete(id):el.add(id);Ap("marks",[...el])},safe:()=>{vh=Math.max(vh,1.08)},unlink:()=>{Jc=null},
  pdf:Zt,make:Tk,
- snap:()=>({flowers:parkFlowers.map(f=>({...f})),paths:[...ZA],gold:$c,knowledge:Nf,lives:Mg,dots:hH,remain:[...Sg],bag:gh.map(o=>[o.n,o.img===z5?-1:o.img===G5?-2:o.img===V5?-3:o.id]),actor:{...pi},enemies:Cg.map(e=>({...e})),places:j5,items:[...jl],hunt:Mo,speed:Wl}),
+ snap:()=>({flowers:parkFlowers.map(f=>({...f})),paths:[...ZA],gold:$c,knowledge:Nf,lives:Mg,dots:hH,remain:[...Sg],bag:gh.map(o=>[o.n,o.img===z5?-1:o.img===G5?-2:o.img===V5?-3:o.id]),actor:{...pi},enemies:Cg.map(e=>({...e})),places:[...j5],items:[...jl],hunt:Mo,speed:Wl,chaseNext:pursuit.next}),
  restore:b=>{
  if(!b||!b.actor)return;
  if(b.paths) ZA=new Set(b.paths);else mazePaths(Ua,true);
- sH(ZA);daisyTurn=null;if(Array.isArray(b.flowers))parkFlowers=b.flowers.map(f=>({...f}));else plantFlowers();
+ sH(ZA);daisyTurn=null;jy=0;xh=yh=0;releaseChase(3);
+ pursuit.next=b.chaseNext??0;
  $c=b.gold;Nf=b.knowledge;Mg=b.lives;hH=b.dots;Sg=new Set(b.remain);jl=new Set(b.items);j5=b.places;Mo=Math.min(Wy,b.hunt);Wl=Math.min(9,b.speed);pi={...b.actor};Cg=b.enemies.map(e=>({...e}));
  gh=b.bag.map(([n,id])=>({...Xc(n),img:id===-1?z5:id===-2?G5:id===-3?V5:Tg[id],id:id>=0?id:undefined,col:id===-1?"#ff424d":id===-2?"#ffb11f":id===-3?"#ff8c00":_h[id]}));
+ if(Array.isArray(b.flowers))parkFlowers=b.flowers.map(f=>({...f}));else plantFlowers();
  wh=true;To=null;vh=1.8;gH();zy();Vr("hint").textContent="Move to resume";
  },hint:vH,complete:t=>{Vl.add(t);W5();Ap("stars",[...Vl]);[523,659,784].forEach((n,j)=>setTimeout(()=>hA(n),140*j))},
  celebrate:fn=>chapters.celebrate(fn),letter:node=>chapters.letter(node),guide:_w,
