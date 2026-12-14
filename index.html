@@ -491,6 +491,39 @@ dialog:is(#modal,#viewPicker,#resetDialog,#studio,#film) :is(button,summary,a,in
 #modal.v3 .payForward p{color:#dee8ff;font:16px/1.45 N,sans-serif;margin:0 auto 12px;max-width:46ch}
 @media(max-width:420px){.nimCommunity{gap:6px}.nimCommunity a{padding:6px 7px;min-height:42px;font-size:13px;gap:4px}}
 @media print{.nimCommunity,.payForward{display:none!important}}
+.nimCommunity #nfHome,#keys #nfMaze,#modal.v3 .nfOpen,#studio .nfOpen{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #6286aa;box-shadow:none;background:#223654;color:#a3f6df;font:15px/1.2 N,sans-serif;min-height:36px;padding:5px 11px;border-radius:12px}
+.nfOpen svg{width:17px;height:17px}
+#keys #nfMaze{order:4;min-height:32px;font-size:14px}
+#modal.v3 .nfOpen,#studio .nfOpen{margin:15px auto 0;display:flex;font-size:14px;background:transparent;color:inherit;border-color:currentColor;opacity:.9}
+#nimFeedback{background:linear-gradient(150deg,#253859,#171f3d 55%);border:2px solid #7389b7;border-radius:22px;padding:clamp(15px,4vw,26px);text-align:left;width:min(488px,95vw);max-height:94dvh;overflow:auto;color:#f4f7ff;box-shadow:0 19px 80px #060b24a8;font:16px/1.36 N,sans-serif;color-scheme:dark}
+#nimFeedback::backdrop{background:#080e28c7;backdrop-filter:blur(4px)}
+#nimFeedback .nfHead,.nfMeta,.nfActions{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#nimFeedback .nfHead{margin-bottom:16px}
+#nfFox{width:60px;height:60px;object-fit:contain}
+#nimFeedback .nfHead div{flex:1}
+#nimFeedback h2{font:clamp(21px,5vw,28px)/1.1 L,sans-serif;margin:3px 0;color:#fff}
+#nimFeedback small{color:#87f2d9;letter-spacing:1.6px;font-size:12px}
+#nimFeedback button{margin:0;min-height:40px;padding:8px 14px;font:16px N,sans-serif;background:#304169;border:1px solid #758bb8;border-radius:11px;color:white}
+#nimFeedback #nfX{width:38px;height:38px;padding:0;font-size:23px}
+#nimFeedback fieldset{border:none;padding:0;margin:0 0 16px;min-width:0}
+#nimFeedback legend{padding:0;margin:0 0 7px}
+.nfChoices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nfChoices label{position:relative;cursor:pointer}
+.nfChoices input{position:absolute;opacity:0;width:100%;height:100%;margin:0}
+.nfChoices span{background:#2a395e;border:1px solid #62749c;border-radius:11px;display:flex;align-items:center;justify-content:center;min-height:44px;font-size:clamp(13px,3vw,16px)}
+.nfChoices input:checked+span{background:#8debd5;color:#131e3c;border-color:#b7fff1;box-shadow:0 2px #0e1730}
+#nimFeedback :focus-visible,.nfChoices input:focus-visible+span{outline:3px solid #ffd067;outline-offset:2px}
+#nimFeedback #nfText{box-sizing:border-box;display:block;width:100%;min-height:86px;resize:vertical;border-radius:12px;padding:12px;background:#fffbef;color:#151d3b;font:16px/1.38 system-ui;cursor:text;margin:7px 0;border:none;color-scheme:light}
+.nfMeta,#nimFeedback #nfInfo{font-size:14px;color:#ccd9f2;margin:8px 0 12px}
+#nfArea{color:#93f5df}
+.nfConsent{display:flex;align-items:flex-start;gap:9px;font-size:15px;cursor:pointer}
+.nfConsent input{width:19px;height:19px;flex:none;accent-color:#86f0cf;margin:1px 0 0}
+#nfStatus:not(:empty){margin-top:12px;color:#ffdb87}
+.nfActions{margin-top:17px}
+#nimFeedback #nfSend,#nimFeedback #nfBack{background:#ffd062;color:#131b39;border:none}
+#nimFeedback button:disabled{opacity:.62;cursor:wait}
+@media(max-width:850px),(pointer:coarse){#keys #nfMaze{padding:4px 7px;font-size:12px;min-height:30px}#keys #nfMaze svg{display:none}}
+@media(max-width:420px){#nfFox{width:43px;height:46px}.nimCommunity #nfHome{font-size:13px;padding:5px 8px;min-height:42px}#nimFeedback .nfHead{gap:6px}#keys #nfMaze{position:absolute;right:7px;bottom:7px;z-index:2}#keys{position:relative}#keys #viewGame{margin-right:78px}}
 </style>
 <section id=home><div id=hero><canvas id=art role="img" aria-label="Nim the fox, wearing trail goggles, an orange scarf and a compass pendant, offers a paw between two red clocks"></canvas><button type="button" class="location" id="viewHome"></button><header><span id="byline">A game by Keith Punches</span><button id="logout" hidden>Sign out</button><button id=sound aria-label="Toggle sound"></button><button hidden id=guideHome aria-label="My guide"></button><button hidden id=saved aria-label="Bookmarks"></button></header><h1>Nim's <span>InterVerse</span></h1></div>
 <button type="button" id="watchMaze" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M9 6.8v10.4l8-5.2z"/></svg>Watch How to Play<small>1 min</small></button><footer><p><b class="introHero">Build your own mock interview</b>Guide Nim the fox past the clocks and open scrolls. Turn toward a daisy on a wall for a tip. Choose <b>Add to My Interview</b> to mix topics. Both gates are always open. Blue takes you back and green takes you forward. Review your picks in <b>My Interview</b> and start when you’re ready. Score <b>70%</b> to graduate.</p><form id="entry"><h2>Ready for your first adventure?</h2>
@@ -500,9 +533,29 @@ dialog:is(#modal,#viewPicker,#resetDialog,#studio,#film) :is(button,summary,a,in
 <p id="notice"></p><div id="entryStatus" role="status"></div></form>
 <section id="menu" hidden><div id="aiBar"><h2 id="question"></h2><button type="button" id="resetHome">↺ Reset to Classic</button><button id="aiManage">✦  Personalize with AI</button><button id="myHome" class="myIv">My Interview (0)</button></div><div id="aiNotice" hidden></div><div id="resetStatus" role="status" hidden></div><div id=choices></div>
 <button id="watchInterview" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M9 6.8v10.4l8-5.2z"/></svg>Watch the Interview Tutorial<small>1 min</small></button></section>
-<div class="nimCommunity"><a class="nimStory" href="https://www.patreon.com/NimsInterVerse/posts/everyone-someone-178226180" target="_blank" rel="noopener noreferrer" aria-label="Why I Built This on Patreon (opens in a new tab)" title="Opens Patreon in a new tab"><span aria-hidden="true">🦊</span>Why I Built This<svg class="out" aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a><a class="supportNim" href="./support.html" target="_blank" rel="noopener noreferrer" aria-label="Support Nim (opens in a new tab)" title="Opens support options in a new tab"><span aria-hidden="true">❤️</span>Support Nim<svg class="out" aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
+<div class="nimCommunity"><button hidden type="button" class="nfOpen" id="nfHome" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" d="M4 4h16a1 1 0 0 1 1 1v11H9l-6 5V5a1 1 0 0 1 1-1zM7 8h10M7 12h6"/></svg>Feedback</button><a class="nimStory" href="https://www.patreon.com/NimsInterVerse/posts/everyone-someone-178226180" target="_blank" rel="noopener noreferrer" aria-label="Why I Built This on Patreon (opens in a new tab)" title="Opens Patreon in a new tab"><span aria-hidden="true">🦊</span>Why I Built This<svg class="out" aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a><a class="supportNim" href="./support.html" target="_blank" rel="noopener noreferrer" aria-label="Support Nim (opens in a new tab)" title="Opens support options in a new tab"><span aria-hidden="true">❤️</span>Support Nim<svg class="out" aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
 </footer></section>
-<section id=game hidden><nav><span id=playerName></span><button id=back>‹ Park</button><span id=life style="color:#ff647b"></span><b id=coins></b><span id=xp></span><span id=power></span><button id=pause>Pause</button><button id=help aria-label="Game rules">?</button></nav><div id=field tabindex="-1" role="group" aria-label="Maze. Arrows move, Space jumps, Tab pauses to browse controls."><canvas id=sky></canvas><canvas id=board></canvas><canvas id=actors></canvas><h2 id="mazePlate" aria-live="polite" aria-atomic="true"><span id="mazeEmblem" aria-hidden="true"></span><span id="mazeTitle"></span></h2><div id=hint></div><div id="keyPause" role="status">Paused · Esc to play</div></div><aside><div id=list></div><section id=guide><button type="button" id="typesMaze"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>All Interview Types</button><button id="myMaze" class="myIv">My Interview (0)</button><button id=rules>Game rules</button><button id="libraryMaze" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M9 6.8v10.4l8-5.2z"/></svg>Video Library</button><div><kbd>W A S D</kbd> or <kbd>← ↑ ↓ →</kbd> Move</div><div><kbd>Space</kbd> Jump　<kbd>P</kbd> Pause</div></section></aside><div id=keys><button type="button" id="viewGame" class="location"></button><span>Arrows / WASD · Move　 Space · Jump　 P · Pause　 Tab · Controls</span><div id=pad></div><label>Tilt <input id=tilt type=range min=30 max=88 value=57></label></div></section>
+<section id=game hidden><nav><span id=playerName></span><button id=back>‹ Park</button><span id=life style="color:#ff647b"></span><b id=coins></b><span id=xp></span><span id=power></span><button id=pause>Pause</button><button id=help aria-label="Game rules">?</button></nav><div id=field tabindex="-1" role="group" aria-label="Maze. Arrows move, Space jumps, Tab pauses to browse controls."><canvas id=sky></canvas><canvas id=board></canvas><canvas id=actors></canvas><h2 id="mazePlate" aria-live="polite" aria-atomic="true"><span id="mazeEmblem" aria-hidden="true"></span><span id="mazeTitle"></span></h2><div id=hint></div><div id="keyPause" role="status">Paused · Esc to play</div></div><aside><div id=list></div><section id=guide><button type="button" id="typesMaze"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>All Interview Types</button><button id="myMaze" class="myIv">My Interview (0)</button><button id=rules>Game rules</button><button id="libraryMaze" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M9 6.8v10.4l8-5.2z"/></svg>Video Library</button><div><kbd>W A S D</kbd> or <kbd>← ↑ ↓ →</kbd> Move</div><div><kbd>Space</kbd> Jump　<kbd>P</kbd> Pause</div></section></aside><div id=keys><button type="button" id="viewGame" class="location"></button><span>Arrows / WASD · Move　 Space · Jump　 P · Pause　 Tab · Controls</span><div id=pad></div><label>Tilt <input id=tilt type=range min=30 max=88 value=57></label><button hidden type="button" class="nfOpen" id="nfMaze" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" d="M4 4h16a1 1 0 0 1 1 1v11H9l-6 5V5a1 1 0 0 1 1-1zM7 8h10M7 12h6"/></svg>Feedback</button></div></section>
+<dialog id="nimFeedback" aria-labelledby="nfHeading">
+ <div class="nfHead"><img alt="" id="nfFox"><div><small>NOTE TO KEITH</small><h2 id="nfHeading">How’s it going?</h2></div><button type="button" id="nfX" aria-label="Close feedback">×</button></div>
+ <form id="nfForm">
+ <fieldset><legend>What would you like to share?</legend>
+ <div class="nfChoices">
+ <label><input type="radio" name="kind" value="bug"><span>🐞 Report a bug</span></label>
+ <label><input type="radio" name="kind" value="idea"><span>💡 Share an idea</span></label>
+ <label><input type="radio" name="kind" value="frustration"><span>😕 Frustration</span></label>
+ <label><input type="radio" name="kind" value="general" checked><span>💬 Feedback</span></label>
+ </div></fieldset>
+ <label id="nfQuestion" for="nfText"></label>
+ <textarea id="nfText" maxlength="2000" rows="5" required aria-describedby="nfInfo"></textarea>
+ <div class="nfMeta"><span id="nfArea"></span><span id="nfCount"></span></div>
+ <p id="nfInfo">Keith will see your category, message and the screen shown above. Reports are linked to your check-in. Leave out personal details, résumés and interview answers.</p>
+ <label class="nfConsent"><input type="checkbox" id="nfReply">Show Keith my check-in email so he can reply.</label>
+ <div id="nfStatus" role="status"></div>
+ <div class="nfActions"><button type="button" id="nfCancel">Cancel</button><button id="nfSend" type="submit">Send to Keith</button></div>
+ </form>
+ <div id="nfThanks" hidden><p>Thanks for helping me improve Nim’s InterVerse for the next job seeker.</p><button id="nfBack" type="button">Back to the game</button></div>
+</dialog>
 <dialog id="mazeCinema" aria-labelledby="cinHeading">
  <div class="cinTop"><img alt="" id="cinFox"><div class="cinTitle"><div class="cinLabel" id="cinLabel">Video library</div><h2 id="cinHeading">How to play the maze</h2></div><div role="group" aria-label="Choose a one-minute tutorial" class="cinTabs"><button type="button" id="cinMaze" aria-pressed="true">Maze play</button><button type="button" id="cinInterview" aria-pressed="false">My Interview</button></div><button id="cinClose" type="button" autofocus aria-label="Close video">×</button></div>
  <video id="cinMovie" playsinline controls preload="none" aria-label="How to play the maze with Nim, captioned"></video>
@@ -547,7 +600,7 @@ dialog:is(#modal,#viewPicker,#resetDialog,#studio,#film) :is(button,summary,a,in
 <button class="gold" id="buildPlan">Create my track</button><button id="cancelBuild">Classic adventure</button>
 
 </fieldset></section>
-<section><div class="msg" id="studioMsg" role="status"></div></section>
+<section><div class="msg" id="studioMsg" role="status"></div><button hidden type="button" class="nfOpen" id="nfStudio" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" d="M4 4h16a1 1 0 0 1 1 1v11H9l-6 5V5a1 1 0 0 1 1-1zM7 8h10M7 12h6"/></svg>Feedback</button></section>
 </dialog>
 <dialog id=modal></dialog><script>
 (()=>{var RQ=Object.create;var O2=Object.defineProperty;var NQ=Object.getOwnPropertyDescriptor;var PQ=Object.getOwnPropertyNames;var OQ=Object.getPrototypeOf,DQ=Object.prototype.hasOwnProperty;var pl=(t,e,r)=>()=>{if(r)throw r[0];try{return t&&(e=t(t=0)),e}catch(n){throw r=[n],n}};var Qe=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exports}catch(r){throw e=0,r}},UT=(t,e)=>{for(var r in e)O2(t,r,{get:e[r],enumerable:!0})},kQ=(t,e,r,n)=>{if(e&&typeof e=="object"||typeof e=="function")for(let i of PQ(e))!DQ.call(t,i)&&i!==r&&O2(t,i,{get:()=>e[i],enumerable:!(n=NQ(e,i))||n.enumerable});return t};var Sa=(t,e,r)=>(r=t!=null?RQ(OQ(t)):{},kQ(e||!t||!t.__esModule?O2(r,"default",{value:t,enumerable:!0}):r,t));function Jr(t){"@babel/helpers - typeof";return Jr=typeof Symbol=="function"&&typeof Symbol.iterator=="symbol"?function(e){return typeof e}:function(e){return e&&typeof Symbol=="function"&&e.constructor===Symbol&&e!==Symbol.prototype?"symbol":typeof e},Jr(t)}var w0=pl(()=>{});var N3=Qe((Ox,Dx)=>{/*!
@@ -5350,7 +5403,7 @@ Vr("resetHome").onclick=askReset;
 Vr("resetCancel").onclick=()=>resetDialog.close();
 Vr("resetConfirm").onclick=erasePlayer;
 Vr("typesMaze").onclick=()=>{
-  if(Ua<0||travelling||Mr.open||chapters.paused())return;
+  if(nimFeedback.open||Ua<0||travelling||Mr.open||chapters.paused())return;
   const id=Ua;
   Ky();
   const tile=Vr("choices").children[id];
@@ -5558,7 +5611,7 @@ function X5() {
 }
 Vr("rules").onclick = X5;
 function $y() {
-  if(mazeCinema.open||travelling||Vr("studio").open)return;
+  if(nimFeedback.open||mazeCinema.open||travelling||Vr("studio").open)return;
   Ua < 0 ||
     Mr.open ||
     chapters.paused() ||
@@ -5614,7 +5667,7 @@ function Y5(t) {
   }
 }
 window.onkeydown = (t) => {
-  if(t.defaultPrevented||t.isComposing||t.metaKey||t.ctrlKey||t.altKey||resetDialog.open||mazeCinema.open||chapters.paused()||Vr("film").open)return;
+  if(t.defaultPrevented||t.isComposing||t.metaKey||t.ctrlKey||t.altKey||resetDialog.open||nimFeedback.open||mazeCinema.open||chapters.paused()||Vr("film").open)return;
   if(t.target.matches?.("textarea,input,select,audio,[contenteditable=true]"))return;
   if(parkKeys.paused() && !/^[pP]$/.test(t.key))return;
   if (Ua < 0 || travelling||Vr("studio").open) return;
@@ -5881,7 +5934,7 @@ function xH(t) {
   let e = Math.min(0.08, (t - lH) / 1e3);
   lH = t;
   requestAnimationFrame(xH);
-  if (mazeCinema.open) return;
+  if (mazeCinema.open||nimFeedback.open) return;
   if (Vr("film").open) {
     chapters.advance(t);
     return;
@@ -6746,6 +6799,7 @@ var assessmentModule = (() => {
     }
     function P(m) {
       ((oe = m), F(m), C.forEach((R) => (R.disabled = m)));
+      const fb=l.closest('dialog')?.querySelector('.nfOpen');if(fb)fb.disabled=m;
     }
     function E(m) {
       if (
@@ -7563,6 +7617,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
           "</div>" +
           i +
           "</div>"),
+        hc && p.querySelector(".vwrap").insertAdjacentHTML("beforeend", '<button type="button" class="nfOpen" id="nfDialog" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" d="M4 4h16a1 1 0 0 1 1 1v11H9l-6 5V5a1 1 0 0 1 1-1zM7 8h10M7 12h6"/></svg>Feedback</button>'),
         d && (c("vExit").onclick = d),
         p.open || p.showModal(),
         (p.scrollTop = 0),
@@ -9121,13 +9176,63 @@ const mazeCinema=Vr("mazeCinema");
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&mazeCinema.open)movie.pause()});
 })();
 
+const nimFeedback=Vr('nimFeedback');
+(()=>{
+ const d=nimFeedback,form=Vr('nfForm'),note=Vr('nfText'),reply=Vr('nfReply'),thanks=Vr('nfThanks'),status=Vr('nfStatus'),title=Vr('nfHeading');
+ const prompts={
+  general:['What should I keep or change?','What helped you prepare? What could be better?'],
+  bug:['What went wrong?','What did you try, what did you expect and what happened instead? Include your browser if that helps.'],
+  idea:['What would you love to see?','How would it help you or another job seeker?'],
+  frustration:['What got in your way?','It’s OK to be candid. Where did you get stuck, frustrated or disappointed?']
+ };
+ let sender,place,busy=false,prev,attempt;
+ const count=()=>Vr('nfCount').textContent=note.value.length+' / 2,000';
+ function prompt(){const [q,h]=prompts[form.elements.kind.value];Vr('nfQuestion').textContent=q;note.placeholder=h}
+ function lock(value){busy=value;for(const el of form.querySelectorAll('input,textarea,button'))el.disabled=value;Vr('nfX').disabled=value}
+ function clear(){form.reset();prev=attempt=null;status.textContent='';note.setCustomValidity('');prompt();count()}
+ const show=()=>{for(const id of ['nfHome','nfMaze','nfStudio'])Vr(id).hidden=!hc};
+ show();new MutationObserver(show).observe(Vr('entry'),{attributes:true,attributeFilter:['hidden']});
+ function open(button){
+  if(!hc||d.open||travelling)return;
+  if(button.closest('#modal')&&Mr.querySelector('#vMedia button[aria-pressed=true]:disabled'))return;
+  sender=button;
+  place=button.closest('#studio')?'AI setup':button.closest('#modal')?(Mr.classList.contains('vp')?'Scroll':'My Interview'):(Ua>=0?'Maze':'Interview types');
+  if(Ua>=0&&pa[Ua]&&place!=='My Interview')place+=' · '+pa[Ua];
+  Vr('nfArea').textContent=place;
+  title.textContent='How’s it going?';Vr('nfFox').src=foxPortrait;
+  clear();form.hidden=false;thanks.hidden=true;d.showModal();d.scrollTop=0;
+  form.querySelector(':checked').focus({preventScroll:true});
+ }
+ document.addEventListener('click',e=>{const b=e.target.closest('.nfOpen');if(b)open(b)});
+ form.onchange=prompt;
+ note.oninput=()=>{count();note.setCustomValidity('')};
+ d.oncancel=e=>{if(busy)e.preventDefault()};
+ Vr('nfCancel').onclick=Vr('nfX').onclick=Vr('nfBack').onclick=()=>{if(!busy)d.close()};
+ d.onclose=()=>{clear();if(sender===Vr('nfMaze')&&Ua>=0&&!Mr.open){vh=Math.max(vh,1.2);parkKeys.enterBoard()}else if(sender?.isConnected)sender.focus({preventScroll:true});sender=null};
+ form.onsubmit=async e=>{
+  e.preventDefault();if(busy)return;
+  if(!note.value.trim()){note.setCustomValidity('Write a message before sending.');note.reportValidity();return}
+  const data={kind:form.elements.kind.value,body:note.value.trim(),area:place,reply_ok:reply.checked};
+  lock(true);status.textContent='Sending your note…';
+  try{
+   const canonical=JSON.stringify(data);
+   if(prev!==canonical){attempt=crypto.randomUUID();prev=canonical}
+   const result=await z2('nim_send_feedback',{ticket:hc,request_id:attempt,...data});
+   if(result!=='sent'){
+    status.textContent=({expired:'Your session ended. Copy your message, then check in again.',slow:'Several notes just arrived. Please wait ten minutes before sending another.',invalid:'Please check your message and try again.'})[result]||'Could not confirm delivery. Please try again.';return;
+   }
+   clear();form.hidden=true;thanks.hidden=false;title.textContent='Message sent!';d.scrollTop=0;lock(false);Vr('nfBack').focus();
+  }catch{status.textContent='Could not confirm delivery. Your text is still here. Check your connection and try again.'}
+  finally{lock(false)}
+ };
+})();
 const parkKeys=(()=>{
   const game=Vr("game"),field=Vr("field"),home=Vr("home"),tiles=Vr("choices");
   const controls='button,a[href],summary,input:not([type=hidden]),select,textarea,audio[controls],[tabindex]';
   const usable=el=>el && (el.tabIndex>=0||el.matches("summary")) && !el.closest("details:not([open]) > :not(summary)") && !el.matches(':disabled,[aria-disabled=true]') &&
     !el.closest('[hidden],[inert]') && el.getClientRects().length && getComputedStyle(el).visibility==='visible';
   const stops=root=>Array.from(root.querySelectorAll(controls)).filter(usable);
-  const dialog=()=>[resetDialog,Vr('film'),Vr('studio'),Vr('viewPicker'),Mr].find(d=>d.open);
+  const dialog=()=>[nimFeedback,resetDialog,Vr('film'),Vr('studio'),Vr('viewPicker'),Mr].find(d=>d.open);
   const arrows=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
   let browsing=false, keyboard=false;
   function focus(el,reveal=true){
@@ -9203,7 +9308,7 @@ const parkKeys=(()=>{
     focus(list[(next+list.length)%list.length]);
   }
   function pressed(e){
-    if(mazeCinema.open)return;
+    if(mazeCinema.open||nimFeedback.open)return;
     if(e.defaultPrevented||e.isComposing||e.altKey)return;
     const key=e.key,el=document.activeElement,modal=dialog();
     const arrow=arrows.includes(key),dir=key==='ArrowLeft'||key==='ArrowUp'||(key==='Tab'&&e.shiftKey)?-1:1;
