@@ -451,6 +451,30 @@ dialog:is(#modal,#viewPicker,#resetDialog,#studio,#film) :is(button,summary,a,in
 }
 @media(max-width:1040px){#watchMaze{position:static;margin:11px auto 5px;display:flex;padding:8px 13px;font-size:15px}}
 #mazeCinema .cinTop{position:sticky;top:0;background:#151d3b;z-index:1}
+
+#mazeCinema .cinTop{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto}
+#mazeCinema .cinTabs{display:flex;align-items:center;gap:5px;background:#0d142e;border:1px solid #425479;padding:4px;border-radius:14px}
+#mazeCinema .cinTabs button{font-size:15px;border:0;background:transparent;color:#dbe5ff;white-space:nowrap;padding:9px 13px}
+#mazeCinema .cinTabs button:hover{background:#324367}
+#mazeCinema .cinTabs button[aria-pressed=true]{background:#84ebd1;color:#101e3c}
+#mazeCinema .cinTabs button::before{content:"▶";margin-right:7px;font-size:11px}
+#mazeCinema h2{font-size:clamp(19px,2.5vw,28px)}
+#mazeCinema .cinLabel{font-size:12px;letter-spacing:1.15px}
+@media(max-width:760px),(max-height:585px){
+ #mazeCinema .cinTop{grid-template-columns:1fr auto;gap:6px;padding:8px 10px}
+ #mazeCinema .cinTop img,#mazeCinema .cinTitle{display:none}
+ #mazeCinema .cinTabs button{font:14px N,sans-serif;flex:1;padding:7px 4px}
+ #mazeCinema .cinTabs button::before{display:none}
+ #mazeCinema .cinTabs{padding:3px;gap:3px}
+ #mazeCinema .cinBottom{justify-content:space-between}
+ #mazeCinema .cinBottom label{margin:0}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #mazeCinema{width:min(94vw,calc((95dvh - 113px) * 1.7778))}
+ #mazeCinema .cinTop{padding:4px 8px}
+}
+@media(max-width:355px){#mazeCinema .cinTabs button{font-size:13px}}
+#cinTranscript [hidden]{display:none}
 </style>
 <section id=home><div id=hero><canvas id=art role="img" aria-label="Nim the fox, wearing trail goggles, an orange scarf and a compass pendant, offers a paw between two red clocks"></canvas><button type="button" class="location" id="viewHome"></button><header><span id="byline">A game by Keith Punches</span><button id="logout" hidden>Sign out</button><button id=sound aria-label="Toggle sound"></button><button hidden id=guideHome aria-label="My guide"></button><button hidden id=saved aria-label="Bookmarks"></button></header><h1>Nim's <span>InterVerse</span></h1></div>
 <button type="button" id="watchMaze" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M9 6.8v10.4l8-5.2z"/></svg>Watch How to Play<small>1 min</small></button><footer><p><b class="introHero">Build your own mock interview</b>Guide Nim the fox past the clocks and open scrolls. Turn toward a daisy on a wall for a tip. Choose <b>Add to My Interview</b> to mix topics. Both gates are always open. Blue takes you back and green takes you forward. Review your picks in <b>My Interview</b> and start when you’re ready. Score <b>70%</b> to graduate.</p><form id="entry"><h2>Ready for your first adventure?</h2>
@@ -461,11 +485,11 @@ dialog:is(#modal,#viewPicker,#resetDialog,#studio,#film) :is(button,summary,a,in
 <section id="menu" hidden><div id="aiBar"><h2 id="question"></h2><button type="button" id="resetHome">↺ Reset to Classic</button><button id="aiManage">✦  Personalize with AI</button><button id="myHome" class="myIv">My Interview (0)</button></div><div id="aiNotice" hidden></div><div id="resetStatus" role="status" hidden></div><div id=choices></div></section></footer></section>
 <section id=game hidden><nav><span id=playerName></span><button id=back>‹ Park</button><span id=life style="color:#ff647b"></span><b id=coins></b><span id=xp></span><span id=power></span><button id=pause>Pause</button><button id=help aria-label="Game rules">?</button></nav><div id=field tabindex="-1" role="group" aria-label="Maze. Arrows move, Space jumps, Tab pauses to browse controls."><canvas id=sky></canvas><canvas id=board></canvas><canvas id=actors></canvas><h2 id="mazePlate" aria-live="polite" aria-atomic="true"><span id="mazeEmblem" aria-hidden="true"></span><span id="mazeTitle"></span></h2><div id=hint></div><div id="keyPause" role="status">Paused · Esc to play</div></div><aside><div id=list></div><section id=guide><button type="button" id="typesMaze"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>All Interview Types</button><button id="myMaze" class="myIv">My Interview (0)</button><button id=rules>Game rules</button><button id="libraryMaze" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M9 6.8v10.4l8-5.2z"/></svg>Video Library</button><div><kbd>W A S D</kbd> or <kbd>← ↑ ↓ →</kbd> Move</div><div><kbd>Space</kbd> Jump　<kbd>P</kbd> Pause</div></section></aside><div id=keys><button type="button" id="viewGame" class="location"></button><span>Arrows / WASD · Move　 Space · Jump　 P · Pause　 Tab · Controls</span><div id=pad></div><label>Tilt <input id=tilt type=range min=30 max=88 value=57></label></div></section>
 <dialog id="mazeCinema" aria-labelledby="cinHeading">
- <div class="cinTop"><img alt="" id="cinFox"><div><div class="cinLabel" id="cinLabel">Video library</div><h2 id="cinHeading">How to play the maze</h2></div><button id="cinClose" type="button" autofocus aria-label="Close video">×</button></div>
+ <div class="cinTop"><img alt="" id="cinFox"><div class="cinTitle"><div class="cinLabel" id="cinLabel">Video library</div><h2 id="cinHeading">How to play the maze</h2></div><div role="group" aria-label="Choose a one-minute tutorial" class="cinTabs"><button type="button" id="cinMaze" aria-pressed="true">Maze play</button><button type="button" id="cinInterview" aria-pressed="false">My Interview</button></div><button id="cinClose" type="button" autofocus aria-label="Close video">×</button></div>
  <video id="cinMovie" playsinline controls preload="none" aria-label="How to play the maze with Nim, captioned"></video>
  <div id="cinError" role="alert" hidden>Couldn’t play the video. <button id="cinRetry">Retry</button> or <a href="maze-play.mp4">open the video</a>.</div>
  <div class="cinBottom"><span>1 min · Captioned · AI narration</span><label>Speed<select id="cinSpeed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option selected value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label><button id="cinRead" aria-expanded="false" aria-controls="cinTranscript">Transcript</button></div>
- <div id="cinTranscript" hidden><p><b>0:00</b>　Welcome to Nim’s InterVerse! Here’s how to play.</p><p><b>0:03</b>　Pick a maze. Your mission? Find all eight glowing scrolls and earn a star.</p><p><b>0:08</b>　Steer Nim with the arrow keys, or W A S D. Every ten white dots earn you one gold coin.</p><p><b>0:15</b>　You’ve got three lives. See that red clock? Wait for it. Now, hit space to jump!</p><p><b>0:21</b>　Grab a scroll for knowledge points and twenty-five gold. Read the tip, then head back to the maze.</p><p><b>0:28</b>　Want a shortcut? Bite into an apple, and pop up across the park.</p><p><b>0:32</b>　An orange gives you nine seconds of extra speed.</p><p><b>0:36</b>　Grab an orange clock, and the chase flips! Catch those shivering yellow clocks for twenty gold each.</p><p><b>0:43</b>　Spot a daisy? Turn toward it. The game pauses while you read, and the tip goes into your workbook.</p><p><b>0:50</b>　Green takes you forward. Blue takes you back. Your maze remembers what you’ve collected.</p><p><b>0:56</b>　Now go get that star!</p></div>
+ <div id="cinTranscript" hidden><div id="cinMazeText"><p><b>0:00</b>　Welcome to Nim’s InterVerse! Here’s how to play.</p><p><b>0:03</b>　Pick a maze. Your mission? Find all eight glowing scrolls and earn a star.</p><p><b>0:08</b>　Steer Nim with the arrow keys, or W A S D. Every ten white dots earn you one gold coin.</p><p><b>0:15</b>　You’ve got three lives. See that red clock? Wait for it. Now, hit space to jump!</p><p><b>0:21</b>　Grab a scroll for knowledge points and twenty-five gold. Read the tip, then head back to the maze.</p><p><b>0:28</b>　Want a shortcut? Bite into an apple, and pop up across the park.</p><p><b>0:32</b>　An orange gives you nine seconds of extra speed.</p><p><b>0:36</b>　Grab an orange clock, and the chase flips! Catch those shivering yellow clocks for twenty gold each.</p><p><b>0:43</b>　Spot a daisy? Turn toward it. The game pauses while you read, and the tip goes into your workbook.</p><p><b>0:50</b>　Green takes you forward. Blue takes you back. Your maze remembers what you’ve collected.</p><p><b>0:56</b>　Now go get that star!</p></div><div id="cinInterviewText" hidden><p><b>0:00</b>　What’s the one interview question you hope nobody asks? Let’s practice it.</p><p><b>0:04</b>　Open a scroll and choose Add to My Interview. Mix topics from different mazes.</p><p><b>0:09</b>　Open My Interview, check your list, then hit Start My Interview.</p><p><b>0:13</b>　Type your answer, or choose Voice. Record, transcribe, then edit the text before submitting.</p><p><b>0:19</b>　Stuck? Jump ahead. Your draft stays with the question.</p><p><b>0:23</b>　Want another angle? Add a follow-up. It won’t change your score.</p><p><b>0:26</b>　In Classic, review your answer with a self-check. Personalized interviews offer AI feedback.</p><p><b>0:33</b>　For multiple choice, pick a response and check your answer. Oops!</p><p><b>0:37</b>　Finish every question to see your scores. Expand a topic to review your work.</p><p><b>0:42</b>　Below 70%? Retry missed topics. Your best scores count.</p><p><b>0:46</b>　Download your workbook as a PDF or Word file. It includes your answers, feedback, and daisy tips.</p><p><b>0:53</b>　Score 70% or higher to graduate with Nim. Save your certificate and prep guide!</p></div></div>
 </dialog>
 <dialog id="resetDialog" aria-labelledby="resetTitle" aria-describedby="resetWhat resetKeep">
   <div class="resetTag">Nim's InterVerse</div>
@@ -9028,17 +9052,43 @@ const mazeCinema=Vr("mazeCinema");
   const start=()=>{
     if(!mazeCinema.open)return;
     err.hidden=true;
-    movie.src="maze-play.mp4";
+    movie.src=current.file;
     movie.playbackRate=Number(speed.value);
     movie.play().catch(()=>{if(movie.error && mazeCinema.open)err.hidden=false});
   };
+  const lessons=[
+    {button:Vr("cinMaze"),text:Vr("cinMazeText"),title:"How to play the maze",file:"maze-play.mp4"},
+    {button:Vr("cinInterview"),text:Vr("cinInterviewText"),title:"Your mock interview",file:"my-interview.mp4"}
+  ];
+  let current=lessons[0];
+  function choose(lesson){
+    current=lesson;
+    textMode(false);
+    Vr("cinHeading").textContent=current.title;
+    movie.setAttribute("aria-label",current.title+" with Nim, captioned, AI narration");
+    err.querySelector("a").href=current.file;
+    for(const entry of lessons){
+      entry.text.hidden=entry!==lesson;
+      entry.button.setAttribute("aria-pressed",String(entry===lesson));
+    }
+    start();
+  }
+  for(const lesson of lessons){
+    lesson.button.onclick=()=>{if(current!==lesson)choose(lesson);else if(movie.paused){textMode(false);movie.play().catch(()=>{if(movie.error)err.hidden=false})}};
+    lesson.button.onkeydown=e=>{
+      if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;
+      e.preventDefault();e.stopPropagation();
+      const other=lessons.find(item=>item!==lesson);
+      other.button.focus();choose(other);
+    };
+  }
   Vr("cinRetry").onclick=start;
   function show(){
     if(travelling||mazeCinema.open||Mr.open||Vr("film").open||Vr("studio").open)return;
     Vr("cinFox").src=foxPortrait;
     Vr("cinLabel").textContent=Ua>=0?"Video library · Game paused":"Video library · 1 min";
     mazeCinema.showModal();mazeCinema.scrollTop=0;
-    start();
+    choose(lessons[0]);
   }
   watch.onclick=library.onclick=show;
   Vr("cinClose").onclick=()=>mazeCinema.close();
