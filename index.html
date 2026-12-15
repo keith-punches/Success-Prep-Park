@@ -8159,6 +8159,13 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       "Best next move",
       "Choose two",
     ];
+    // Closing examples are in the candidate’s voice. All other examples are the interviewer's opening question.
+    function openingPrompt(id) {
+      const card=C(id);
+      if(card && Y(id)===7 && card.lessonVersion===1)
+        return card.followup || "What would you ask the interviewer about this role, and why?";
+      return D(id);
+    }
     function Ze(e, t = !1) {
       let i = C(e),
         [d, a, h] = le(e),
@@ -8194,16 +8201,15 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
                 "Which signal would cause you to change course?",
                 "How would you explain the tradeoff to the person affected?",
               ],
-          be = H?.items ? i?.followup || d : D(e);
+          be = D(e);
         ((k.text =
-          H ? nextPrompt(H) : (B(e) ? i.followup : be + " " + A[n.mock.length % 3])),
+          H ? nextPrompt(H) : (i ? openingPrompt(e) : be + " " + A[n.mock.length % 3])),
+          (k.previousQuestion=H?.text||""),
           (k.previous = H ? H.text + " \u2014 " + H.answer : ""));
       } else if (g === 0 || g === 5 || g === 4) {
-        let H = n.history.filter((A) => A.i === e).at(-1);
-        k.text =
-          (starTrack(b(e))||!storyPrompt(H?.feedback?.followup))&&H?.feedback?.followup ||
-          (i?.followup || d) +
-            (s && !B(e)
+        // Scored answers and retries start with a complete prompt. Save probes for practice.
+        k.text = i ? openingPrompt(e) : d +
+            (s
               ? " " +
                 (u
                   ? [
@@ -8367,7 +8373,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         'What would you say if you had only 30 seconds to make the same point?'
       ]
       const focus=sixth(b(id),Y(id))?.[4]||moreQuestions[Y(id)<5?b(id)*5+Y(id):75+Y(id)]
-      const options=[last.feedback?.followup, last.items&&ai?.followup, !closing&&ai?.question,
+      const options=[last.feedback?.followup, !closing&&ai?.question, !last.items&&ai?.followup,
         focus,...(past||closing?variants:[]),
         ...variants.map(q=>v(id)+' · '+q)]
       const fresh=options.find(s=>typeof s==='string'&&s.trim()&&(starTrack(b(id))||!storyPrompt(s))&&!used.has(normalize(s))&&!(closing&&s===ai?.question))
@@ -8457,7 +8463,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       o.inline=true;o.hotMode=true;o.hot=last.i
       const next=Ze(last.i,true);
       next.text=nextPrompt(last);
-      next.previous=last.text+' — '+last.answer;
+      next.previousQuestion=last.text;next.previous=last.text+' — '+last.answer;
       delete o.pending;o.current=next;I();re(true)
     }
 
@@ -8468,6 +8474,15 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       o.current?.type === 4 && o.current?.items && delete o.current;
       let a = (o.current ??= Ze(t, e));
       if(a.classic)i=false;
+      const card=a.classic?null:C(t);
+      const closing=card?.lessonVersion===1&&Y(t)===7;
+      // Resume earlier interviews without changing the meaning of an answer already in progress.
+      if(card&&!a.items&&!e&&!a.answer?.trim()&&!a.metric)a.text=openingPrompt(t);
+      const context=a.previous
+        ? a.previousQuestion||a.previous.split(" — ")[0]
+        : card&&!a.items&&!closing&&a.text!==D(t) ? D(t) : "";
+      const lead=context&&context!==a.text
+        ? '<div class="vsource"><b>'+(a.previous?'Previous question':'Original question')+'</b><div>'+r(context)+'</div></div>' : "";
       ((N = o.mode===1?1:0), I());
       let h = !a.items,
         s = e && o.inline ? "Related question · Practice only" : e
@@ -8484,15 +8499,15 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
           v(t),
           navigatorRow()+'<div class="vprogress"><i style="width:' +
             (e&&!o.inline ? 1 : (o.pos + 1) / o.queue.length) * 100 +
-            '%"></i></div><h3>' +
+            '%"></i></div>'+lead+'<h3>' +
             r(a.text) +
             '</h3><div class="keyNote">'+
             (h?'Tab to move · Enter for a new line · Ctrl / ⌘ + Enter to review':
               '↑ ↓ to browse · Enter to select'+(o.queue.length>1?' · ← → to change questions':'')+' · Tab to move')+
             '</div>' +
             M(t) +
-            (h && !e && C(t)?.followup
-              ? "<details><summary>Review the example</summary><p>" +
+            (h && !e && closing && a.text!==D(t)
+              ? "<details><summary>See a question you could ask</summary><p>" +
                 r(D(t)) +
                 "</p></details>"
               : "") +
@@ -8590,7 +8605,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
               .join(" \xB7 ")
               .slice(0, 600),
             challenge: e,
-            previous: (a.previous || D(t)).slice(0, 1200),
+            previous: (a.previous || context).slice(0, 1200),
           };
           (L(!0),
             (u.readOnly = !0),
