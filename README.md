@@ -85,7 +85,7 @@ Any static HTTPS host can serve the same files. Keep video paths relative. [GitH
 
 Choose any maze. Each has eight scrolls and twelve daisies. The order is up to you.
 
-Adjust **Tilt** to change your view of the hedge tops and sides. The **Sound** toggle controls the effects and two built-in voice cues. You’ll hear “Power up!” when Nim eats an orange and “D’oh!” when he loses a life. Both clips play locally.
+Adjust **Tilt** to change your view of the hedge tops and sides. The white dots follow the center of the visible paths as you change the tilt. Nim cheers “Woo hoo!” when he eats an orange and lets out a trailing “Nooooo!” when he loses a life. A quiet 40-second tune loops in the maze and fades out during breaks, interviews and videos. **Sound** controls the music, voices and effects. All play locally.
 
 | Practice area | Mazes |
 | --- | --- |
