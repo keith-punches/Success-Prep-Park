@@ -4880,11 +4880,11 @@ const mazeMusic=(()=>{
     if(on===!!source)return;
     try{
       if(on){
-        // Start only on an active game frame, even if decoding finished while paused.
+        // Check the current screen again after decoding before starting playback.
         if(!track){if(!loading)prepare(Rf);return}
         const s=Rf.createBufferSource(),g=Rf.createGain(),now=Rf.currentTime;
         s.buffer=track;s.loop=true;s.connect(g).connect(Rf.destination);
-        g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.084,now+.25);
+        g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.067,now+.25);
         s.onended=()=>{s.disconnect();g.disconnect()};
         s.start(now,offset);started=now;source=s;volume=g;
       }else{
@@ -6504,9 +6504,10 @@ function xH(t) {
   let e = Math.min(0.08, (t - lH) / 1e3);
   lH = t;
   requestAnimationFrame(xH);
-  mazeMusic.sync(Ua>=0 && !Mr.open && !mazeCinema.open && !nimFeedback.open &&
-    !Vr("film").open && !Vr("studio").open && !resetDialog.open &&
-    !chapters.paused() && !parkKeys.paused());
+  // Reading, using the toolbar or pausing movement stays in the same maze.
+  // Leave the soundtrack off for other media and the separate interview.
+  mazeMusic.sync(Ua>=0 && !mazeCinema.open && !Vr("film").open &&
+    !Vr("studio").open && !(Mr.open && Mr.classList.contains("interviewScreen")));
   if (mazeCinema.open||nimFeedback.open) return;
   if (Vr("film").open) {
     chapters.advance(t);
@@ -8174,11 +8175,11 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     function ue() {
       (oe++, X?.(), (X = null), T.cancel());
     }
-    function Z(e, t, i, d, a = !1) {
+    function Z(e, t, i, d, screen = "interview") {
       (ue(),
         l.unlink(),
         ($ = d),
-        (p.className = "v3" + (a ? " vp" : "")),
+        (p.className = "v3" + (screen === "scroll" ? " vp" : screen === "interview" ? " interviewScreen" : "")),
         (p.innerHTML =
           '<div class="vwrap"><div class="vhead"><img alt="Nim" src="' +
           l.nim() +
@@ -8271,6 +8272,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         () => {
           (ye(), l.home());
         },
+        "maze",
       ),
         (c("vResume").onclick = h),
         (c("vFresh").onclick = () => {
@@ -8489,7 +8491,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
           de() +
           "</span></div>",
         k,
-        !0,
+        "scroll",
       ),
         (c("vAdd").onclick = () => {
           (Pe(h),
@@ -8557,6 +8559,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
             : "") +
           "</div>",
         ve,
+        "maze",
       ),
         (c("vWalk").onclick = ve),(c("vExplore").onclick = he),
         (c("vReview").onclick = te),
