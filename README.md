@@ -85,7 +85,7 @@ Any static HTTPS host can serve the same files. Keep video paths relative. [GitH
 
 Choose any maze. Each has eight scrolls and twelve daisies. The order is up to you.
 
-The maze has a fixed view 28° from overhead so you can see the hedge sides. White dots mark the center of each path. Nim cheers “Woo hoo!” when he eats an orange and lets out a trailing “Nooooo!” when he loses a life. A quiet 40-second tune loops in the maze and fades out during breaks, interviews and videos. **Sound** controls the music, voices and effects. All play locally.
+The maze uses a fixed perspective camera 36° from overhead. Raised hedges cast short shadows onto the paths. White dots mark the center of each path. Nim cheers “Woo hoo!” when he eats an orange and lets out a trailing “Nooooo!” when he loses a life. A quiet 40-second tune plays continuously in the maze, including while you read scrolls or pause. It fades out for interviews and videos. **Sound** controls the music, voices and effects. All play locally.
 
 | Practice area | Mazes |
 | --- | --- |
