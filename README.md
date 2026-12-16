@@ -85,6 +85,8 @@ Any static HTTPS host can serve the same files. Keep video paths relative. [GitH
 
 Choose any maze. Each has eight scrolls and twelve daisies. The order is up to you.
 
+Adjust **Tilt** to change your view of the hedge tops and sides. The **Sound** toggle controls the effects and two built-in voice cues. You’ll hear “Power up!” when Nim eats an orange and “D’oh!” when he loses a life. Both clips play locally.
+
 | Practice area | Mazes |
 | --- | --- |
 | Interview conversations | Recruiter Screen, Manager Screen, Technical Screen, Panel Interview |
@@ -94,7 +96,7 @@ Choose any maze. Each has eight scrolls and twelve daisies. The order is up to y
 | Navigating a search | Protocol, Negotiations, Networking |
 
 - **Scrolls** give you a lesson, examples, knowledge points, and gold. Pick **Add to My Interview** to save a topic for practice. Collect all eight for a star.
-- **Daisies** sit on walls. Turn toward one to pause and read a tip. The tip goes into your workbook.
+- **Daisies** sit on walls. Turn toward a visible flower from the path or the hedge, or run onto it from above. Nim pauses so you can read the tip. The tip goes into your workbook.
 - **Seven enemies** roam each maze. Dodge two red clocks, a coffee mug, a printer and a snapping briefcase. Two evil robot heads take turns chasing Nim. Watch for the gold exclamation mark and jump to escape. Each hit costs a life.
 - **Power-ups** help you turn the chase around. Grab an orange clock to turn all seven enemies yellow for 8.1 seconds and earn 20 gold for each one you catch. Eat an orange for a nine-second sprint at 1.5× speed, with puffs of dust at each footfall. Eat an apple to teleport.
 - **Hedges** are walkable. Aim toward a nearby hedge and press Space twice quickly. Run along the top and press Space twice again to jump down. Enemies and pickups stay on the paths.
