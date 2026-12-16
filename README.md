@@ -95,7 +95,8 @@ Choose any maze. Each has eight scrolls and twelve daisies. The order is up to y
 
 - **Scrolls** give you a lesson, examples, knowledge points, and gold. Pick **Add to My Interview** to save a topic for practice. Collect all eight for a star.
 - **Daisies** sit on walls. Turn toward one to pause and read a tip. The tip goes into your workbook.
-- **Clocks** cost a life on contact. Two can chase you. Jump to dodge them. Grab an orange clock to chase yellow clocks, an orange to sprint, or an apple to teleport.
+- **Seven enemies** roam each maze. Dodge two red clocks, a coffee mug, a printer and a snapping briefcase. Two evil robot heads take turns chasing Nim. Watch for the gold exclamation mark and jump to escape. Each hit costs a life.
+- **Power-ups** help you turn the chase around. Grab an orange clock to turn all seven enemies yellow for 8.1 seconds and earn 20 gold for each one you catch. Eat an orange to sprint or an apple to teleport.
 - **Gates** are always open. Green takes you forward and blue takes you back. Returning through a gate preserves what you collected during the run.
 
 | Action | Controls |
