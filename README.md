@@ -96,12 +96,14 @@ Choose any maze. Each has eight scrolls and twelve daisies. The order is up to y
 - **Scrolls** give you a lesson, examples, knowledge points, and gold. Pick **Add to My Interview** to save a topic for practice. Collect all eight for a star.
 - **Daisies** sit on walls. Turn toward one to pause and read a tip. The tip goes into your workbook.
 - **Seven enemies** roam each maze. Dodge two red clocks, a coffee mug, a printer and a snapping briefcase. Two evil robot heads take turns chasing Nim. Watch for the gold exclamation mark and jump to escape. Each hit costs a life.
-- **Power-ups** help you turn the chase around. Grab an orange clock to turn all seven enemies yellow for 8.1 seconds and earn 20 gold for each one you catch. Eat an orange to sprint or an apple to teleport.
-- **Gates** are always open. Green takes you forward and blue takes you back. Returning through a gate preserves what you collected during the run.
+- **Power-ups** help you turn the chase around. Grab an orange clock to turn all seven enemies yellow for 8.1 seconds and earn 20 gold for each one you catch. Eat an orange for a nine-second sprint at 1.5× speed, with puffs of dust at each footfall. Eat an apple to teleport.
+- **Hedges** are walkable. Aim toward a nearby hedge and press Space twice quickly. Run along the top and press Space twice again to jump down. Enemies and pickups stay on the paths.
+- **Gates** are always open. Leave through the green gate on the right to arrive on the left of the next maze. The blue gate on the left brings you to the right side of the previous maze. Returning through a gate preserves what you collected during the run.
 
 | Action | Controls |
 | --- | --- |
-| Move and jump | Arrows or WASD, then Space to jump. On touchscreens swipe to move and tap to jump. |
+| Move and flip | Use arrows or WASD to jog and Space to do a tucked front flip. On touchscreens, swipe to move and tap to flip. |
+| Jump onto or off a hedge | Double-press Space or double-tap the screen. Get a running start to jump down. |
 | Pause or resume | P. Tab pauses and moves focus to the controls. |
 | Navigate menus | Tab, Shift+Tab, or arrows. Enter selects. Esc closes or resumes. |
 | Practice | On a choice, use ↑ ↓ for answers and ← → for questions. In a text box, Enter adds a line and Ctrl+Enter or ⌘+Enter requests review. |
