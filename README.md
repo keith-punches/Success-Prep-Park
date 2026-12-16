@@ -85,7 +85,7 @@ Any static HTTPS host can serve the same files. Keep video paths relative. [GitH
 
 Choose any maze. Each has eight scrolls and twelve daisies. The order is up to you.
 
-Adjust **Tilt** to change your view of the hedge tops and sides. The white dots follow the center of the visible paths as you change the tilt. Nim cheers “Woo hoo!” when he eats an orange and lets out a trailing “Nooooo!” when he loses a life. A quiet 40-second tune loops in the maze and fades out during breaks, interviews and videos. **Sound** controls the music, voices and effects. All play locally.
+The maze has a fixed view 28° from overhead so you can see the hedge sides. White dots mark the center of each path. Nim cheers “Woo hoo!” when he eats an orange and lets out a trailing “Nooooo!” when he loses a life. A quiet 40-second tune loops in the maze and fades out during breaks, interviews and videos. **Sound** controls the music, voices and effects. All play locally.
 
 | Practice area | Mazes |
 | --- | --- |
@@ -96,7 +96,7 @@ Adjust **Tilt** to change your view of the hedge tops and sides. The white dots 
 | Navigating a search | Protocol, Negotiations, Networking |
 
 - **Scrolls** give you a lesson, examples, knowledge points, and gold. Pick **Add to My Interview** to save a topic for practice. Collect all eight for a star.
-- **Daisies** sit on walls. Turn toward a visible flower from the path or the hedge, or run onto it from above. Nim pauses so you can read the tip. The tip goes into your workbook.
+- **Daisies** stay fixed on the hedges. Turn toward a flower when you’re directly beside it, or run onto it from the hedge. The flower stays highlighted until you close its tip. The tip goes into your workbook.
 - **Seven enemies** roam each maze. Dodge two red clocks, a coffee mug, a printer and a snapping briefcase. Two evil robot heads take turns chasing Nim. Watch for the gold exclamation mark and jump to escape. Each hit costs a life.
 - **Power-ups** help you turn the chase around. Grab an orange clock to turn all seven enemies yellow for 8.1 seconds and earn 20 gold for each one you catch. Eat an orange for a nine-second sprint at 1.5× speed, with puffs of dust at each footfall. Eat an apple to teleport.
 - **Hedges** are walkable. Aim toward a nearby hedge and press Space twice quickly. Run along the top and press Space twice again to jump down. Enemies and pickups stay on the paths.
