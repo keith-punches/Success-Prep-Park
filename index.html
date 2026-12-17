@@ -5408,14 +5408,11 @@ const nimRig=(()=>{
   }
   return {draw,span:side/zoom};
 })();
-// Airborne motion never writes fractional, off-grid positions to saved boards.
-// A layer transfer keeps its take-off node until the feet touch the new surface.
-// Hedge encounter. Only the escape flag belongs to the saved maze. The flight,
-// aim and defense windows advance on the same clock as the player's movement.
+// The hawk belongs to the wall layer. Its flight and defenses use active play time.
 const hedgeHawk=(()=>{
   const lead=1.15,climb=.92,radius=.78,tau=Math.PI*2;
   const {sin,cos,abs,min,max,random}=Math;
-  let gone=false,next=0,dive=null,angle=random()*tau,duck=0,downAt=null;
+  let next=0,dive=null,bearing=random()*tau,turnRate=0,clock=0,duck=0,downAt=null;
   let voice=null,lastCall=-1;
   const cue=Vr('hawkCue');
   function stopSound(){
@@ -5450,8 +5447,8 @@ const hedgeHawk=(()=>{
       source.start();
     }catch{}
   }
-  function reset(escaped=false){
-    gone=!!escaped;dive=null;next=0;duck=0;downAt=null;
+  function reset(){
+    dive=null;next=0;clock=0;duck=0;downAt=null;
     cue.textContent='';stopSound();
   }
   function message(){
@@ -5477,28 +5474,37 @@ const hedgeHawk=(()=>{
     }
     message();
   }
-  function lockOn(){
-    // Advance around the compass by 80–160 degrees. Never chase after locking.
-    angle=(angle+tau*(2+2*random())/9)%tau;
-    dive={x:pi.x,z:pi.z,dx:cos(angle),dz:sin(angle),bend:(random()<.5?-1:1)*(2+random()*1.8),time:-lead};
-    squawk();message();
+  function schedule(){
+    // Favor short gaps within 3–5 seconds. Crossing the target adds a half
+    // turn, so the next approach differs by 80–160 degrees.
+    next=3+2*random()**2;
+    turnRate=(Math.PI+tau*(2+2*random())/9)/next;
   }
   function step(dt){
-    if(!pi.wall||gone)return;
-    if(!next)next=3+random()*2;
+    if(!pi.wall)return;
+    if(!next)schedule();
+    clock+=dt;
+    bearing=(bearing+turnRate*dt)%tau;
     next-=dt;
-    if(!dive&&next<=lead)lockOn();
-    if(!dive)return;
-    const before=dive.time;
-    dive.time=before<0?-next:before+dt;
-    if(before<0&&dive.time>=0){
-      next=3+random()*2;
-      if(!duck&&!vh&&Math.hypot(pi.x-dive.x,pi.z-dive.z)<radius){
-        reset();loseLife();return;
-      }
-      message();
+    if(dive&&dive.time>=0){
+      dive.time+=dt;
+      if(dive.time>=climb)dive=null;
+      return;
     }
-    if(dive.time>=climb)dive=null;
+    if(!dive&&next<=lead){
+      // Freeze the target during the warning so a last-second dodge works.
+      dive={x:pi.x,z:pi.z,time:-next};
+      squawk();message();
+    }
+    if(!dive)return;
+    dive.time=-next;
+    if(next>0)return;
+    if(!duck&&!vh&&Math.hypot(pi.x-dive.x,pi.z-dive.z)<radius){
+      reset();loseLife();return;
+    }
+    bearing=(bearing+Math.PI)%tau;
+    schedule();
+    message();
   }
 
   // Articulated wings sweep back on approach, then flare as the talons drop.
@@ -5547,43 +5553,50 @@ const hedgeHawk=(()=>{
     poly('#fff891',[-3,3,0,1,2,3,0,4]);c.restore();
   }
   function draw(ctx,ground=false){
-    if(!dive||!pi.wall||gone||To)return;
-    const {x,z,dx,dz,bend,time}=dive;
-    const u=time/(time<0?lead:climb),v=u*u,still=stillCrew.matches;
+    if(!next||!pi.wall||To)return;
+    const time=dive?.time??climb,still=stillCrew.matches;
+    const u=min(1,abs(time)/(time<0?lead:climb));
+    const rise=sin(u*Math.PI/2),height=rise*rise;
     if(ground&&time<0){
-      const [tx,ty,s]=bg(x,z,hedgeHeight);
+      const [tx,ty,s]=bg(dive.x,dive.z,hedgeHeight);
       // A fixed inner ring shows exactly where the talons will land.
       ctx.save();ctx.translate(tx,ty);ctx.scale(s,s*.81);
       ctx.beginPath();ctx.arc(0,0,radius,0,tau);
       ctx.fillStyle='#db15274d';ctx.fill();
       ctx.strokeStyle='#561532';ctx.lineWidth=.17;ctx.stroke();
       ctx.strokeStyle='#ff563e';ctx.lineWidth=.10;ctx.stroke();
-      ctx.beginPath();ctx.arc(0,0,radius+.12,-Math.PI/2,-Math.PI/2-tau*u);
+      ctx.beginPath();ctx.arc(0,0,radius+.12,-Math.PI/2,-Math.PI/2+tau*u);
       ctx.strokeStyle='#fff2ac';ctx.lineWidth=.075;ctx.stroke();
       ctx.restore();
     }
-    // Curve in from above, skim the marked tile once, then bank and climb away.
-    const reach=still?0:u*5.8,side=still?0:bend*v;
-    const bx=x+dx*reach-dz*side,bz=z+dz*reach+dx*side;
+    // A continuous orbit contracts to the locked strike point and widens
+    // again as the hawk climbs. Blend back to Nim without snapping after a miss.
+    const follow=!dive?1:time<0?0:height;
+    const x=pi.x+((dive?.x??pi.x)-pi.x)*(1-follow);
+    const z=pi.z+((dive?.z??pi.z)-pi.z)*(1-follow);
+    const bx=still?x:x+cos(bearing)*3.8*rise;
+    const bz=still?z:z+sin(bearing)*2.1*rise;
     ctx.save();
-    ctx.globalAlpha=min(1,(1-abs(u))*6);
     if(ground){
       const [sx,sy,unit]=bg(bx,bz,hedgeHeight);
       ctx.fillStyle='#27132d59';ctx.beginPath();
-      ctx.ellipse(sx,sy,unit*(1.1-.5*v),unit*.24,0,0,tau);ctx.fill();
+      ctx.ellipse(sx,sy,unit*(1.1-.5*height),unit*.24,0,0,tau);ctx.fill();
       ctx.restore();return;
     }
-    const lift=still?2.6:1.85+v*4.3;
+    const lift=still?3.2:1.85+height*4.3;
     const [cx,cy,size]=bg(bx,bz,hedgeHeight+lift);
-    ctx.translate(cx,cy-size*.55);
-    const scale=max(.59,size*.047);
+    const scale=max(.49,size*.047)*(still?.8:1-.29*height);
+    // Keep the circling bird in view even at the top and outermost hedges.
+    const reach=scale*41;
+    ctx.translate(max(reach,min(Kc-reach,cx)),max(scale*29,min(ph-scale*26,cy-size*.55)));
     ctx.scale(scale,scale);
-    bird(ctx,still?.2:sin(time*15)*(.38+.62*abs(u)),1-v,still?0:dx*.28+u*bend*.13);
+    bird(ctx,still?.2:sin(clock*15)*(.38+.62*rise),1-height,still?0:-.33*sin(bearing)*rise);
     ctx.restore();
   }
-  return {reset,input,controls,step,draw,get gone(){return gone},get duck(){return duck}};
+  return {reset,input,controls,step,draw,get duck(){return duck}};
 })();
 
+// A layer transfer keeps its take-off node until the feet touch the new surface.
 const nimMove=(()=>{
   const duration=.594, windowMs=330, wallHeight=hedgeHeight, dust=[];
   const {abs,cos,sin,PI,min,max,atan2}=Math;
@@ -5629,7 +5642,7 @@ const nimMove=(()=>{
       const dir=lastAim||pi.d||hop.dir;
       const target=destination(!pi.wall,dir);
       if(!target){vH('Move closer to a hedge and try again');return}
-      if(pi.wall)hedgeHawk.reset(true);
+      if(pi.wall)hedgeHawk.reset();
       hop.target=target;hop.left=yh;hop.after=pi.d||dir;
       xh=0;
       hA(pi.wall?545:1075);
@@ -5662,7 +5675,7 @@ const nimMove=(()=>{
         const up=!pi.wall,dir=hop.after;
         pi={...hop.target,wall:up};xh=0;lastAim=0;
         if(onLayer(pi.n+dir,up))pi.d=dir;
-        if(up){releaseChase(3);vH(hedgeHawk.gone?'On hedge · Run + double Space to jump down':'Watch for the hawk · Move or tap ↓ twice to duck')}
+        if(up){releaseChase(3);vH('Watch for the hawk · Move or tap ↓ twice to duck')}
         else{vh=max(vh,.45);releaseChase(1.2);vH('Back on the path')}
       }
     }else AH(pi,dist);
@@ -5726,7 +5739,7 @@ const nimMove=(()=>{
     ctx.shadowBlur=scale*.13;ctx.shadowColor='#ffd058';
     ctx.drawImage(model,cx-size/2,y-size/2,size,size);ctx.restore();
   }
-  return {reset,steer,jump,step,idle,draw,walking,wall,frame,unitSize};
+  return {reset,steer,jump,step,idle,draw,walking,wall,frame,unitSize,get descending(){return !!(pi.wall&&hop?.target)}};
 })();
 
 var Vy=Pc("clock","#ff343e"),uhe=Pc("clock","#ffdc16"),z5=Pc("apple"),G5=Pc("orange"),V5=Pc("clock","#ff8b00"),Tg=_h.slice(0,8).map(t=>Pc("scroll",t)),Wy=8.1,Vl=new Set;
@@ -6745,7 +6758,7 @@ function rollLayout(paths){
 }
 function previewOrder(id,track){
   const saved=track.explore?.board;
-  const resume=saved?.actor&&!track.explore.over&&(track.explore.seen?.length||track.explore.bloomed||saved.gold||saved.dots||saved.hawkGone||saved.lives<3);
+  const resume=saved?.actor&&!track.explore.over&&(track.explore.seen?.length||track.explore.bloomed||saved.gold||saved.dots||saved.lives<3);
   const paths=resume&&saved.paths?new Set(saved.paths):pathsFor(id);
   const dist=routeDistances(resume?saved.actor.n:1212,paths);
   let items;
@@ -6922,7 +6935,7 @@ function X5() {
     Mr.open ||
     (bh(
       "Game rules",
-      "<b>Game paused \xB7 Your timers are frozen</b><p>Walk to a gate halfway along either edge. Press left twice at the blue gate to go back or right twice at the green gate to move ahead. Press again while the prompt is showing. Moving away or jumping cancels the prompt. Exit right to enter from the left, or exit left to enter from the right. Return through either gate to find just the dots, daisies, scrolls and power-ups you left behind. In AI mode, Nim prepares nearby examples first. You can save any topic right away. The route loops around the park.</p><p>Turn toward a visible daisy from the path or the hedge, or walk onto it along the hedge for a tip. Close the thought bubble to resume. Your collected tips appear at the end of your results and workbook.</p><p>Read a scroll for knowledge points and 25 gold. Choose Add to My Interview to practice that topic later, or head back to the maze. Tap collected titles to revisit them. Collect all eight for a maze star. My Interview combines your choices from every maze. Review or remove topics and start whenever you like. Score 70% to graduate. Retry missed topics and keep your best scores.</p><section><kbd>W A S D</kbd> or <kbd>\u2190 \u2191 \u2193 \u2192</kbd> Move<br><kbd>Space</kbd> Flip over enemies or items　<kbd>P</kbd> Pause<br><kbd>Space</kbd> twice to jump onto a hedge. Run along the hedge and press twice again to jump down. Aim with the movement keys. Ground enemies and pickups stay on the paths.<br><b>Watch the sky!</b> A hawk dives every 3–5 seconds on the hedge. When it squawks, leave the red circle or tap <kbd>↓</kbd> twice to duck. A hit costs one life. Jump down to shake it off for the rest of this maze run.<br>On touchscreens, swipe to move, tap to flip and double-tap to change levels.</section><section class=deskHint><b>Keyboard shortcuts</b><br>Press <kbd>Tab</kbd> in the maze to pause on My Interview. Use the arrows or <kbd>Tab</kbd> to move between controls and <kbd>Enter</kbd> to choose. <kbd>Shift + Tab</kbd> goes back. <kbd>Esc</kbd> closes a window or returns to play.<br>Use <kbd>↑ ↓</kbd> to browse answers and <kbd>← →</kbd> on a choice to switch questions. In a text answer, <kbd>Enter</kbd> adds a line. <kbd>Ctrl / ⌘ + Enter</kbd> requests review.</section><article>" +
+      "<b>Game paused \xB7 Your timers are frozen</b><p>Walk to a gate halfway along either edge. Press left twice at the blue gate to go back or right twice at the green gate to move ahead. Press again while the prompt is showing. Moving away or jumping cancels the prompt. Exit right to enter from the left, or exit left to enter from the right. Return through either gate to find just the dots, daisies, scrolls and power-ups you left behind. In AI mode, Nim prepares nearby examples first. You can save any topic right away. The route loops around the park.</p><p>Turn toward a visible daisy from the path or the hedge, or walk onto it along the hedge for a tip. Close the thought bubble to resume. Your collected tips appear at the end of your results and workbook.</p><p>Read a scroll for knowledge points and 25 gold. Choose Add to My Interview to practice that topic later, or head back to the maze. Tap collected titles to revisit them. Collect all eight for a maze star. My Interview combines your choices from every maze. Review or remove topics and start whenever you like. Score 70% to graduate. Retry missed topics and keep your best scores.</p><section><kbd>W A S D</kbd> or <kbd>\u2190 \u2191 \u2193 \u2192</kbd> Move<br><kbd>Space</kbd> Flip over enemies or items　<kbd>P</kbd> Pause<br><kbd>Space</kbd> twice to jump onto a hedge. Run along the hedge and press twice again to jump down. Aim with the movement keys. Ground enemies and pickups stay on the paths.<br><b>Watch the sky!</b> A hawk dives every 3–5 seconds on the hedge. When it squawks, leave the red circle or tap <kbd>↓</kbd> twice to duck. A hit costs one life. The hawk replaces the ground enemies while you’re up there. Jump down to escape it. Climb up again and it returns.<br>On touchscreens, swipe to move, tap to flip and double-tap to change levels.</section><section class=deskHint><b>Keyboard shortcuts</b><br>Press <kbd>Tab</kbd> in the maze to pause on My Interview. Use the arrows or <kbd>Tab</kbd> to move between controls and <kbd>Enter</kbd> to choose. <kbd>Shift + Tab</kbd> goes back. <kbd>Esc</kbd> closes a window or returns to play.<br>Use <kbd>↑ ↓</kbd> to browse answers and <kbd>← →</kbd> on a choice to switch questions. In a text answer, <kbd>Enter</kbd> adds a line. <kbd>Ctrl / ⌘ + Enter</kbd> requests review.</section><article>" +
         [
           [
             Vy,
@@ -7227,12 +7240,14 @@ function phe(t) {
       nimMove.step(t, hedgeHawk.duck?0:t * 3.52 * 1.03 * (Wl ? 1.5 : 1)));
     if(travelling||wh||Mr.open)return;
     if(pi.wall){
-      hedgeHawk.step(t);
-      if(To){zy();return}
-    }
-    if(pi.wall&&!yh&&(wasJumping||pi.x!==previousX||pi.z!==previousZ)){
-      const here=Math.round(pi.z)*100+Math.round(pi.x);
-      if(paintedFlowers.has(here)&&pickFlower(here,0))return;
+      // Suspend all seven ground enemies, including chase and respawn timers.
+      if(!nimMove.descending)hedgeHawk.step(t);
+      if(!To&&!yh&&(wasJumping||pi.x!==previousX||pi.z!==previousZ)){
+        const here=Math.round(pi.z)*100+Math.round(pi.x);
+        if(paintedFlowers.has(here)&&pickFlower(here,0))return;
+      }
+      zy();
+      return;
     }
     chaseUpdate(t);
     for (let e of Cg) {
@@ -7242,7 +7257,7 @@ function phe(t) {
       }
       AH(e, t * 3.52);
     }
-    if (!yh && !pi.wall) {
+    if (!yh) {
       let e = Math.round(pi.z) * 100 + Math.round(pi.x);
       Sg.delete(e) && ++hH % 10 == 0 && ($c++, hA(440));
       for (let r of gh)
@@ -7314,7 +7329,7 @@ function mhe(t) {
       e.fill());
   }
   drawGates(e);
-  for (const r of [...gh, ...Cg]) {
+  for (const r of pi.wall?gh:[...gh,...Cg]) {
     if (r.sleep > 0) continue;
     let [n,i,a]=bg(r.x,r.z);
     e.fillStyle="#36244266";e.beginPath();e.ellipse(n,i,a*.4,a*.17,0,0,7);e.fill();
@@ -9442,7 +9457,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       };
       // A player can leave after only a dot, an apple or a timed power-up.
       const progress = resumable && (y.seen.length || y.bloomed || saved.gold ||
-        saved.dots || saved.hawkGone || saved.bag.length !== startingItems || saved.lives < 3);
+        saved.dots || saved.bag.length !== startingItems || saved.lives < 3);
       if (!progress) {
         a();
         return;
@@ -10902,10 +10917,10 @@ const parkCoach=studioModule.create({resetAll:askReset,
 const exam3=assessmentModule.create({nextName:()=>pa[parkNeighbor(Ua,1)],d:Mr,$:Vr,coach:parkCoach,topics:ro,names:pa,kp:mH,connected:g0,name:mu,scope:()=>v0,active:()=>Ua,dead:()=>Mg<1,
  nim:()=>foxPortrait,home:Ky,list:gH,collect:bw,marked:id=>el.has(id),toggle:id=>{el.has(id)?el.delete(id):el.add(id);Ap("marks",[...el])},safe:()=>{vh=Math.max(vh,1.08)},unlink:()=>{Jc=null},
  pdf:Zt,make:Tk,
- snap:()=>({hawkGone:hedgeHawk.gone,flowers:parkFlowers.map(f=>({...f})),paths:[...ZA],gold:$c,knowledge:Nf,lives:Mg,dots:hH,remain:[...Sg],bag:gh.map(o=>[o.n,o.img===z5?-1:o.img===G5?-2:o.img===V5?-3:o.id]),actor:{...pi},enemies:Cg.map(e=>({...e})),places:[...j5],items:[...jl],hunt:Mo,speed:Wl,chaseNext:pursuit.next}),
+ snap:()=>({flowers:parkFlowers.map(f=>({...f})),paths:[...ZA],gold:$c,knowledge:Nf,lives:Mg,dots:hH,remain:[...Sg],bag:gh.map(o=>[o.n,o.img===z5?-1:o.img===G5?-2:o.img===V5?-3:o.id]),actor:{...pi},enemies:Cg.map(e=>({...e})),places:[...j5],items:[...jl],hunt:Mo,speed:Wl,chaseNext:pursuit.next}),
  restore:b=>{
  if(!b||!b.actor)return;
- hedgeHawk.reset(b.hawkGone);
+ hedgeHawk.reset();
  if(b.paths) ZA=new Set(b.paths);else mazePaths(Ua,true);
  sH(ZA);readingFlower=null;paintedFlowers.clear();jy=0;xh=yh=0;releaseChase(3);
  pursuit.next=b.chaseNext??0;
