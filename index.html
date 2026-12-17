@@ -5414,6 +5414,7 @@ const hedgeHawk=(()=>{
   const {sin,cos,abs,min,max,random}=Math;
   let next=0,dive=null,bearing=random()*tau,turnRate=0,clock=0,duck=0,downAt=null;
   let voice=null,lastCall=-1;
+  let launch=null,returning=null,rest=0;
   const cue=Vr('hawkCue');
   function stopSound(){
     if(voice){try{voice.stop()}catch{}voice=null}
@@ -5448,7 +5449,7 @@ const hedgeHawk=(()=>{
     }catch{}
   }
   function reset(){
-    dive=null;next=0;clock=0;duck=0;downAt=null;
+    dive=null;next=0;clock=0;duck=0;downAt=null;launch=returning=null;
     cue.textContent='';stopSound();
   }
   function message(){
@@ -5482,7 +5483,11 @@ const hedgeHawk=(()=>{
   }
   function step(dt){
     if(!pi.wall)return;
-    if(!next)schedule();
+    if(!next){
+      // Start the first telegraphed dive at the nest, or mid-return on a quick re-climb.
+      launch=stillCrew.matches?null:snapshot(pose(roost()));
+      returning=null;next=lead;turnRate=0;
+    }
     clock+=dt;
     bearing=(bearing+turnRate*dt)%tau;
     next-=dt;
@@ -5499,8 +5504,9 @@ const hedgeHawk=(()=>{
     if(!dive)return;
     dive.time=-next;
     if(next>0)return;
+    launch=null;
     if(!duck&&!vh&&Math.hypot(pi.x-dive.x,pi.z-dive.z)<radius){
-      reset();loseLife();return;
+      retreat();loseLife();return;
     }
     bearing=(bearing+Math.PI)%tau;
     schedule();
@@ -5508,7 +5514,7 @@ const hedgeHawk=(()=>{
   }
 
   // Articulated wings sweep back on approach, then flare as the talons drop.
-  function bird(c,flap,flare,bank){
+  function bird(c,flap,flare,bank,fold=0){
     const ink='#21132e',shadow='#41203d',wine='#832f48',red='#db4b36',gold='#ffad21',cream='#ffebac';
     function poly(fill,points,stroke=0){
       c.beginPath();
@@ -5520,11 +5526,12 @@ const hedgeHawk=(()=>{
       for(const sign of [-1,1]){c.save();c.scale(sign,1);draw(sign);c.restore()}
     }
     c.save();c.rotate(bank);c.lineJoin='round';
+    c.save();c.scale(1,1-fold*1.65);
     poly(ink,[-5,-5,-10,-16,0,-14,10,-16,5,-4]);
-    poly(red,[-5,-7,-7,-13,0,-11,7,-13,5,-7]);
+    poly(red,[-5,-7,-7,-13,0,-11,7,-13,5,-7]);c.restore();
     mirror(sign=>{
-      c.translate(5,-2);c.rotate(-.14-.39*flap+bank*sign*.25);
-      c.scale(.68+.32*flare,1);
+      c.translate(5,-2);c.rotate(1.35*fold+(-.14-.39*flap+bank*sign*.25)*(1-fold));
+      c.scale(.68+.32*flare-.24*fold,1-.34*fold);
       poly(shadow,[0,-4,12,-11,24,-10,33,-16,30,-7,36,-9,30,0,32,1,24,6,26,8,15,10,6,7,0,5],2);
       poly(wine,[1,-4,12,-10,24,-9,30,-12,24,-4,14,-3,7,3,0,3]);
       poly('#f07942',[1,-4,12,-10,24,-9,13,-7,7,-3]);
@@ -5552,48 +5559,182 @@ const hedgeHawk=(()=>{
     poly(gold,[-4,3,0,0,4,3,1,9,0,6],1.5);
     poly('#fff891',[-3,3,0,1,2,3,0,4]);c.restore();
   }
-  function draw(ctx,ground=false){
-    if(!next||!pi.wall||To)return;
+  // Two cached layers let the hawk settle behind the near rim of the nest.
+  function makeOak(){
+    const layer=()=>{
+      const c=document.createElement('canvas');c.width=100;c.height=126;return c;
+    };
+    const oak=layer(),rim=layer();
+    let c=oak.getContext('2d');
+    const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
+    const stroke=(color,w,...pts)=>{
+      c.strokeStyle=color;c.lineWidth=w;c.lineJoin='round';c.beginPath();
+      for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);
+      c.stroke();
+    };
+    const oval=(x,y,w,h,color)=>{
+      c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,0,0,tau);c.fill();
+    };
+    // Seeded leaf clusters keep the tree identical on resize and never touch gameplay RNG.
+    let seed=721;
+    const rand=n=>Math.floor((seed=seed*16807%2147483647)*n/2147483647);
+    function leaves(x,y,r){
+      const colors=['#133836','#12533d','#16854b','#4cac43','#8bd241','#c3e961'];
+      for(let j=0;j<5;j++){
+        const w=Math.round(r*(1-j*.111)),h=Math.round(r*(.84-j*.115));
+        const cx=x-Math.round(r*j*.036),cy=y-Math.round(r*j*.11);
+        rect(cx-w,cy-Math.floor(h*.54),2*w,h,colors[j]);
+        rect(cx-Math.floor(w*.7),cy-h,Math.floor(w*1.4),2*h,colors[j]);
+        for(let k=0;k<9;k++){
+          const a=rand(2*w)-w,b=rand(h);
+          rect(cx+a-1,cy+b-Math.floor(h*.85),2+rand(3),2+rand(2),colors[j+1]);
+        }
+      }
+    }
+    const bark='#321f2c',brown='#78412c',sun='#d88540';
+    function limb(w,...pts){
+      stroke(bark,w+4,...pts);stroke(brown,w,...pts);
+      stroke(sun,max(1,w*.27),...pts.map((v,i)=>v-(i%2?1:w*.25)));
+    }
+    oval(64,117,34,7,'#0c263d66');
+    oval(66,115,30,7,'#144a38');oval(66,113,28,6,'#61a83b');
+    leaves(48,34,16);leaves(77,43,19);
+    limb(15,72,115,66,100,72,79,69,56,67,27);
+    limb(6,71,67,83,52,83,35);limb(7,70,58,57,46,40,35);
+    limb(5,70,108,59,115,49,116);limb(4,71,107,80,115,88,115);
+    stroke('#4f2820',2,74,79,69,100,75,113);
+    stroke('#4f2820',2,70,71,68,61,71,55);
+    limb(7,68,94,52,83,25,81,9,74);
+    limb(4,67,86,55,85,44,77);
+    leaves(27,33,15);leaves(37,22,17);leaves(56,17,17);
+    leaves(76,25,18);leaves(85,36,13);leaves(54,34,14);
+    leaves(87,108,9);leaves(46,110,8);
+    for(const [x,y] of [[21,36],[34,20],[49,15],[61,33],[77,23],[84,40],[39,31],[87,105],[47,110]]){
+      rect(x,y,4,4,'#94392a');rect(x,y-1,4,3,'#ff6836');rect(x,y-1,2,1,'#ffed93');
+    }
+    // Branches and straw behind the bird.
+    oval(34,71,31,11,bark);oval(34,70,29,9,'#db8935');
+    oval(34,71,25,6,'#6a3225');oval(34,72,22,5,'#3a2027');
+    for(let k=0;k<23;k++){
+      const x=6+rand(50),y=63+Math.round((x-32)**2/120);
+      stroke(k%2?sun:'#ffe292',1.5,x,y,x+5,y-2);
+    }
+    c=rim.getContext('2d');
+    for(const [y,w,col] of [[72,30,bark],[76,27,bark],[80,22,bark],[83,16,bark],[73,27,'#a2562a'],[77,23,'#79381e'],[81,18,'#874325']]){
+      rect(34-w,y,w*2,4,col);
+    }
+    for(const sign of [-1,1]){
+      for(let i=0;i<3;i++){
+        const x=34+sign*(31-i*4),y=69+i*5;
+        stroke(bark,4,x,y,x-sign*11,y+5,34,y+6);
+        stroke(i===0?'#ffcb63':sun,2,x,y-1,x-sign*11,y+4,34,y+5);
+      }
+    }
+    for(let k=0;k<25;k++){
+      const y=74+rand(10),x=10+(y-74)+rand(39-(y-74)*2);
+      stroke(['#532522','#d0762c','#ffce6c','#bc6124'][k%4],1.6,x,y,x+9,y+rand(7)-3);
+    }
+    stroke('#f7b847',2,3,68,18,75,34,76,49,74,64,68);
+    return {oak,rim};
+  }
+  let tree;
+  function roost(){
+    // Use the space outside the projected board or, on tall phones, below it.
+    const right=bg(25.5,13.5,.65)[0],bottom=bg(12,13.5,-.85)[1];
+    const vertical=Kc<560&&ph>=365;
+    const [gateX,gateY]=bg(24.94,6);
+    const sign=gateY-va*26/44+(vertical?85:36);
+    const available=max(Kc-right-9,(ph-bottom-12)/1.26);
+    const below=min(available,(ph-sign-12)/1.26);
+    // A short, wide screen may have more space to the right of the gate label.
+    const beside=Kc-gateX-va*26/44-44-(vertical?30:152)-11;
+    const scale=max(.14,min(2.15,max(below,beside)/100,(ph-12)/126,Kc/315));
+    const x=Math.round(Kc-100*scale-5),y=Math.round(ph-126*scale-6);
+    return {x,y,scale,cx:x+34*scale,cy:y+62*scale};
+  }
+  function treeLayer(c,home,front){
+    tree??=makeOak();
+    c.save();c.imageSmoothingEnabled=home.scale<1;
+    c.drawImage(front?tree.rim:tree.oak,home.x,home.y,100*home.scale,126*home.scale);
+    c.restore();
+  }
+  function perch(home){
+    const breath=stillCrew.matches?0:sin(rest*2.7);
+    return {x:home.cx,y:home.cy+home.scale*breath*.65,scale:home.scale*1.19,
+      bank:stillCrew.matches?0:.055*sin(rest*1.9),flare:0,fold:1,flap:0};
+  }
+  function snapshot(p){
+    return {...p,x:p.x/Kc,y:p.y/ph,scale:p.scale/va};
+  }
+  function arc(start,end,t,dir){
+    const u=t*t*(3-2*t),lift=sin(Math.PI*t);
+    const mix=(a,b)=>a+(b-a)*u;
+    return {
+      x:mix(start.x*Kc,end.x),
+      y:max(20,mix(start.y*ph,end.y)-lift*min(ph*.24,va*5)),
+      scale:mix(start.scale*va,end.scale)+lift*min(.38,va*.01),
+      bank:mix(start.bank,end.bank)+dir*lift*.36,
+      flare:mix(start.flare,end.flare)+lift*.36,
+      fold:start.fold*max(0,1-t*4)+end.fold*max(0,4*t-3),
+      flap:mix(start.flap,end.flap)+sin(t*tau*3)*lift
+    };
+  }
+  function pose(home){
+    if(returning)return arc(returning.start,perch(home),returning.age/1.08,1);
+    if(!next)return perch(home);
     const time=dive?.time??climb,still=stillCrew.matches;
     const u=min(1,abs(time)/(time<0?lead:climb));
     const rise=sin(u*Math.PI/2),height=rise*rise;
-    if(ground&&time<0){
-      const [tx,ty,s]=bg(dive.x,dive.z,hedgeHeight);
-      // A fixed inner ring shows exactly where the talons will land.
-      ctx.save();ctx.translate(tx,ty);ctx.scale(s,s*.81);
-      ctx.beginPath();ctx.arc(0,0,radius,0,tau);
-      ctx.fillStyle='#db15274d';ctx.fill();
-      ctx.strokeStyle='#561532';ctx.lineWidth=.17;ctx.stroke();
-      ctx.strokeStyle='#ff563e';ctx.lineWidth=.10;ctx.stroke();
-      ctx.beginPath();ctx.arc(0,0,radius+.12,-Math.PI/2,-Math.PI/2+tau*u);
-      ctx.strokeStyle='#fff2ac';ctx.lineWidth=.075;ctx.stroke();
-      ctx.restore();
-    }
-    // A continuous orbit contracts to the locked strike point and widens
-    // again as the hawk climbs. Blend back to Nim without snapping after a miss.
     const follow=!dive?1:time<0?0:height;
     const x=pi.x+((dive?.x??pi.x)-pi.x)*(1-follow);
     const z=pi.z+((dive?.z??pi.z)-pi.z)*(1-follow);
-    const bx=still?x:x+cos(bearing)*3.8*rise;
-    const bz=still?z:z+sin(bearing)*2.1*rise;
-    ctx.save();
-    if(ground){
-      const [sx,sy,unit]=bg(bx,bz,hedgeHeight);
-      ctx.fillStyle='#27132d59';ctx.beginPath();
-      ctx.ellipse(sx,sy,unit*(1.1-.5*height),unit*.24,0,0,tau);ctx.fill();
-      ctx.restore();return;
-    }
-    const lift=still?3.2:1.85+height*4.3;
+    const bx=still||launch?x:x+cos(bearing)*3.8*rise;
+    const bz=still||launch?z:z+sin(bearing)*2.1*rise;
+    const lift=still?3.2:1.85+(launch?0:height*4.3);
     const [cx,cy,size]=bg(bx,bz,hedgeHeight+lift);
-    const scale=max(.49,size*.047)*(still?.8:1-.29*height);
-    // Keep the circling bird in view even at the top and outermost hedges.
-    const reach=scale*41;
-    ctx.translate(max(reach,min(Kc-reach,cx)),max(scale*29,min(ph-scale*26,cy-size*.55)));
-    ctx.scale(scale,scale);
-    bird(ctx,still?.2:sin(clock*15)*(.38+.62*rise),1-height,still?0:-.33*sin(bearing)*rise);
-    ctx.restore();
+    const scale=max(.49,size*.047)*(still?.8:1-.29*height),reach=scale*41;
+    const p={x:max(reach,min(Kc-reach,cx)),y:max(scale*29,min(ph-scale*26,cy-size*.55)),
+      scale,fold:0,flap:still?.2:sin(clock*15)*(.38+.62*rise),flare:1-height,
+      bank:still?0:-.33*sin(bearing)*rise};
+    if(launch)return arc(launch,p,1-u,-1);
+    const [sx,sy,unit]=bg(bx,bz,hedgeHeight);
+    return {...p,sx,sy,shadow:unit*(1.1-.5*height)};
   }
-  return {reset,input,controls,step,draw,get duck(){return duck}};
+  function retreat(){
+    const start=snapshot(pose(roost()));
+    reset();
+    if(!stillCrew.matches)returning={start,age:0};
+  }
+  function tick(dt){
+    if(!next)rest+=dt;
+    if(returning&&(returning.age+=dt)>=1.08)returning=null;
+  }
+  function draw(ctx,ground=false){
+    const home=roost(),p=pose(home);
+    if(ground){
+      treeLayer(ctx,home,false);
+      if(dive?.time<0){
+        const [tx,ty,s]=bg(dive.x,dive.z,hedgeHeight);
+        ctx.save();ctx.translate(tx,ty);ctx.scale(s,s*.81);
+        ctx.beginPath();ctx.arc(0,0,radius,0,tau);
+        ctx.fillStyle='#db15274d';ctx.fill();
+        ctx.strokeStyle='#561532';ctx.lineWidth=.17;ctx.stroke();
+        ctx.strokeStyle='#ff563e';ctx.lineWidth=.10;ctx.stroke();
+        ctx.beginPath();ctx.arc(0,0,radius+.12,-Math.PI/2,-Math.PI/2-tau*dive.time/lead);
+        ctx.strokeStyle='#fff2ac';ctx.lineWidth=.075;ctx.stroke();
+        ctx.restore();
+      }
+      if(next){
+        ctx.save();ctx.fillStyle='#27132d59';ctx.beginPath();
+        ctx.ellipse(p.sx??p.x,p.sy??p.y+2*va,p.shadow??va*.75,va*.24,0,0,tau);ctx.fill();ctx.restore();
+      }
+      return;
+    }
+    ctx.save();ctx.translate(p.x,p.y);ctx.scale(p.scale,p.scale);
+    bird(ctx,p.flap,p.flare,p.bank,p.fold);ctx.restore();
+    treeLayer(ctx,home,true);
+  }
+  return {tick,retreat,reset,input,controls,step,draw,get duck(){return duck}};
 })();
 
 // A layer transfer keeps its take-off node until the feet touch the new surface.
@@ -5642,7 +5783,7 @@ const nimMove=(()=>{
       const dir=lastAim||pi.d||hop.dir;
       const target=destination(!pi.wall,dir);
       if(!target){vH('Move closer to a hedge and try again');return}
-      if(pi.wall)hedgeHawk.reset();
+      if(pi.wall)hedgeHawk.retreat();
       hop.target=target;hop.left=yh;hop.after=pi.d||dir;
       xh=0;
       hA(pi.wall?545:1075);
@@ -6935,7 +7076,7 @@ function X5() {
     Mr.open ||
     (bh(
       "Game rules",
-      "<b>Game paused \xB7 Your timers are frozen</b><p>Walk to a gate halfway along either edge. Press left twice at the blue gate to go back or right twice at the green gate to move ahead. Press again while the prompt is showing. Moving away or jumping cancels the prompt. Exit right to enter from the left, or exit left to enter from the right. Return through either gate to find just the dots, daisies, scrolls and power-ups you left behind. In AI mode, Nim prepares nearby examples first. You can save any topic right away. The route loops around the park.</p><p>Turn toward a visible daisy from the path or the hedge, or walk onto it along the hedge for a tip. Close the thought bubble to resume. Your collected tips appear at the end of your results and workbook.</p><p>Read a scroll for knowledge points and 25 gold. Choose Add to My Interview to practice that topic later, or head back to the maze. Tap collected titles to revisit them. Collect all eight for a maze star. My Interview combines your choices from every maze. Review or remove topics and start whenever you like. Score 70% to graduate. Retry missed topics and keep your best scores.</p><section><kbd>W A S D</kbd> or <kbd>\u2190 \u2191 \u2193 \u2192</kbd> Move<br><kbd>Space</kbd> Flip over enemies or items　<kbd>P</kbd> Pause<br><kbd>Space</kbd> twice to jump onto a hedge. Run along the hedge and press twice again to jump down. Aim with the movement keys. Ground enemies and pickups stay on the paths.<br><b>Watch the sky!</b> A hawk dives every 3–5 seconds on the hedge. When it squawks, leave the red circle or tap <kbd>↓</kbd> twice to duck. A hit costs one life. The hawk replaces the ground enemies while you’re up there. Jump down to escape it. Climb up again and it returns.<br>On touchscreens, swipe to move, tap to flip and double-tap to change levels.</section><section class=deskHint><b>Keyboard shortcuts</b><br>Press <kbd>Tab</kbd> in the maze to pause on My Interview. Use the arrows or <kbd>Tab</kbd> to move between controls and <kbd>Enter</kbd> to choose. <kbd>Shift + Tab</kbd> goes back. <kbd>Esc</kbd> closes a window or returns to play.<br>Use <kbd>↑ ↓</kbd> to browse answers and <kbd>← →</kbd> on a choice to switch questions. In a text answer, <kbd>Enter</kbd> adds a line. <kbd>Ctrl / ⌘ + Enter</kbd> requests review.</section><article>" +
+      "<b>Game paused \xB7 Your timers are frozen</b><p>Walk to a gate halfway along either edge. Press left twice at the blue gate to go back or right twice at the green gate to move ahead. Press again while the prompt is showing. Moving away or jumping cancels the prompt. Exit right to enter from the left, or exit left to enter from the right. Return through either gate to find just the dots, daisies, scrolls and power-ups you left behind. In AI mode, Nim prepares nearby examples first. You can save any topic right away. The route loops around the park.</p><p>Turn toward a visible daisy from the path or the hedge, or walk onto it along the hedge for a tip. Close the thought bubble to resume. Your collected tips appear at the end of your results and workbook.</p><p>Read a scroll for knowledge points and 25 gold. Choose Add to My Interview to practice that topic later, or head back to the maze. Tap collected titles to revisit them. Collect all eight for a maze star. My Interview combines your choices from every maze. Review or remove topics and start whenever you like. Score 70% to graduate. Retry missed topics and keep your best scores.</p><section><kbd>W A S D</kbd> or <kbd>\u2190 \u2191 \u2193 \u2192</kbd> Move<br><kbd>Space</kbd> Flip over enemies or items　<kbd>P</kbd> Pause<br><kbd>Space</kbd> twice to jump onto a hedge. Run along the hedge and press twice again to jump down. Aim with the movement keys. Ground enemies and pickups stay on the paths.<br><b>Watch the sky!</b> The hawk swoops from its nest when you land on a hedge, then dives every 3–5 seconds. When it squawks, leave the red circle or tap <kbd>↓</kbd> twice to duck. A hit costs one life. The hawk replaces the ground enemies while you’re up there. Jump down to escape it. Climb up again and it returns.<br>On touchscreens, swipe to move, tap to flip and double-tap to change levels.</section><section class=deskHint><b>Keyboard shortcuts</b><br>Press <kbd>Tab</kbd> in the maze to pause on My Interview. Use the arrows or <kbd>Tab</kbd> to move between controls and <kbd>Enter</kbd> to choose. <kbd>Shift + Tab</kbd> goes back. <kbd>Esc</kbd> closes a window or returns to play.<br>Use <kbd>↑ ↓</kbd> to browse answers and <kbd>← →</kbd> on a choice to switch questions. In a text answer, <kbd>Enter</kbd> adds a line. <kbd>Ctrl / ⌘ + Enter</kbd> requests review.</section><article>" +
         [
           [
             Vy,
@@ -7210,7 +7351,9 @@ function loseLife(){
   To=DT(pi,ZA);Vr("hint").textContent="";
 }
 function phe(t) {
-  if (!(wh || Mr.open||travelling||Vr("studio").open||parkKeys.paused())) {
+  if(!Mr.open&&!travelling&&!Vr("studio").open&&!parkKeys.paused()){
+    hedgeHawk.tick(t);
+    if(wh)return;
     if (To) {
       let e = To;
       ((e.age += t),
@@ -7343,12 +7486,10 @@ function mhe(t) {
   // Keep the flower centers intact for hit testing, even under Nim's feet.
   const front=Vr("nimLayer").getContext("2d");
   front.clearRect(0,0,front.canvas.width,front.canvas.height);
+  hedgeHawk.draw(front,true);
   if(To)HT(front,To,pi.wall?(x,z)=>bg(x,z,hedgeHeight):bg,nimMove.frame());
-  else{
-    if(pi.wall)hedgeHawk.draw(front,true);
-    nimMove.draw(front);
-    if(pi.wall)hedgeHawk.draw(front);
-  }
+  else nimMove.draw(front);
+  hedgeHawk.draw(front);
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden){stopPropeller();scrollSound.stop();mazeMusic.sync(false)}});
 window.addEventListener("pagehide",()=>{stopPropeller();mazeMusic.sync(false)});
