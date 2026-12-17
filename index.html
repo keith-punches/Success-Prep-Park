@@ -669,7 +669,13 @@ dialog:is(#modal,#viewPicker,#resetDialog,#studio,#film) :is(button,summary,a,in
  #studio .jobRow details{font-size:13px}
 }
 </style>
-<section id=home><div id=hero><canvas id=art role="img" aria-label="Nim the fox, wearing trail goggles, an orange scarf and a compass pendant, offers a paw between two red clocks"></canvas><button type="button" class="location" id="viewHome"></button><header><span id="byline">A game by Keith Punches</span><button id="logout" hidden>Sign out</button><button id=sound aria-label="Toggle sound"></button><button hidden id=guideHome aria-label="My guide"></button><button hidden id=saved aria-label="Bookmarks"></button></header><h1>Nim's <span>InterVerse</span></h1></div>
+<style>
+#modal .quillWait{min-height:108px;display:flex;align-items:center;justify-content:center;gap:12px;color:#663b1d;font:italic 600 18px/1.4 Georgia,serif}
+#modal .quillWait svg{width:52px;flex:none}
+#modal .quillWait g{transform-origin:16px 44px;animation:quillWrite 1.4s ease-in-out infinite}
+@keyframes quillWrite{0%,100%{transform:translate(-6px,-2px) rotate(-6deg)}30%{transform:translate(4px,2px) rotate(5deg)}50%{transform:translate(12px,-2px) rotate(-4deg)}70%{transform:translate(22px,1px) rotate(6deg)}85%{transform:translate(8px,-6px)}}
+@media(prefers-reduced-motion:reduce){#modal .quillWait g{animation:none}}
+</style><section id=home><div id=hero><canvas id=art role="img" aria-label="Nim the fox, wearing trail goggles, an orange scarf and a compass pendant, offers a paw between two red clocks"></canvas><button type="button" class="location" id="viewHome"></button><header><span id="byline">A game by Keith Punches</span><button id="logout" hidden>Sign out</button><button id=sound aria-label="Toggle sound"></button><button hidden id=guideHome aria-label="My guide"></button><button hidden id=saved aria-label="Bookmarks"></button></header><h1>Nim's <span>InterVerse</span></h1></div>
 <button type="button" id="watchMaze" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M9 6.8v10.4l8-5.2z"/></svg>Watch How to Play<small>1 min</small></button><footer><p><b class="introHero">Build your own mock interview</b>Dodge clocks, office creatures and robot heads as Nim opens scrolls. Turn toward a daisy or walk onto it along a hedge for a tip. Choose <b>Add to My Interview</b> to mix topics. Both gates are always open. Blue takes you back and green takes you forward. Review your picks in <b>My Interview</b> and start when you’re ready. Score <b>70%</b> to graduate.</p><form id="entry"><h2>Ready for your first adventure?</h2>
 <p id="docNotice">Use one résumé to practice for multiple jobs. Add a résumé and job description or pick a saved job after check-in. TypeSafe AI and OpenAI use reviewed text to personalize practice.</p><div class="fields"><label>First name<input id="given" autocomplete="given-name" maxlength="40" placeholder="First name" required></label>
 <label>Email address<input id="address" required type="email" autocomplete="email" maxlength="254" placeholder="you@example.com"></label>
@@ -737,7 +743,7 @@ dialog:is(#modal,#viewPicker,#resetDialog,#studio,#film) :is(button,summary,a,in
 <button id="scrub">Remove contact details</button><button id="clearDocs">Clear text</button>
 <small>Check the text above and remove personal names, addresses and confidential material before sharing. Contact filtering can miss details. Use only documents you have permission to share.</small>
 <div class="box" id="sharing">
-<label><input id="consent" type="checkbox"> I agree to share my reviewed document text with TypeSafe AI (Jev) to plan my route and with OpenAI to write my scrolls. When I add a topic, OpenAI can prepare exercises from relevant excerpts. Only OpenAI receives answers I submit for AI review.</label>
+<label><input id="consent" type="checkbox"> I agree to share my reviewed text with TypeSafe AI (Jev) to plan my route, match job requirements to résumé evidence and flag areas to practice. OpenAI uses my text and those matches to write personalized scrolls. When I add a topic, OpenAI can prepare exercises from relevant excerpts. Only OpenAI receives answers I submit for AI review.</label>
 <small>Original files stay on your device. Selecting this job lets Nim use the reviewed text again to prepare its route and questions. OpenAI may retain submitted content in safety logs for up to 30 days. Check AI suggestions for accuracy.</small>
 </div>
 <div id="jobSave"><label><input id="remember" type="checkbox"> Save my résumé, this job and practice on this browser</label>
@@ -6391,8 +6397,9 @@ async function goGate(dir){
   }finally{field.inert=false;Vr('game').inert=false;travelling=false;parkKeys.enterBoard()}
 }
 
-function mazePaths(t,legacy=false){
-  ZA=new Set();
+function mazePaths(t,legacy=false){ZA=pathsFor(t,legacy)}
+function pathsFor(t,legacy=false){
+  const ZA=new Set();
   let e = [];
   for (let s = 0; s <= 12; s += 3)
     for (let o = 0; o <= 24; o += 4) {
@@ -6432,6 +6439,7 @@ function mazePaths(t,legacy=false){
     for (let h = 1; h < A; h++) ZA.add(s + o * h);
   }
   for (const node of [601,602,603,621,622,623]) ZA.add(node);
+  return ZA;
 }
 // Reset only the checked-in player's local data. Keep the attendance ticket.
 const parkDownloads=new Set();
@@ -6515,14 +6523,35 @@ function mazePlate(id){
   }else plate.removeAttribute("aria-label");
 }
 
+// The menu and the next fresh run share this exact random layout. A saved run
+// uses its actual remaining scrolls. Neither operation touches the live board.
+const plannedLayouts=new WeakMap();
+function rollLayout(paths){
+  return QT(new Set([...paths].filter(n=>Math.abs(Math.floor(n/100)-6)>1||n%100>=2&&n%100<=22)));
+}
+function previewOrder(id,track){
+  const saved=track.explore?.board;
+  const resume=saved?.actor&&!track.explore.over&&(track.explore.seen?.length||track.explore.bloomed||saved.gold||saved.dots||saved.lives<3);
+  const paths=resume&&saved.paths?new Set(saved.paths):pathsFor(id);
+  const dist=routeDistances(resume?saved.actor.n:1212,paths);
+  let items;
+  if(resume)items=saved.bag.filter(([,i])=>i>=0).map(([n,id])=>({n,id}));
+  else{
+    const layout=plannedLayouts.get(track)||rollLayout(paths);
+    plannedLayouts.set(track,layout);
+    items=layout.scrolls.map(({n},id)=>({n,id}));
+  }
+  return items.sort((l,r)=>(dist.get(l.n)??999)-(dist.get(r.n)??999)||l.id-r.id).map(o=>o.id);
+}
 function populateMaze(t){
   mazePaths(t);
   ((Sg = new Set(ZA)), Sg.delete(1212), (gh = []));
   function i(s, o, A, l) {
     (gh.push({ ...Xc(s), img: o, col: A, id: l }), Sg.delete(s));
   }
-  const legal=new Set([...ZA].filter(n=>Math.abs(Math.floor(n/100)-6)>1||n%100>=2&&n%100<=22));
-  let a = QT(legal);
+  const track=parkCoach.ctx()?.tracks[t];
+  const a=plannedLayouts.get(track)||rollLayout(ZA);
+  plannedLayouts.delete(track);
   ((j5 = a.monsters.map((s) => s.n)),
     a.apples.forEach(({ n: s }) => i(s, z5, "#ff424d")),
     a.clocks.forEach(({ n: s }) => i(s, V5, "#ff8c00")),
@@ -6833,12 +6862,12 @@ function nearestScrolls(id){
 function prepareBoard(){
   if(Ua>=0)parkCoach.prepareMaze(Ua,[...new Set([...nearestScrolls(Ua),...ro[Ua].map((_,i)=>i)])]);
 }
-function routeDistances(target) {
+function routeDistances(target,paths=ZA) {
   const dist=new Map([[target,0]]);
   for (const [node,length] of dist) {
     for (const d of fhe) {
       const next=node+d;
-      if (ZA.has(next)&&!dist.has(next))dist.set(next,length+1);
+      if (paths.has(next)&&!dist.has(next))dist.set(next,length+1);
     }
   }
   return dist;
@@ -7255,12 +7284,13 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
   }
   // A plan exists before a single scroll does. Gameplay always uses the real topics.
   const readyCount=track=>track?.scrolls?.filter(z=>z&&!z.standard).length||0;
-  let queue=[],running=null,buildingProfile=false,routeBusy=false;
+  const running=new Set();
+  let queue=[],buildingProfile=false,routeBusy=false;
   function publish(owner,track){
     if(owner!==a)return;
+    window.dispatchEvent(new CustomEvent("parkcontent",{detail:track}));
     ce(); G();
     if(S&&t.playing())parkLabels();
-    window.dispatchEvent(new CustomEvent("parkcontent",{detail:track}));
     if(A.open&&!n.hidden)updatePlan();
   }
   // Legacy plans contain excerpts. New jobs use the shared reviewed résumé.
@@ -7283,19 +7313,25 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
   }
   function startProfile(owner){
     const source={...v,company:current.company};
-    if(!owner.route?.length){
+    if(!routeBusy&&(!owner.route?.length||(current.matchConsent&&!owner.matched))){
+      const matchConsent=current.matchConsent===true;
       routeBusy=true;
-      ae({action:"route",jevConsent:true,...source},null,true).then(result=>{
+      ae({action:"route",jevConsent:true,matchConsent,...source},null,true).then(result=>{
         if(owner!==a)return;
         owner.route=result.route.filter(name=>t.names.includes(name));
         owner.picks=result.picks.filter(name=>t.names.includes(name));
         owner.classifier=owner.route.length?"Jev":"fallback";
+        if(matchConsent&&Array.isArray(result.matches)&&owner.route.length){
+          owner.focus=result.matches.filter(row=>[row?.requirement,row?.evidence].every(x=>typeof x==="string"&&x.length<=240)&&row.requirement.trim()).slice(0,6);
+          owner.matched=true;
+        }
       }).catch(()=>{if(a===owner)owner.classifier="fallback"}).finally(()=>{
         if(owner!==a)return;
-        routeBusy=false;publish(owner);
+        routeBusy=false;publish(owner);warm(owner);
+        if(!matchConsent&&current.matchConsent)startProfile(owner);
       });
     }
-    if(owner.extracted&&savedPair(owner.profile))return;
+    if(buildingProfile||owner.extracted&&savedPair(owner.profile))return;
     buildingProfile=true;
     ae({action:"profile",...source},null,true).then(p=>{
       if(owner!==a||!savedPair(p))return;
@@ -7321,7 +7357,8 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
   function sourceFor(owner){
     if(v&&!owner.extracted)return v;
     const p=owner.profile;
-    return {resume:p.resumeFacts.join(" • "),job:p.jobNeeds.join(" • ")};
+    const excerpts=(key,lines)=>[...new Set([...(owner.focus||[]).map(f=>f[key]).filter(Boolean),...lines])].join(" • ").slice(0,20000);
+    return {resume:excerpts("evidence",p.resumeFacts),job:excerpts("requirement",p.jobNeeds)};
   }
   function initMaze(id){
     if(x(id))return;
@@ -7329,50 +7366,86 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     a.tracks[id]={version:4,effort:"medium",explore:prev?.explore,
       scrolls:t.topics[id].map(([topic],i)=>({topic,priority:i+1,lessonVersion:1,standard:true,waiting:t.connected}))};
   }
-  // One request per scroll. Re-rank pending work after every response using the live board.
-  function prepare(id,order,retry=false){
-    if(!t.connected||!S||!a||!x(id))return;
+  // Only speculate about a single maze, and never wait for a prediction to play.
+  function warm(owner){
+    if(!t.connected||owner!==a||S||!t.previewOrder||t.playing())return;
+    const id=t.names.indexOf(owner.picks?.[0]);
+    if(id<0)return;
+    initMaze(id);
+    const track=owner.tracks[id];
+    if(readyCount(track)>=2)return;
+    const order=t.previewOrder(id,track);
+    prepare(id,order.slice(0,2));
+  }
+  function release(job){
+    job.cancelled=true;
+    job.controller?.abort();
+    running.delete(job);
+    delete job.card.busy;
+    delete job.card.waiting;
+  }
+  function changeMaze(id){
+    // Give the entered maze all three slots, including on fast gate crossings.
+    for(const job of [...queue,...running])if(job.id!==id)release(job);
+    queue=queue.filter(job=>!job.cancelled);
+  }
+  function prepare(id,order,urgent=false){
+    if(!t.connected||!a||!x(id))return;
     const cards=a.tracks[id].scrolls;
-    for(const i of order){
-      const card=cards[i];
-      if(!card?.standard||card.busy)continue;
+    for(const index of order){
+      const card=cards[index];
+      if(!card?.standard)continue;
+      if(card.busy){
+        if(urgent){
+          const job=queue.find(j=>j.card===card);
+          if(job)job.urgent=true;
+        }
+        continue;
+      }
       card.waiting=card.busy=true;
-      queue.push({owner:a,id,index:i,urgent:retry});
+      queue.push({owner:a,id,index,urgent,card});
     }
     drain();
   }
   function drain(){
-    if(running||!queue.length)return;
-    const active=t.activeMaze();
-    const order=t.nearest(active);
-    const rank=j=>j.id!==active?1000:j.urgent?-2:order.includes(j.index)?order.indexOf(j.index):99;
+    if(!queue.length||running.size>=3)return;
+    const active=t.activeMaze(),order=t.nearest(active);
+    const rank=j=>j.urgent?-1:j.id!==active?1000:order.includes(j.index)?order.indexOf(j.index):99;
     queue.sort((l,r)=>rank(l)-rank(r));
-    const job=running=queue.shift();
-    generate(job).finally(()=>{
-      if(running!==job)return;
-      running=null;drain();
-    });
+    while(queue.length&&running.size<3){
+      const job=queue.shift();
+      running.add(job);
+      generate(job).finally(()=>{if(running.delete(job))drain()});
+    }
   }
-  async function generate({owner,id,index}){
-    const track=owner.tracks[id],cards=track.scrolls;
+  async function generate(job){
+    const {owner,id,index,card}=job,track=owner.tracks[id],cards=track.scrolls;
+    const live=()=>!job.cancelled&&owner===a&&track===owner.tracks[id]&&cards[index]===card;
     try{
       const source=sourceFor(owner);
       if(!validPair(source.resume,source.job))throw Error("Missing documents");
-      const result=await ae({action:"batch",indices:[index],track:id,...source,company:owner.profile.company||""},null,true);
-      if(owner!==a||track!==owner.tracks[id])return;
-      const matches=result.scrolls.filter(z=>z.topic===cards[index].topic);
-      const card=matches[0];
-      if(matches.length===1&&(starTrack(id)||![card.question,card.followup,card.scenario,card.approach].some(storyPrompt))&&!card.standard&&card.lessonVersion===1&&["question","scenario","approach","followup"].every(field=>typeof card[field]==="string"&&card[field].trim()))cards[index]=card;
-    }catch{}finally{
-      if(owner===a&&track===owner.tracks[id]){
-        delete cards[index].busy;delete cards[index].waiting;
+      const result=await ae({action:"batch",format:"preview1",indices:[index],track:id,...source,
+        role:owner.profile.role?.slice(0,300)||"",company:owner.profile.company||"",focus:owner.focus||[]},null,true,job);
+      if(!live())return;
+      const matches=result.scrolls.filter(z=>z.topic===card.topic),next=matches[0];
+      if(matches.length!==1||next.standard||next.lessonVersion!==1)return;
+      const fields=next.preview?["question"]:["question","scenario","approach","followup"];
+      if(!fields.every(k=>typeof next[k]==="string"&&next[k].trim()))return;
+      if(!starTrack(id)&&fields.some(k=>storyPrompt(next[k])))return;
+      if(next.preview&&(!next.compact||![next.requirement,next.evidence].some(x=>typeof x==="string"&&x.trim())))return;
+      cards[index]=next;
+    }catch{ /* Leave an explicit retry instead of substituting a standard example. */ }
+    finally{
+      if(!job.cancelled&&owner===a&&track===owner.tracks[id]){
+        delete card.busy;delete card.waiting;
         publish(owner,id);
       }
     }
   }
   function retry(id,index){
-    if(!t.connected||!S||!a?.tracks[id])return;
-    prepare(id,[index],true);publish(a,id)
+    if(!t.connected||!a||!t.topics[id]?.[index])return;
+    initMaze(id);
+    prepare(id,[index],true);publish(a,id);
   }
   function updatePlan(){
     const el=e("overviewBody");if(!el||!a)return;
@@ -7383,6 +7456,12 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     el.append(r("b","Suggested route"),r("p",routeBusy?"Nim is reviewing your documents. You can play any maze now.":parkRoute(a).map(i=>t.names[i]).join(" → "),"quiet"));
     if(a.classifier==="Jev")el.append(r("p","Jev suggested this route based on your documents. Choose any starting point.","mint"));
     else if(!routeBusy)el.append(r("p","Standard route · choose any starting point.","quiet"));
+    if(a.focus?.length){
+      const details=r("details");
+      details.append(r("summary","How Jev matched your experience"));
+      for(const pair of a.focus)details.append(r("p",pair.requirement),r("p",pair.evidence||"No clear match in the reviewed text. Consider a related example.","quiet"));
+      el.append(details);
+    }
     if(buildingProfile)el.append(r("p","Organizing your experience in the background."));
     else if(!a.extracted&&a.background)el.append(r("p",v?"Profile unavailable. New mazes use your reviewed text in this tab.":"Add your documents again to personalize more examples."));
     for(const [id,track] of Object.entries(a.tracks)){
@@ -7484,7 +7563,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
   const newID=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");
   let resume="",jobs=[],current=null,libraryVersion=null,saveError="",loadError="";
   function writeLibrary(){
-    const entries=jobs.filter(j=>j.saved&&!j.legacy).map(({id,company,title,job})=>({id,company,title,job}));
+    const entries=jobs.filter(j=>j.saved&&!j.legacy).map(({id,company,title,job,matchConsent})=>({id,company,title,job,matchConsent}));
     const raw=entries.length?JSON.stringify({resume,jobs:entries}):null;
     if(localStorage.getItem(libraryKey())!==libraryVersion)throw Error("Changed in another tab");
     if(raw)localStorage.setItem(libraryKey(),raw);else localStorage.removeItem(libraryKey());
@@ -7499,7 +7578,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         if(typeof data.resume!=="string"||!Array.isArray(data.jobs)||!data.jobs.every(j=>
           /^[a-f0-9]{24}$/.test(j.id)&&typeof j.company==="string"&&[j.title,j.job].every(x=>typeof x==="string"&&x.trim())&&validPair(data.resume,j.job)))throw Error();
         resume=data.resume;
-        jobs=data.jobs.map(({id,company,title,job})=>({id,company,title,job,saved:true}));
+        jobs=data.jobs.map(({id,company,title,job,matchConsent})=>({id,company,title,job,matchConsent:matchConsent===true,saved:true}));
       }
     }catch{
       libraryVersion=null;
@@ -7573,6 +7652,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     A.close();w();_();n.replaceChildren();s.textContent="";
     t.switchPlan();
     if(t.connected&&v)startProfile(owner);
+    if(!routeBusy)warm(owner);
     ce();G();parkKeys.showTile(0);
   }
   function saveJob(j){
@@ -7608,7 +7688,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
   const inflight=new Set();
   function stopDrills(){
     for(const c of inflight)c.abort();
-    inflight.clear();queue=[];running=null;buildingProfile=routeBusy=false;
+    inflight.clear();changeMaze(-1);buildingProfile=routeBusy=false;
   }
   function K(){
     stopDrills();F();w();
@@ -7709,7 +7789,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
   function F() {
     (y?.abort(), (y = null), (e("inputs").disabled = !1));
   }
-  async function ae(i, o, background=false) {
+  async function ae(i, o, background=false, task=null) {
     if (!background && y) throw Error("Another request is in progress. Please wait.");
     if (!t.connected)
       throw Error(
@@ -7718,6 +7798,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     let c = new AbortController();
     if(!background)y = c;
     if(background)inflight.add(c);
+    if(task)task.controller=c;
     let l = setTimeout(() => c.abort(), background?60000:135e3);
     try {
       let B = { apikey: t.key },
@@ -7810,7 +7891,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       }
       finishJob(duplicate,play);return;
     }
-    const j={id:newID(),company:"",title,job,saved:e("remember").checked};
+    const j={id:newID(),company:"",title,job,matchConsent:t.connected,saved:e("remember").checked};
     const previous=resume;
     resume=resume||e("cv").value.trim();
     jobs.unshift(j);
@@ -7839,7 +7920,14 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       row.append(pick,tools);
       if(!j.legacy){
         if(current===j){
-          const edit=r("details"),label=r("label","Company name"),field=r("input");
+          if(t.connected&&!j.matchConsent)row.append(I("Enable Jev matching",()=>{
+          if(current!==j||!confirm("Share your reviewed résumé and this job description with TypeSafe AI (Jev) to match requirements to experience and identify areas to practice? OpenAI can use these matches in future scrolls."))return;
+          j.matchConsent=true;
+          if(j.saved)try{writeLibrary()}catch{saveError="Matching enabled for this visit only."}
+          if(!routeBusy)startProfile(a);
+          D(true);
+        }));
+        const edit=r("details"),label=r("label","Company name"),field=r("input");
           field.type="text";field.maxLength=120;field.value=j.company;
           label.append(field);
           edit.append(r("summary",j.company?"Edit company name":"Add company name"),label,I("Update company",()=>{
@@ -7870,7 +7958,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
   function he(i){
     if(A.open||!requireDocs())return false;
     S=!!a;
-    if(S)initMaze(i);
+    if(S){changeMaze(i);initMaze(i)}
     return true;
   }
   function ue(i) {
@@ -7924,7 +8012,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     }),
     {
       company:()=>current?.company||"",
-      requireDocs,travel:async()=>ready(), prepareMaze:prepare,retry,
+      requireDocs,travel:async()=>ready(), prepareMaze:prepare,retry,ensureMaze:initMaze,
       role: () => current?.title || a?.profile?.role || "",
       signIn: le,
       signOut: K,refresh:G,
@@ -8992,6 +9080,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
           : "");
     }
     function Ce(e) {
+      if(C(e)?.preview)return lessonExample(e);
       let t = C(e),
         [, i, d] = G(e);
       return (
@@ -9019,6 +9108,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       );
     }
     function Ee(e) {
+      if(liveLesson(e)&&C(e))return lessonSummary(e);
       let t = E(e);
       return (
         '<p class="vlead">' +
@@ -9034,7 +9124,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     // Only requested topics can enqueue an answer key. Never block play or grading.
     const preparing=new WeakSet(),attempts=new WeakMap();
     let batchTimer;
-    function scheduleDrills(wait=1800){
+    function scheduleDrills(wait=100){
       clearTimeout(batchTimer);
       const owner=T.all();
       if(!owner||owner.sample||!w)return;
@@ -9045,19 +9135,24 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
           return c?.compact&&!c.best&&!preparing.has(c)&&!attempts.has(c);
         }).slice(0,8);
         if(!ids.length)return;
-        const cards=ids.map(C);
+        const expand=!!C(ids[0]).preview;
+        const group=ids.filter(id=>!!C(id).preview===expand);
+        const cards=group.map(C);
         const items=cards.map((c,i)=>{
           preparing.add(c);attempts.set(c,true);
-          return {track:b(ids[i]),index:Y(ids[i]),scenario:c.scenario.slice(0,750),question:c.followup.slice(0,750),example:c.question.slice(0,750),evidence:(c.evidence||"").slice(0,400),requirement:(c.requirement||"").slice(0,400)}
+          return {track:b(group[i]),index:Y(group[i]),scenario:(c.scenario||c.why||"").slice(0,750),question:(c.followup||c.question).slice(0,750),example:c.question.slice(0,750),evidence:(c.evidence||"").slice(0,400),requirement:(c.requirement||"").slice(0,400)}
         });
         try{
-          const answers=await T.prepare({action:"drills",track:items[0].track,role:ne().slice(0,300),items});
+          const answers=await T.prepare({action:"drills",format:expand?"expand1":undefined,track:items[0].track,role:ne().slice(0,300),items});
           if(owner!==T.all()||owner!==S||!w)return;
           const keys=["best","second","alternative","trap","rationale","sample"];
+          if(expand)keys.push("scenario","approach","followup");
           cards.forEach((card,i)=>{
             const result=answers["item"+i];
-            if((!starTrack(b(ids[i]))&&keys.some(key=>storyPrompt(result?.[key])))||C(ids[i])!==card||!keys.every(key=>typeof result?.[key]==="string"&&result[key].trim()))return;
+            if((!starTrack(b(group[i]))&&keys.some(key=>storyPrompt(result?.[key])))||C(group[i])!==card||!keys.every(key=>typeof result?.[key]==="string"&&result[key].trim()))return;
+            if(!n.ids.includes(group[i]))return;
             for(const key of keys)card[key]=result[key];
+            delete card.preview;
           });
           I()
         }catch{ /* Ready-to-use interview prompts remain available. */ }
@@ -9069,15 +9164,27 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       (t && t !== e ? n.ids.splice(n.ids.indexOf(t), 1, e) : t || n.ids.push(e),
         I(),
         K());
-      scheduleDrills();
+      scheduleDrills(0);
     }
-    // One real question, with the rest of the drills reserved for My Interview.
+    // A live scroll has just three states. Never render the offline lesson while waiting.
+    const liveLesson=h=>l.connected&&h[0]==="a"&&T.all()?.background!==false;
+    function lessonState(h){
+      if(!liveLesson(h)||C(h))return "ready";
+      return T.all()?.tracks[b(h)]?.scrolls[Y(h)]?.busy?"writing":"retry";
+    }
+    function lessonSummary(h){
+      if(!liveLesson(h))return Ee(h);
+      const card=C(h);
+      if(!card)return "";
+      const text=E(h)||card.requirement||card.evidence;
+      return text?'<p class="vlead">'+r(text)+'</p>':"";
+    }
     function lessonExample(h){
-      const card=h[0]==="a"&&T.all()?.tracks[b(h)]?.scrolls[Y(h)];
-      const status=T.all()?.background!==false&&card?.standard?(card.waiting?"Personalizing this question…":'Standard question · <button type="button" data-retry-example>Retry personalization</button>'):"";
+      const state=lessonState(h);
+      if(state==="writing")return '<div class="quillWait" role="status"><svg aria-hidden="true" viewBox="0 0 64 54"><path d="M4 50Q16 44 25 49T50 48" stroke="#89532b" fill="none" stroke-width="2"/><g><path d="M18 41Q17 14 54 3L51 17 42 21 49 21Q43 36 18 41" fill="#41695f"/><path d="M13 47Q26 25 48 10" fill="none" stroke="#b68945" stroke-width="3"/></g></svg>Nim is writing your question…</div>';
+      if(state==="retry")return '<p class="vnote" role="status">Nim couldn’t finish this scroll. <button type="button" data-retry-example>Try again</button></p>';
       const label=Y(h)===7 && C(h)?.lessonVersion===1 ? "A question you could ask" : "A question you might hear";
-      return '<div class="samplePrompt"><div class="vtag">'+label+'</div><p>'+r(D(h))+'</p></div>'+
-        (status?'<p class="vnote" role="status">'+status+'</p>':"")+networkingLink(h);
+      return '<div class="samplePrompt"><div class="vtag">'+label+'</div><p>'+r(D(h))+'</p></div>'+networkingLink(h);
     }
     p.addEventListener("click",ev=>{
       if(!ev.target.closest("[data-retry-example]"))return;
@@ -9086,26 +9193,33 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     });
     window.addEventListener("parkcontent",({detail})=>{
       if(!w||!S||S!==T.all()||!Number.isInteger(detail))return;
-      if(n.ids.some(id=>b(id)===detail&&C(id)))scheduleDrills();
       const el=c("lessonSummary"),box=c("lessonExample");
       if(!el||!box||!p.open)return;
       const h=el.dataset.skill;
       if(b(h)!==detail||h[0]!=="a")return;
-      const card=S.tracks[detail].scrolls[Y(h)];
-      if(el.dataset.state===String(!!card.waiting)+String(!!card.standard))return;
-      el.dataset.state=String(!!card.waiting)+String(!!card.standard);
+      const state=lessonState(h);
+      if(el.dataset.state===state)return;
+      el.dataset.state=state;
       const retryFocused=box.contains(document.activeElement);
-      el.innerHTML=Ee(h);box.innerHTML=lessonExample(h);
+      el.innerHTML=lessonSummary(h);box.innerHTML=lessonExample(h);
+      c("vAdd").disabled=state!=="ready"||m(h)===h;
+      c("vCopy").disabled=state!=="ready";
+      if(state==="ready"&&el.dataset.opened)performance.measure("nim.scroll.wait",{start:Number(el.dataset.opened)});
       fitScroll();
-      if(retryFocused)(c("vAdd")?.disabled?c("vExit"):c("vAdd"))?.focus({preventScroll:true});
+      if(retryFocused)(c("vAdd").disabled?c("vExit"):c("vAdd"))?.focus({preventScroll:true});
     });
     function Qe(e, t, i = null) {
       if (!n||!T.requireDocs()) return;
+      const opened=performance.now();
+      if(l.connected&&T.all()&&i!==null)T.ensureMaze(i);
       let d = i !== null,
         a = d ? i : q,
         h = d ? V(a, e, T.all()?.tracks[a]?.version === 4) : se(e),
         s = a + "-" + e,
         u = C(h);
+      if(liveLesson(h)&&!u)T.prepareMaze(a,[e],true);
+      const state=lessonState(h);
+      if(t&&liveLesson(h))performance.mark("nim.scroll."+(state==="ready"?"ready":"miss"));
       t &&
         (y.seen.includes(e) || y.seen.push(e),
         n.studied.includes(h) || n.studied.push(h),
@@ -9133,7 +9247,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         v(h),
         '<div class="inkLine" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M16 0l3 13 13 3-13 3-3 13-3-13-13-3 13-3z"/><circle cx="16" cy="16" r="2" fill="#ffecb9"/></svg></div>' +
           '<div class="lessonBody"><div><div class="vtag">What we’d cover</div>' +
-          '<div id="lessonSummary" data-skill="'+h+'">'+Ee(h)+'</div></div>' +
+          '<div id="lessonSummary" data-skill="'+h+'" data-state="'+state+'" data-opened="'+opened+'">'+lessonSummary(h)+'</div></div>' +
           '<div id="lessonExample" aria-live="polite">'+lessonExample(h)+'</div></div>' +
           (j && j !== h
             ? '<p class="vnote">You already chose this topic from ' +
@@ -9143,18 +9257,20 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
               "). Keep your pick or swap in this example.</p>"
             : "") +
           '<div class="vrow vactions'+(d?' bookmarked':'')+'"><button id="vAdd" class="vmint" ' +
-          (j === h ? "disabled" : "") +
+          (j === h || state!=="ready" ? "disabled" : "") +
           ">" +
           L +
           "</button>" +
           (d ? "" : '<button class="vblue" id="vBack">Back to Maze</button>') +
-          '<button id="vTypes">All Interview Types</button></div><div class="vrow small"><button id="vMark"></button><button id="vCopy">Copy</button><span>' +
+          '<button id="vTypes">All Interview Types</button></div><div class="vrow small"><button id="vMark"></button><button id="vCopy" '+(state==="ready"?"":"disabled")+'>Copy</button><span>' +
           de() +
           '</span></div><div class="deskHint">Arrows or Tab to move · Enter to choose · Esc to close</div>',
         k,
         "scroll",
       ),
+        (state==="ready"&&liveLesson(h)&&performance.measure("nim.scroll.render",{start:opened})),
         (c("vAdd").onclick = () => {
+          if(lessonState(h)!=="ready")return;
           (Pe(h),
             d || l.hint("Added \xB7 My Interview (" + n.ids.length + ")"),
             k());
@@ -9181,7 +9297,8 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
           (l.toggle(s), H());
         }),
         (c("vCopy").onclick = async () => {
-          const A = [x(h),v(h),P(h),E(h),D(h)].filter(Boolean).join(`
+          if(lessonState(h)!=="ready")return;
+          const A = [x(h),v(h),liveLesson(h)?E(h)||C(h)?.requirement||C(h)?.evidence:P(h),liveLesson(h)?"":E(h),D(h)].filter(Boolean).join(`
 
 `);
           try {
@@ -9236,7 +9353,9 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         : "Start My Interview";
     function te() {
       if(!T.requireDocs())return;
-      (fe(), ee());scheduleDrills(400);
+      (fe(), ee());
+      for(const id of n.ids){const card=C(id);if(card&&!card.best&&!preparing.has(card))attempts.delete(card)}
+      scheduleDrills(0);
       let e = R(n.ids),
         t = e.length,
         i = $e(),
@@ -9390,7 +9509,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     function openingPrompt(id) {
       const card=C(id);
       if(card && Y(id)===7 && card.lessonVersion===1)
-        return card.followup || "What would you ask the interviewer about this role, and why?";
+        return card.followup || "You plan to ask “"+card.question+"” What would the answer tell you about this role?";
       return D(id);
     }
     function Ze(e, t = !1) {
@@ -9403,7 +9522,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         j = i?.best || a,
         L = i?.alternative || h;
       k.classic=!i;
-      k.tip = i?.rationale || i?.approach || G(e)[1];
+      k.tip = i?.rationale || i?.approach || E(e) || G(e)[1];
       let ce =
         (s
           ? [
@@ -10315,7 +10434,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
 })();
 const parkCoach=studioModule.create({resetAll:askReset,
  switchPlan:()=>{exam3.reset();hhe();exam3.init(true)},
- nearest:nearestScrolls,activeMaze:()=>Ua,refreshCompany:()=>{chapters.resize();mazePlate(Ua);fitMazeTitle()},
+ previewOrder,nearest:nearestScrolls,activeMaze:()=>Ua,refreshCompany:()=>{chapters.resize();mazePlate(Ua);fitMazeTitle()},
  names:pa,topics:ro,connected:g0,scope:()=>v0,name:mu,ticket:()=>hc,url:H2,key:Q2,nim:()=>foxPortrait,play:pH,playing:()=>Ua>=0,pdf:Zt,make:Tk,clearPrivate:()=>{exam3.reset();Ky();Mr.replaceChildren();if(mu())exam3.init(true)}});
 
 const exam3=assessmentModule.create({nextName:()=>pa[parkNeighbor(Ua,1)],d:Mr,$:Vr,coach:parkCoach,topics:ro,names:pa,kp:mH,connected:g0,name:mu,scope:()=>v0,active:()=>Ua,dead:()=>Mg<1,

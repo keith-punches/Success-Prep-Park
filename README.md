@@ -88,7 +88,9 @@ Any static HTTPS host can serve the same files. Keep video paths relative. [GitH
 3. Open **My jobs** to add another role with the same résumé or select an existing one. Each job has its own questions, interview picks, answers, stars and maze progress. Nim reads the company from the selected job description when you start practice. Saving another job leaves your current interview unchanged. The company appears on the building or reception monitor and beside the interview title. If the name is missing or incorrect, open **My jobs** and add or edit it on the selected job.
 4. Remove individual jobs from the list. Removing the last job that uses the saved résumé removes that résumé from browser storage. **Reset my Data** clears the entire collection for this player.
 
-Selecting a job starts its route and profile in the background if needed. Entering a maze starts its first question before movement. Each time one finishes, Nim checks the player’s current location and prioritizes the next closest scroll by walking distance. Ready questions are reused. If a request fails, standard practice and a retry button remain available.
+Choosing a job starts its route and practice profile in parallel. While you choose an interview, Nim prepares up to two nearby scrolls in the top recommended maze. You can enter any maze immediately. Up to three scrolls load at once, including during the five-second flight between mazes. Each time a slot opens, Nim checks which scroll you’re reading and how far the others are by walking distance.
+
+A connected scroll shows one personalized lesson and one question. If you arrive early, a quill appears until the text is ready. You can keep playing, bookmark it for later, or retry if generation fails. Adding a topic to **My Interview** starts preparation of the scenario, follow-up and answer choices. The original question stays the same.
 
 ## Play a round
 
@@ -129,7 +131,7 @@ The live deployment uses separate services for attendance, résumé-based exampl
 
 - On the original hosted site, entry shares your first name, email, and activity times with the operator for attendance. The email is self-reported. It is not a password or identity check.
 - After check-in, paste or upload **both a résumé and a job description** (PDF, DOCX or TXT, up to 8 MB and 40–20,000 characters each). Review the extracted text and remove contact details and confidential information before consenting.
-- The original files stay on your device. Reviewed text can go to TypeSafe AI (Jev) for route planning and OpenAI for coaching. Transcription sends recorded audio, and AI review sends submitted responses and relevant context.
+- The original files stay on your device. Reviewed text can go to TypeSafe AI (Jev) for route planning, matching job requirements to résumé passages and identifying practice opportunities. OpenAI uses reviewed text and available matches to write coaching content. For previously saved jobs, choose **Enable Jev matching** under **My jobs** to opt in to matching. Existing personalized questions are retained. Transcription sends recorded audio, and AI review sends submitted responses and relevant context.
 - Saving is optional and local to this browser. Saved jobs include the full reviewed résumé and job descriptions, drafts, answers and progress. Anyone with this browser and the same email can reopen them. Leave saving off on shared devices. A reset leaves attendance records and downloaded files intact.
 - An earlier saved plan with both sets of excerpts remains available separately. To build a reusable library, supply your full reviewed résumé once.
 - The browser checks that the two inputs contain distinct text. It cannot authenticate a résumé or job posting. A disconnected preview requires both inputs and uses built-in questions without sending the documents to a coach.
@@ -145,7 +147,11 @@ If you want connected features, build and test your own services first. Use synt
 | `/rest/v1/rpc/park_out` | JSON `{"ticket":"…"}` → end the session. An empty HTTP 204 is accepted. |
 | `/functions/v1/park-coach` | JSON with a ticket and action (`route`, `profile`, `batch`, `drills`, or `grade`), or multipart `ticket`, `track`, and `audio` for transcription |
 
-The client requests a single scroll per batch using a one-element `indices` array. The client sends the public key in the `apikey` header. Search `index.html` for `/functions/v1/park-coach` and each action to inspect payloads and the expected fields inside `result`. For coaching responses other than routing and transcription, the current client also checks for `"effort":"medium"`. Transcription expects `{"result":{"text":"…"}}`.
+The client requests a single scroll per batch using a one-element `indices` array. The route action uses a separate `matchConsent` flag for evidence matching. A successful route and matches are reused for the selected pair. A batch with `format: "preview1"` asks for only the topic, source references, coaching sentence and example question. The drills action with `format: "expand1"` fills in the rest for selected topics. Earlier complete cards remain supported.
+
+The browser records local User Timing entries for collections (`nim.scroll.ready` or `nim.scroll.miss`), synchronous rendering of available scrolls (`nim.scroll.render`) and the wait until a late question appears (`nim.scroll.wait`). These contain no document text and aren’t sent to a server. Rendering time excludes the unfurl animation. A missed scroll closed before completion has no wait measurement.
+
+The client sends the public key in the `apikey` header. Search `index.html` for `/functions/v1/park-coach` and each action to inspect payloads and the expected fields inside `result`. For coaching responses other than routing and transcription, the current client also checks for `"effort":"medium"`. Transcription expects `{"result":{"text":"…"}}`.
 
 Follow these steps to connect your fork.
 
