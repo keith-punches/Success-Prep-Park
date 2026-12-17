@@ -283,19 +283,24 @@ footer p,footer h2{margin-bottom:1.35vh}
 #game{overflow:hidden}
 #field{isolation:isolate}
 #game aside{position:relative;z-index:2}
-.gateLabel{--beam:#44cdff;position:absolute;z-index:3;pointer-events:none;box-sizing:border-box;width:max-content;max-width:min(34%,215px);background:#101d3bf7;color:white;border:2px solid var(--beam);box-shadow:0 3px 0 #101632,0 0 12px #0f2849a1;border-radius:12px;padding:7px 12px 8px;line-height:1.12;text-align:left;font:14px/1.12 N,sans-serif}
-.gateLabel strong{display:block;font-weight:400}
-.gateLabel span{display:block;color:var(--beam);letter-spacing:1.2px;font-size:10px;margin-bottom:3px}
-.gateLabel::after{position:absolute;content:"";bottom:-7px;left:calc(var(--tip,18px) - 8px);width:10px;height:10px;background:#101d3b;border-right:2px solid var(--beam);border-bottom:2px solid var(--beam);transform:rotate(45deg)}
-.gateGreen{--beam:#66ffad;text-align:right}
-.gateLabel.clearPath{visibility:hidden}
-.gateLabel.confirmExit{box-shadow:0 3px 0 #101632,0 0 14px var(--beam)}
-.gateLabel.confirmExit span{color:#ffe88a}
+.gateLabel{
+  --beam:#44cdff;position:absolute;z-index:3;pointer-events:none;
+  width:max-content;max-width:var(--gateWidth);padding:6px 8px;
+  color:#fff;background:#101d3b;border:2px solid var(--beam);border-radius:10px;
+  box-shadow:0 3px 0 #101632,0 2px 8px #0f284966;
+  text-align:center;text-wrap:balance;overflow-wrap:anywhere;font:var(--gateFont)/1.15 N,sans-serif;
+  transform:translateY(-50%);
+}
+.gateGreen{--beam:#66ffad}
+.gateLabel.upright{transform:translate(-50%,-50%) rotate(-90deg)}
+.gateGreen.upright{transform:translate(-50%,-50%) rotate(90deg)}
+.gateLabel.confirmExit{border-color:#ffda64;box-shadow:0 3px 0 #101632,0 0 10px #ffc540}
+#gateConfirm{position:absolute;z-index:3;pointer-events:none;left:50%;bottom:2%;transform:translateX(-50%);width:max-content;max-width:94%;padding:7px 12px;border-radius:10px;background:#101d3b;color:#ffdf77;font:14px N,sans-serif;text-align:center}
+#gateConfirm:empty,#gateConfirm:not(:empty)+#hint{display:none}
 #modal.v3 #vBegin{width:100%;margin-top:9px}
 #modal.v3 #vQueue{margin:9px 0;color:#95ffe2;border-color:#5ecbb5;background:#163844}
 #modal.v3 #vQueue[aria-pressed=true]{color:#132241;background:#80e8ca}
 .routeCard{padding:10px 0;color:#a5fbe5}
-@media(max-width:660px),(max-height:530px){.gateLabel{font-size:11px;padding:5px 7px;max-width:36%;border-radius:9px}.gateLabel span{font-size:8px;letter-spacing:.6px}.gateLabel strong{font-size:11px}}
 #choices button.recommended:before{content:'✦';position:absolute;top:-7px;left:-3px;color:#11213d;background:#80ffe0;border:2px solid #11213d;border-radius:50%;width:21px;line-height:21px;font-size:16px;box-shadow:0 0 9px #80ffe0}
 #aiNotice{min-height:1.3em}
 @media(max-width:510px){#aiNotice{min-height:2.6em}}
@@ -331,7 +336,6 @@ footer p,footer h2{margin-bottom:1.35vh}
 #mazePlate.compact:before{inset:6px}
 #mazePlate.compact #mazeEmblem{display:none}
 #field #hint{width:max-content;box-sizing:border-box}
-#field .gateLabel strong{overflow-wrap:anywhere}
 #game #guide #typesMaze{display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(#425586,#2c3962);border:1px solid #849aca;box-shadow:0 3px #0b112c;color:#f3f6ff;text-align:center;font:15px/1.13 N;padding:9px 4px;min-height:40px}
 #typesMaze svg{width:16px;height:16px;flex-shrink:0}
 #list h2{font:13px/1.2 N;color:#aebfe7;text-transform:uppercase;letter-spacing:1.6px;text-align:center;margin:3px 0 8px}
@@ -702,7 +706,7 @@ dialog:is(#modal,#viewPicker,#resetDialog,#studio,#film) :is(button,summary,a,in
 <button id="watchInterview" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M9 6.8v10.4l8-5.2z"/></svg>Watch the Interview Tutorial<small>1 min</small></button></section>
 <div class="nimCommunity"><button hidden type="button" class="nfOpen" id="nfHome" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" d="M4 4h16a1 1 0 0 1 1 1v11H9l-6 5V5a1 1 0 0 1 1-1zM7 8h10M7 12h6"/></svg>Feedback</button><a class="nimStory" href="https://www.patreon.com/NimsInterVerse/posts/everyone-someone-178226180" target="_blank" rel="noopener noreferrer" aria-label="Why I Built This on Patreon (opens in a new tab)" title="Opens Patreon in a new tab"><span aria-hidden="true">🦊</span>Why I Built This<svg class="out" aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a><a class="supportNim" href="./support.html" target="_blank" rel="noopener noreferrer" aria-label="Support Nim (opens in a new tab)" title="Opens support options in a new tab"><span aria-hidden="true">❤️</span>Support Nim<svg class="out" aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
 </footer></section>
-<section id=game hidden><nav><span id=playerName></span><button id=back>‹ Park</button><span id=life style="color:#ff647b"></span><b id=coins></b><span id=xp></span><span id=power></span><button id=pause>Pause</button><button id=help aria-label="Game rules">?</button></nav><div id=field tabindex="-1" role="group" aria-label="Maze. Arrows move, Space flips. Double Space jumps onto a hedge. Run and double Space to jump down. Tab pauses to browse controls."><canvas id=sky></canvas><canvas id=board></canvas><canvas id=actors></canvas><canvas id=nimLayer aria-hidden="true" style="pointer-events:none"></canvas><h2 id="mazePlate" aria-live="polite" aria-atomic="true"><span id="mazeEmblem" aria-hidden="true"></span><span id="mazeTitle"></span></h2><div id=hint></div><div id="keyPause" role="status">Paused · Esc to play</div></div><aside><div id=list></div><section id=guide><button type="button" id="typesMaze"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>All Interview Types</button><button id="myMaze" class="myIv">My Interview (0)</button><button id=rules>Game rules</button><button id="libraryMaze" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M9 6.8v10.4l8-5.2z"/></svg>Video Library</button><div><kbd>W A S D</kbd> or <kbd>← ↑ ↓ →</kbd> Move</div><div><kbd>Space</kbd> Flip · ×2 Hedge　<kbd>P</kbd> Pause</div></section></aside><div id=keys><button type="button" id="viewGame" class="location"></button><span>Arrows / WASD · Move　 Space · Flip　 Double Space · Hedge　 P · Pause　 Tab · Controls</span><div id=pad></div><button hidden type="button" class="nfOpen" id="nfMaze" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" d="M4 4h16a1 1 0 0 1 1 1v11H9l-6 5V5a1 1 0 0 1 1-1zM7 8h10M7 12h6"/></svg>Feedback</button></div></section>
+<section id=game hidden><nav><span id=playerName></span><button id=back>‹ Park</button><span id=life style="color:#ff647b"></span><b id=coins></b><span id=xp></span><span id=power></span><button id=pause>Pause</button><button id=help aria-label="Game rules">?</button></nav><div id=field tabindex="-1" role="group" aria-label="Maze. Arrows move, Space flips. Double Space jumps onto a hedge. Run and double Space to jump down. Tab pauses to browse controls."><canvas id=sky></canvas><canvas id=board></canvas><canvas id=actors></canvas><canvas id=nimLayer aria-hidden="true" style="pointer-events:none"></canvas><h2 id="mazePlate" aria-live="polite" aria-atomic="true"><span id="mazeEmblem" aria-hidden="true"></span><span id="mazeTitle"></span></h2><div id=gateConfirm role="status"></div><div id=hint></div><div id="keyPause" role="status">Paused · Esc to play</div></div><aside><div id=list></div><section id=guide><button type="button" id="typesMaze"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>All Interview Types</button><button id="myMaze" class="myIv">My Interview (0)</button><button id=rules>Game rules</button><button id="libraryMaze" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M9 6.8v10.4l8-5.2z"/></svg>Video Library</button><div><kbd>W A S D</kbd> or <kbd>← ↑ ↓ →</kbd> Move</div><div><kbd>Space</kbd> Flip · ×2 Hedge　<kbd>P</kbd> Pause</div></section></aside><div id=keys><button type="button" id="viewGame" class="location"></button><span>Arrows / WASD · Move　 Space · Flip　 Double Space · Hedge　 P · Pause　 Tab · Controls</span><div id=pad></div><button hidden type="button" class="nfOpen" id="nfMaze" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" d="M4 4h16a1 1 0 0 1 1 1v11H9l-6 5V5a1 1 0 0 1 1-1zM7 8h10M7 12h6"/></svg>Feedback</button></div></section>
 <dialog id="nimFeedback" aria-labelledby="nfHeading">
  <div class="nfHead"><img alt="" id="nfFox"><div><small>NOTE TO KEITH</small><h2 id="nfHeading">How’s it going?</h2></div><button type="button" id="nfX" aria-label="Close feedback">×</button></div>
  <form id="nfForm">
@@ -5067,7 +5071,7 @@ function mazeCenterY(){return ph*.603-.48*va}
 function bg(x,z,y=0){
   const dz=(z-6)*mazeDepth;
   const scale=va*mazeDistance/(mazeDistance-dz*fh-y*dh);
-  return [Kc/2+boardShift+(x-12)*scale,mazeCenterY()+(dz*dh-y*fh)*scale,scale];
+  return [Kc/2+(x-12)*scale,mazeCenterY()+(dz*dh-y*fh)*scale,scale];
 }
 function Qy(){
   if(!mh)return;
@@ -5087,7 +5091,6 @@ function Qy(){
     Uf.aspect=Kc/ph;
     Uf.position.set(12,mazeDistance*dh,6+mazeDistance*fh);
     Uf.lookAt(12,0,6);Uf.updateProjectionMatrix();
-    Uf.projectionMatrix.elements[8]=-2*boardShift/Kc;
     Uf.projectionMatrix.elements[9]=2*mazeCenterY()/ph-1;
     Uf.projectionMatrixInverse.copy(Uf.projectionMatrix).invert();
     Lf.render(mh,Uf);
@@ -5722,7 +5725,6 @@ function flyover(p,aspect){
  const aperture=2*Math.atan(ph/va/2/mazeDistance)*180/Math.PI;
  cam.fov=aperture+(54-aperture)*p;
  cam.aspect=aspect;cam.updateProjectionMatrix();
- cam.projectionMatrix.elements[8]=-2*boardShift/Kc*(1-p);
  cam.projectionMatrix.elements[9]=(2*mazeCenterY()/ph-1)*(1-p);
  cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
  const aim=6-9.7*p;
@@ -5990,7 +5992,7 @@ function flowerAt(node){
   const cx=rect.left+x*rect.width/Kc,cy=rect.top+y*rect.height/ph;
   const r=size*.4;
   if(cx-r<0||cy-r<0||cx+r>innerWidth||cy+r>innerHeight)return null;
-  for(const el of document.querySelectorAll('#field .gateLabel:not(.clearPath),#mazePlate,#hint:not(:empty),#keyPause')){
+  for(const el of document.querySelectorAll('#field .gateLabel,#gateConfirm,#mazePlate,#hint:not(:empty),#keyPause')){
     const b=el.getBoundingClientRect();
     if(b.width&&b.height&&cx+r>b.left&&cx-r<b.right&&cy+r>b.top&&cy-r<b.bottom)return null;
   }
@@ -6079,7 +6081,7 @@ let travelling=false,gatePrompt=null;
 const gateNodes=[-1,1].map(dir=>{
   const box=document.createElement('div');
   box.className='gateLabel '+(dir<0?'gateBlue':'gateGreen');
-  box.innerHTML='<span aria-live="polite"></span><strong></strong>';
+  box.setAttribute('role','group');
   Vr('field').append(box);
   return box;
 });
@@ -6096,38 +6098,47 @@ function parkNeighbor(id,dir,profile=parkCoach.ctx()){
 function parkLabels(){
   if(Ua<0||!jl)return;
   gateNodes.forEach((el,i)=>{
-    const dir=i?1:-1, dest=parkNeighbor(Ua,dir), ai=parkCoach.ctx();
-    const needs=ai&&!ai.sample&&ai.tracks?.[dest]?.version!==4;
+    const dir=i?1:-1, dest=parkNeighbor(Ua,dir);
     const confirm=gatePrompt?.dir===dir;
     el.classList.toggle('confirmExit',confirm);
-    el.firstChild.textContent=confirm?(i?'PRESS → AGAIN':'PRESS ← AGAIN'):(i?'NEXT':'BACK')+(needs?' · NEW AI TRACK':'');
-    el.lastChild.textContent=(i?'':'← ')+pa[dest]+(i?' →':'');
+    if(el.textContent!==pa[dest])el.textContent=pa[dest];
     el.setAttribute('aria-label',(i?'Right':'Left')+' gate to '+pa[dest]+'. Press '+(i?'right':'left')+(confirm?' again':' twice')+' to enter.');
   });
-  positionGateLabels();
 }
-let boardShift=0;
+const gateCap=26/44,gateCenter=26/44;
+let arrowGap=0;
 function layoutMaze(){
-  if(!Kc||!ph){boardShift=0;va=1;return}
+  if(!Kc||!ph){va=1;return}
   const frame=Vr("mazePlate");
-  // Fit the closest corners and the bottom of the plinth at every aspect ratio.
   const width=27.5*mazeDistance/(mazeDistance-7.5*mazeDepth*fh-.65*dh);
   const maxScale=ph*.771/(15*mazeDepth*dh+1.85*fh);
-  const natural=Math.min(Kc/width,maxScale);
-  const sky=ph*.603-7.6*mazeDepth*dh*natural-1.1*fh*natural;
-  // Leave headroom for the left gate label below the title on short screens.
-  const plateInSky=Kc<660 && ph>=345 && (Kc-width*natural)/2<115;
-  const side=Math.round(plateInSky?Math.max(88,Math.min(106,sky-17,Kc*.294)):Math.min(134,Math.max(94,Kc*.112),Math.max(92,ph*.36)));
-  const pad=plateInSky?0:side+22;
-  va=Math.min((Kc-pad)/width,maxScale,plateInSky?(ph*.603-side-24)/(7.55*mazeDepth*dh+.95*fh):Infinity);
-  const spare=(Kc-width*va)/2;
-  boardShift=Math.max(0,pad-spare);
-  const rim=Kc/2+boardShift-13.5*va;
-  const left=plateInSky?9:Math.max(8,Math.round((rim-side)/2));
-  const top=plateInSky?9:Math.max(7,Math.min(Math.round(ph*.706-side/2),ph-side-13));
-  positionGateLabels();
-  Vr("hint").style.left=(Kc/2+boardShift)+"px";
-  Vr("hint").style.maxWidth=Math.floor((Kc-(plateInSky?0:pad))*.92)+"px";
+  // Reserve two fixed gutters, independent of the player, the title and AI updates.
+  const vertical=Kc<560&&ph>=365;
+  const font=vertical?11:Kc>=1000?14:Kc>=760?12:11;
+  const labelWidth=vertical?170:Math.round(Math.min(152,Math.max(font*6.2+22,Kc*.116)));
+  arrowGap=Math.round(Math.min(44,Math.max(19,Kc*.034)));
+  const gutter=(vertical?30:labelWidth)+arrowGap+7;
+  va=Math.max(1,Math.min(Kc/width,maxScale,(Kc/2-gutter)/(12.94+gateCap)));
+  const [gx,gy]=bg(-.94,6);
+  const center=gy-gateCenter*va;
+  const edge=gx-gateCap*va-arrowGap;
+  gateNodes.forEach((el,i)=>{
+    el.classList.toggle("upright",vertical);
+    el.style.setProperty("--gateWidth",labelWidth+"px");
+    el.style.setProperty("--gateFont",font+"px");
+    el.style.top=center+"px";
+    el.style.left=vertical?(i?Kc-edge+15:edge-15)+"px":i?(Kc-edge)+"px":"auto";
+    el.style.right=vertical||i?"auto":(Kc-edge)+"px";
+  });
+  // Place the current interview above the blue sign, or beside it in short landscape views.
+  const rim=gx-gateCap*va;
+  const beside=!vertical&&center<141&&edge-labelWidth>=112;
+  const side=Math.floor(vertical?Math.min(91,Kc*.29,center-102):
+    beside?Math.min(94,ph-18):Math.max(64,Math.min(134,rim-16,center-47)));
+  const left=vertical||beside?9:Math.round((rim-side)/2);
+  const top=vertical?9:beside?Math.round((ph-side)/2):Math.max(7,Math.round(center-side-40));
+  Vr("hint").style.left="50%";
+  Vr("hint").style.maxWidth=Math.floor(Kc*.92)+"px";
   frame.style.setProperty("--plateSize",side+"px");
   frame.style.setProperty("--plateX",left+"px");
   frame.style.setProperty("--plateY",top+"px");
@@ -6146,36 +6157,28 @@ function fitMazeTitle(){
   while(size>10&&(title.scrollWidth>limit||title.offsetHeight+Vr("mazeEmblem").offsetHeight+4>limit))frame.style.fontSize=--size+"px";
   if(company&&title.offsetHeight+Vr("mazeEmblem").offsetHeight+4>limit)company.hidden=true;
 }
-document.fonts.ready.then(()=>{fitMazeTitle();positionGateLabels()});
-const gateBounds=[];
-function positionGateLabels(){
-  if(!Kc||!ph)return;
-  gateNodes.forEach((el,i)=>{
-    const [x,y,scale]=bg(i?24.94:-.94,6);
-    const w=el.offsetWidth,h=el.offsetHeight;
-    // Favor the outer margin. The tip reaches the gate cap even when the title wraps.
-    const left=Math.round(Math.max(5,Math.min(Kc-w-5,i?x-18:x+18-w)));
-    const top=Math.max(4,Math.round(y-61*scale/44)-h-9);
-    el.style.left=left+'px';
-    el.style.top=top+'px';
-    el.style.setProperty('--tip',Math.round(x-left)+'px');
-    gateBounds[i]={left,top,right:left+w,bottom:top+h};
-  });
-}
-function drawGates(ctx,time){
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const pulse=reduced?.6:(1+Math.sin(time*4))*.5;
-  for(const dir of [-1,1]){
-    let [x,y,scale]=bg(dir===-1?-.94:24.94,6);
-    const light=dir<0?'#42caff':'#64ffa6';
-    const base=dir<0?'#2456c9':'#008960',i=dir<0?0:1;
-    const bounds=gateBounds[i];
-    if(bounds&&pi){
-      // On narrow boards the label can extend over the path. Keep Nim and nearby pickups visible.
-      const [px,py,s]=bg(pi.x,pi.z,pi.wall?hedgeHeight:0);
-      gateNodes[i].classList.toggle('clearPath',(pi.z<5.8||yh||pi.wall)&&px+s>bounds.left&&px-s<bounds.right&&
-        py+s>bounds.top&&py-s*(yh?3.5:1.9)<bounds.bottom);
+document.fonts.ready.then(fitMazeTitle);
+function drawGateArrow(ctx,x,y,dir,light){
+  // Nine by nine pixel silhouette, pointing out toward the destination.
+  const pixel=Math.max(1,Math.floor(arrowGap/12));
+  ctx.save();
+  ctx.translate(Math.round(x-dir*pixel/2),Math.round(y-pixel/2));
+  ctx.scale(dir*pixel,pixel);
+  for(const outline of [1,0]){
+    for(let row=-4;row<=4;row++){
+      const d=Math.abs(row),right=4-d,left=d<=1?-4:0;
+      ctx.fillStyle=outline?"#10203b":gatePrompt?.dir===dir?"#ffdc58":row>1?light:"#fff";
+      ctx.fillRect(left-outline,row-outline,right-left+1+2*outline,1+2*outline);
     }
+  }
+  ctx.restore();
+}
+function drawGates(ctx){
+  for(const dir of [-1,1]){
+    const [x,y,scale]=bg(dir===-1?-.94:24.94,6);
+    const light=dir<0?'#42caff':'#64ffa6';
+    const base=dir<0?'#2456c9':'#008960';
+    drawGateArrow(ctx,x+dir*(gateCap*scale+arrowGap/2),y-gateCenter*scale,dir,light);
     ctx.save();
     ctx.translate(x,y);ctx.scale(scale/44,scale/44);
 
@@ -6183,7 +6186,7 @@ function drawGates(ctx,time){
     ctx.fillStyle='#14283a70';ctx.beginPath();ctx.ellipse(0,5,28,9,0,0,Math.PI*2);ctx.fill();
     rect(-22,-7,44,14,'#192741');rect(-20,-6,40,9,base);rect(-16,-5,32,4,light);
     {
-      ctx.shadowBlur=scale*(.45+.42*pulse);ctx.shadowColor=light;
+      ctx.shadowBlur=scale*.55;ctx.shadowColor=light;
       rect(-16,-49,32,45,dir<0?'#126edaab':'#00b778ab');
       rect(-14,-45,28,40,light+'44');ctx.shadowBlur=0;
     }
@@ -6193,11 +6196,18 @@ function drawGates(ctx,time){
     }
     rect(-26,-57,52,12,'#162342');rect(-24,-56,48,7,base);
     rect(-22,-61,44,6,'#172139');rect(-20,-60,40,5,light);
-    ctx.shadowBlur=scale*(.2+.28*pulse);ctx.shadowColor=light;rect(-20,-54,40,3,light);
-    {
-      ctx.translate((pulse*3-1)*dir,-25);ctx.scale(dir,1);rect(-11,-3,17,6,'white');
-      for(let j=0;j<4;j++){rect(-1+3*j,-11+3*j,5,5,'white');rect(-1+3*j,6-3*j,5,5,'white')}
+    rect(-20,-54,40,3,light);
+    // Stepped brass backplate, two pivot pins and a half-ring with a gilded grip.
+    rect(-10,-36,20,9,'#402036');rect(-7,-39,14,14,'#402036');
+    rect(-8,-35,16,6,'#b45b12');rect(-5,-37,10,10,'#f39c18');
+    rect(-4,-37,8,3,'#fff096');rect(-2,-34,4,5,'#8d4111');
+    for(const [color,w,dy] of [['#402036',7,1],['#b5610c',5,0],['#ffce36',3,-1]]){
+      ctx.beginPath();ctx.arc(0,-29+dy,8,0,Math.PI);ctx.lineWidth=w;ctx.strokeStyle=color;ctx.stroke();
     }
+    for(const p of [-8,8]){
+      rect(p-3,-34,6,6,'#7e3e15');rect(p-2,-33,4,4,'#ffd339');rect(p-2,-33,3,2,'#fffabb');
+    }
+    rect(-4,-23,8,5,'#ed9416');rect(-4,-23,8,2,'#fff49d');
     ctx.restore();
   }
 }
@@ -6808,12 +6818,14 @@ function exitDirection(node){
 function clearGatePrompt(){
   if(!gatePrompt)return;
   gatePrompt=null;
+  Vr("gateConfirm").textContent="";
   parkLabels();
 }
 function promptAtGate(dir){
   Object.assign(pi,Xc(dir<0?600:624));
   xh=0;
   gatePrompt={actor:pi,dir,until:performance.now()+3000};
+  Vr("gateConfirm").textContent=dir<0?"Press left again to go back":"Press right again to go ahead";
   parkLabels();
 }
 function gatePending(){
@@ -7104,7 +7116,7 @@ function mhe(t) {
       e.stroke(),
       e.fill());
   }
-  drawGates(e,t);
+  drawGates(e);
   for (const r of [...gh, ...Cg]) {
     if (r.sleep > 0) continue;
     let [n,i,a]=bg(r.x,r.z);
