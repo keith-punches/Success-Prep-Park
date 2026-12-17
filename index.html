@@ -289,6 +289,8 @@ footer p,footer h2{margin-bottom:1.35vh}
 .gateLabel::after{position:absolute;content:"";bottom:-7px;left:calc(var(--tip,18px) - 8px);width:10px;height:10px;background:#101d3b;border-right:2px solid var(--beam);border-bottom:2px solid var(--beam);transform:rotate(45deg)}
 .gateGreen{--beam:#66ffad;text-align:right}
 .gateLabel.clearPath{visibility:hidden}
+.gateLabel.confirmExit{box-shadow:0 3px 0 #101632,0 0 14px var(--beam)}
+.gateLabel.confirmExit span{color:#ffe88a}
 #modal.v3 #vBegin{width:100%;margin-top:9px}
 #modal.v3 #vQueue{margin:9px 0;color:#95ffe2;border-color:#5ecbb5;background:#163844}
 #modal.v3 #vQueue[aria-pressed=true]{color:#132241;background:#80e8ca}
@@ -691,7 +693,7 @@ dialog:is(#modal,#viewPicker,#resetDialog,#studio,#film) :is(button,summary,a,in
 @media(max-width:560px){#modal .readControls button{flex:1}#modal .readControls{gap:6px}#modal .readControls :is(select,button){font-size:14px;padding:6px}#modal .readLabel{font-size:15px}}
 </style>
 <section id=home><div id=hero><canvas id=art role="img" aria-label="Nim the fox, wearing trail goggles, an orange scarf and a compass pendant, offers a paw between two red clocks"></canvas><button type="button" class="location" id="viewHome"></button><header><span id="byline">A game by Keith Punches</span><button id="logout" hidden>Sign out</button><button id=sound aria-label="Toggle sound"></button><button hidden id=guideHome aria-label="My guide"></button><button hidden id=saved aria-label="Bookmarks"></button></header><h1>Nim's <span>InterVerse</span></h1></div>
-<button type="button" id="watchMaze" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M9 6.8v10.4l8-5.2z"/></svg>Watch How to Play<small>1 min</small></button><footer><p><b class="introHero">Build your own mock interview</b>Dodge clocks, office creatures and robot heads as Nim opens scrolls. Turn toward a daisy or walk onto it along a hedge for a tip. Choose <b>Add to My Interview</b> to mix topics. Both gates are always open. Blue takes you back and green takes you forward. Review your picks in <b>My Interview</b> and start when you’re ready. Score <b>70%</b> to graduate.</p><form id="entry"><h2>Ready for your first adventure?</h2>
+<button type="button" id="watchMaze" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M9 6.8v10.4l8-5.2z"/></svg>Watch How to Play<small>1 min</small></button><footer><p><b class="introHero">Build your own mock interview</b>Dodge clocks, office creatures and robot heads as Nim opens scrolls. Turn toward a daisy or walk onto it along a hedge for a tip. Choose <b>Add to My Interview</b> to mix topics. At a gate, press twice to travel. Left goes back through blue, right moves ahead through green. Review your picks in <b>My Interview</b> and start when you’re ready. Score <b>70%</b> to graduate.</p><form id="entry"><h2>Ready for your first adventure?</h2>
 <p id="docNotice">Use one résumé to practice for multiple jobs. Add a résumé and job description or pick a saved job after check-in. TypeSafe AI and OpenAI use reviewed text to personalize practice.</p><div class="fields"><label>First name<input id="given" autocomplete="given-name" maxlength="40" placeholder="First name" required></label>
 <label>Email address<input id="address" required type="email" autocomplete="email" maxlength="254" placeholder="you@example.com"></label>
 <button id="enter" class="gold">Continue →</button></div>
@@ -6073,11 +6075,11 @@ function pickFlower(node,dir){
   Mr.showModal();Mr.scrollTop=0;Mr.querySelector("button").focus({preventScroll:true});
   return true
 }
-let travelling=false;
+let travelling=false,gatePrompt=null;
 const gateNodes=[-1,1].map(dir=>{
   const box=document.createElement('div');
   box.className='gateLabel '+(dir<0?'gateBlue':'gateGreen');
-  box.innerHTML='<span></span><strong></strong>';
+  box.innerHTML='<span aria-live="polite"></span><strong></strong>';
   Vr('field').append(box);
   return box;
 });
@@ -6096,9 +6098,11 @@ function parkLabels(){
   gateNodes.forEach((el,i)=>{
     const dir=i?1:-1, dest=parkNeighbor(Ua,dir), ai=parkCoach.ctx();
     const needs=ai&&!ai.sample&&ai.tracks?.[dest]?.version!==4;
-    el.firstChild.textContent=(i?'NEXT':'BACK')+(needs?' · NEW AI TRACK':'');
+    const confirm=gatePrompt?.dir===dir;
+    el.classList.toggle('confirmExit',confirm);
+    el.firstChild.textContent=confirm?(i?'PRESS → AGAIN':'PRESS ← AGAIN'):(i?'NEXT':'BACK')+(needs?' · NEW AI TRACK':'');
     el.lastChild.textContent=(i?'':'← ')+pa[dest]+(i?' →':'');
-    el.setAttribute('aria-label',(i?'Right':'Left')+' gate to '+pa[dest]+', open. Move outward to enter.');
+    el.setAttribute('aria-label',(i?'Right':'Left')+' gate to '+pa[dest]+'. Press '+(i?'right':'left')+(confirm?' again':' twice')+' to enter.');
   });
   positionGateLabels();
 }
@@ -6588,6 +6592,7 @@ function populateMaze(t){
   return gh.length;
 }
 function pH(t,entryDir=0) {
+  clearGatePrompt();
   const gate=entryDir===1||entryDir===-1;
   if (!mu()) return;
   if (!parkCoach.play(t)) return;
@@ -6726,7 +6731,7 @@ function X5() {
     Mr.open ||
     (bh(
       "Game rules",
-      "<b>Game paused \xB7 Your timers are frozen</b><p>Walk to a gate halfway along either edge. Both gates are always open. Press left at the blue gate to go back or right at the green gate to move ahead. Exit right to enter from the left, or exit left to enter from the right. Return through either gate to find just the dots, daisies, scrolls and power-ups you left behind. In AI mode, Nim prepares nearby examples first. You can save any topic right away. The route loops around the park.</p><p>Turn toward a visible daisy from the path or the hedge, or walk onto it along the hedge for a tip. Close the thought bubble to resume. Your collected tips appear at the end of your results and workbook.</p><p>Read a scroll for knowledge points and 25 gold. Choose Add to My Interview to practice that topic later, or head back to the maze. Tap collected titles to revisit them. Collect all eight for a maze star. My Interview combines your choices from every maze. Review or remove topics and start whenever you like. Score 70% to graduate. Retry missed topics and keep your best scores.</p><section><kbd>W A S D</kbd> or <kbd>\u2190 \u2191 \u2193 \u2192</kbd> Move<br><kbd>Space</kbd> Flip over enemies or items　<kbd>P</kbd> Pause<br><kbd>Space</kbd> twice to jump onto a hedge. Run along the hedge and press twice again to jump down. Aim with the movement keys. Enemies and pickups stay on the paths.<br>On touchscreens, swipe to move, tap to flip and double-tap to change levels.</section><section class=deskHint><b>Keyboard shortcuts</b><br>Press <kbd>Tab</kbd> in the maze to pause on My Interview. Use the arrows or <kbd>Tab</kbd> to move between controls and <kbd>Enter</kbd> to choose. <kbd>Shift + Tab</kbd> goes back. <kbd>Esc</kbd> closes a window or returns to play.<br>Use <kbd>↑ ↓</kbd> to browse answers and <kbd>← →</kbd> on a choice to switch questions. In a text answer, <kbd>Enter</kbd> adds a line. <kbd>Ctrl / ⌘ + Enter</kbd> requests review.</section><article>" +
+      "<b>Game paused \xB7 Your timers are frozen</b><p>Walk to a gate halfway along either edge. Press left twice at the blue gate to go back or right twice at the green gate to move ahead. Press again while the prompt is showing. Moving away or jumping cancels the prompt. Exit right to enter from the left, or exit left to enter from the right. Return through either gate to find just the dots, daisies, scrolls and power-ups you left behind. In AI mode, Nim prepares nearby examples first. You can save any topic right away. The route loops around the park.</p><p>Turn toward a visible daisy from the path or the hedge, or walk onto it along the hedge for a tip. Close the thought bubble to resume. Your collected tips appear at the end of your results and workbook.</p><p>Read a scroll for knowledge points and 25 gold. Choose Add to My Interview to practice that topic later, or head back to the maze. Tap collected titles to revisit them. Collect all eight for a maze star. My Interview combines your choices from every maze. Review or remove topics and start whenever you like. Score 70% to graduate. Retry missed topics and keep your best scores.</p><section><kbd>W A S D</kbd> or <kbd>\u2190 \u2191 \u2193 \u2192</kbd> Move<br><kbd>Space</kbd> Flip over enemies or items　<kbd>P</kbd> Pause<br><kbd>Space</kbd> twice to jump onto a hedge. Run along the hedge and press twice again to jump down. Aim with the movement keys. Enemies and pickups stay on the paths.<br>On touchscreens, swipe to move, tap to flip and double-tap to change levels.</section><section class=deskHint><b>Keyboard shortcuts</b><br>Press <kbd>Tab</kbd> in the maze to pause on My Interview. Use the arrows or <kbd>Tab</kbd> to move between controls and <kbd>Enter</kbd> to choose. <kbd>Shift + Tab</kbd> goes back. <kbd>Esc</kbd> closes a window or returns to play.<br>Use <kbd>↑ ↓</kbd> to browse answers and <kbd>← →</kbd> on a choice to switch questions. In a text answer, <kbd>Enter</kbd> adds a line. <kbd>Ctrl / ⌘ + Enter</kbd> requests review.</section><article>" +
         [
           [
             Vy,
@@ -6769,6 +6774,7 @@ function X5() {
 }
 Vr("rules").onclick = X5;
 function $y() {
+  clearGatePrompt();
   if(nimFeedback.open||mazeCinema.open||travelling||Vr("studio").open)return;
   Ua < 0 ||
     Mr.open ||
@@ -6799,11 +6805,25 @@ window.onblur = () => $y();
 function exitDirection(node){
   return node===600?-1:node===624?1:0;
 }
-function enterGate(dir){
-  Object.assign(pi,Xc(pi.n));
-  // A flip can finish at the threshold. Preserve the turn until touchdown.
-  if(yh)xh=dir;
-  else goGate(dir);
+function clearGatePrompt(){
+  if(!gatePrompt)return;
+  gatePrompt=null;
+  parkLabels();
+}
+function promptAtGate(dir){
+  Object.assign(pi,Xc(dir<0?600:624));
+  xh=0;
+  gatePrompt={actor:pi,dir,until:performance.now()+3000};
+  parkLabels();
+}
+function gatePending(){
+  if(!gatePrompt)return false;
+  if(gatePrompt.actor!==pi||performance.now()>=gatePrompt.until||To||Mr.open||Ua<0||
+     pi.wall||pi.f||exitDirection(pi.n)!==gatePrompt.dir||parkKeys.paused()||Vr("studio").open){
+    clearGatePrompt();
+    return false;
+  }
+  return true;
 }
 function Y5(t) {
   if(travelling||Vr("studio").open)return;
@@ -6812,14 +6832,19 @@ function Y5(t) {
       To.kind === 7 && t && (xh = t);
       return;
     }
+    // Only a new input can confirm. Movement ticks and held keys cannot travel.
+    if(gatePending()&&gatePrompt.dir===t&&!yh){
+      clearGatePrompt();
+      return goGate(t);
+    }
+    clearGatePrompt();
     if (!t) {nimMove.jump();return}
     delete pi.entryStep;
     if(nimMove.steer(t))return;
-    // Accept a slightly late outward turn while Nim is still within the gate tile.
-    if(!pi.wall&&exitDirection(pi.n)===t&&(!pi.f||(Math.abs(pi.d)===100&&pi.f<=.5))){
-      return enterGate(t);
-    }
-    if(!yh&&pickFlower(Math.round(pi.z)*100+Math.round(pi.x),t))return;
+    // Count only presses made on the gate tile, including just before or after its center.
+    const here=Math.round(pi.z)*100+Math.round(pi.x);
+    if(!pi.wall&&!yh&&exitDirection(here)===t)return promptAtGate(t);
+    if(!yh&&pickFlower(here,t))return;
     (wh && !nimMove.walking(pi.n + t)) ||
       (wh && ((wh = !1), (Vr("hint").textContent = ""), (vh = 1.8)),
       (xh = t),
@@ -6954,8 +6979,7 @@ function AH(t, e) {
     if (!t.f) {
       let n = fhe.filter((i) => t===pi?nimMove.walking(t.n+i):ZA.has(t.n+i));
       if (t == pi) {
-        const dir=exitDirection(t.n);
-        if(!t.wall&&dir&&(xh||t.d)===dir)return enterGate(dir);
+        // The gate is a dead end for movement. Only explicit input in Y5 can open it.
         if ((n.includes(xh) && ((t.d = xh), (xh = 0)), !n.includes(t.d))) {
           t.d = 0;
           break;
@@ -7105,6 +7129,7 @@ function xH(t) {
   let e = Math.min(0.08, (t - lH) / 1e3);
   lH = t;
   requestAnimationFrame(xH);
+  if(gatePrompt)gatePending();
   // Reading, using the toolbar or pausing movement stays in the same maze.
   // Leave the soundtrack off for other media and the separate interview.
   mazeMusic.sync(Ua>=0 && !mazeCinema.open && !Vr("film").open &&
@@ -9523,7 +9548,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
           r(l.name()) +
           "!</h3><p>You earned 900 knowledge points. Your interview has " +
           We(n.ids.length) +
-          '. Take the green gate on the right to visit ' +r(l.nextName())+'.</p><div class="vrow"><button id="vWalk" class="vmint">Back to the Maze →</button><button id="vExplore">All Interview Types</button><button id="vReview">Review My Interview</button>' +
+          '. Press right twice at the green gate to visit ' +r(l.nextName())+'.</p><div class="vrow"><button id="vWalk" class="vmint">Back to the Maze →</button><button id="vExplore">All Interview Types</button><button id="vReview">Review My Interview</button>' +
           (n.ids.length
             ? '<button id="vStartNow" class="vmint">' + De() + "</button>"
             : "") +
