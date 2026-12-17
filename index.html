@@ -297,7 +297,7 @@ footer p,footer h2{margin-bottom:1.35vh}
 #choices button.recommended:before{content:'✦';position:absolute;top:-7px;left:-3px;color:#11213d;background:#80ffe0;border:2px solid #11213d;border-radius:50%;width:21px;line-height:21px;font-size:16px;box-shadow:0 0 9px #80ffe0}
 #aiNotice{min-height:1.3em}
 @media(max-width:510px){#aiNotice{min-height:2.6em}}
-#inputs .pair:has(#company){grid-template-columns:1fr}
+#inputs .pair:has(#jobTitle){grid-template-columns:1fr}
 #overviewBody p{overflow-wrap:anywhere}
 #modal.v3 .questionNav{display:grid;grid-template-columns:1fr minmax(0,1.2fr) 1fr;gap:10px;align-items:center;margin:6px 0 16px}
 #modal.v3 .questionNav button,.questionPick{padding:8px 5px;font:15px/1.2 N,sans-serif;white-space:nowrap;min-height:40px}
@@ -729,10 +729,10 @@ dialog:is(#modal,#viewPicker,#resetDialog,#studio,#film) :is(button,summary,a,in
 <p id="setupNotice" role="status"></p>
 <p id="docIntro">Upload or paste both documents (40–20,000 characters each). Nim uses your experience and the role’s requirements to tailor your interview. You can play while the questions load.</p>
 <fieldset id="inputs">
-<div class="pair"><label>Company · Required<input id="company" required maxlength="120" placeholder="Company on the building"></label><label>Job title · Required<input id="jobTitle" required maxlength="140" placeholder="Role you’re applying for"></label></div>
+<div class="pair"><label>Job title · Required<input id="jobTitle" required maxlength="140" placeholder="Role you’re applying for"></label></div>
 <div class="pair">
 <div><label><span id="cvLabel">Résumé · Required</span><input type="file" accept=".pdf,.docx,.txt" id="cvFile"></label><textarea rows="5" id="cv" required aria-describedby="cvState studioMsg" aria-label="Résumé text" placeholder="Or paste résumé text here…"></textarea><small id="cvState">PDF, DOCX or TXT · up to 8 MB</small></div>
-<div><label>Job description · Required<input type="file" accept=".pdf,.docx,.txt" id="jdFile" multiple></label><small id="fileQueue" role="status"></small><textarea rows="5" id="jd" required aria-describedby="jdState studioMsg" aria-label="Job description text" placeholder="Or paste the role here…"></textarea><small id="jdState">PDF, DOCX or TXT · up to 8 MB</small></div>
+<div><label>Job description · Required<input type="file" accept=".pdf,.docx,.txt" id="jdFile"></label><textarea rows="5" id="jd" required aria-describedby="jdState studioMsg" aria-label="Job description text" placeholder="Or paste the role here…"></textarea><small id="jdState">PDF, DOCX or TXT · up to 8 MB</small></div>
 </div>
 <button id="scrub">Remove contact details</button><button id="clearDocs">Clear text</button>
 <small>Check the text above and remove personal names, addresses and confidential material before sharing. Contact filtering can miss details. Use only documents you have permission to share.</small>
@@ -7114,6 +7114,18 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     buildingProfile=true;
     ae({action:"profile",...source},null,true).then(p=>{
       if(owner!==a||!savedPair(p))return;
+      // Use a late profile hint only if the employer also appears in this JD.
+      const hint=typeof p.company==="string"?p.company.trim():"";
+      if(!current.company&&hint&&hint.length<=120&&!/^(?:unknown|company|not specified|n\/a|confidential|none)$/i.test(hint)&&/\p{L}/u.test(hint)&&
+        normalized(hint)!==normalized(current.title)&&normalized(current.job).includes(normalized(hint))){
+        setCompany(hint);
+        if(A.open&&!n.hidden){
+          const row=n.querySelector(".activeJob");
+          const field=row?.querySelector("input");
+          if(field&&!field.value)field.value=hint;
+          if(row)row.querySelector(".pickJob span").textContent=hint;
+        }
+      }
       Object.assign(owner.profile,{role:current.title,advantage:p.advantage,gap:p.gap,resumeFacts:p.resumeFacts,jobNeeds:p.jobNeeds});
       owner.extracted=true;
     }).catch(()=>{}).finally(()=>{
@@ -7196,7 +7208,6 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     if(facts)facts.replaceChildren(...[["Résumé",profile.resumeFacts],["Job description",profile.jobNeeds]].flatMap(([title,lines])=>[r("b",title),...lines.map(text=>r("p",text,"quiet"))]));
   }
   function _() {
-    pendingFiles=[];e("fileQueue").textContent="";
     for (let i of E)
       (T[i]++,
         (e(i).value = ""),
@@ -7204,8 +7215,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         e(i).removeAttribute("aria-invalid"),
         e(i+"State").removeAttribute("data-ready"),
         (e(i + "State").textContent = "PDF, DOCX or TXT \xB7 up to 8 MB"));
-    ((e("company").value = ""),
-      (e("jobTitle").value = ""),
+    ((e("jobTitle").value = ""),
       (e("consent").checked = !1),
       (e("remember").checked = !1));
   }
@@ -7233,7 +7243,51 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
   // Keep the document list separate so every checkpoint needn't rewrite the CV.
   const libraryKey=()=>t.scope()+(t.connected?"jobs.v2":"preview.jobs.v2");
   const planKey=j=>j.legacy?Q():t.scope()+"plan."+j.id;
-  const namesFor=j=>j.title+" · "+j.company;
+  const namesFor=j=>[j.title,j.company].filter(Boolean).join(" · ");
+  // Resolve the employer from this job's reviewed text only when it becomes active.
+  function companyFromJob(job,title){
+    const lines=job.split(/[\r\n]+/).map(x=>x.replace(/^\s*#+\s*/,"").replace(/\*\*/g,"").trim()).filter(Boolean);
+    const name=value=>{
+      const text=(value||"").split(/\s+(?:[|•·/]|[-–—])\s+|\s*\|/)[0].trim().replace(/[,:;]+$/,"");
+      if(!text||text.length>120||!/^[\p{L}\d]/u.test(text)||!(/\p{L}/u.test(text))||/[<>@!?[\]]|\.\s+[a-z]/.test(text))return "";
+      if(normalized(text)===normalized(title)||/^(?:us|our (?:company|team|client)|the (?:role|team|company|job|opportunity|position|organization|employer)|this (?:role|company|job|position)|you|me|our mission|who we are|location|careers|hiring|full.time|job title|your team|your role|your job|confidential|remote|company|job description|unknown|n\/a|not (?:specified|provided))$/i.test(text))return "";
+      return text;
+    };
+    for(const line of lines){
+      const label=line.match(/^(?:(?:hiring )?company(?: name)?|employer|organization|organisation)\s*[:–—-]\s*(.+)$/i);
+      if(label&&name(label[1]))return name(label[1]);
+    }
+    for(const line of lines.slice(0,12)){
+      const about=line.match(/^About\s+(.{1,80}?)\s*:?$/i);
+      if(about&&/^[\p{Lu}\d]/u.test(about[1])&&name(about[1]))return name(about[1]);
+      const parts=line.split(/\s+[|•·/–—-]\s+|\s*\|/);
+      if(parts.length>1){
+        if(normalized(parts[0])===normalized(title)&&name(parts[1]))return name(parts[1]);
+        if((normalized(parts[1])===normalized(title)||/^(?:mock )?job description\b/i.test(parts[1]))&&name(parts[0]))return name(parts[0]);
+      }
+      const role=line.length<=240&&line.match(/^(.+?)\s+(?:at|@)\s+(.{1,90})$/i);
+      if(role&&normalized(role[1])===normalized(title)&&name(role[2]))return name(role[2]);
+    }
+    for(const line of lines){
+      const match=line.match(/^(?:At|Join)\s+(.{1,80}?)(?:,\s|\s+(?:we|as|to|and|is)\b)/i)
+        ||line.match(/^(.{1,80}?)\s+(?:is|are)\s+(?:hiring|seeking|looking for|recruiting)\b/i);
+      if(match&&/^[\p{Lu}\d]/u.test(match[1])&&!/^(We|Our|You|They|The team|I)$/i.test(match[1])&&name(match[1]))return name(match[1]);
+    }
+    // A standalone employer heading directly above the role.
+    if(lines[1]&&normalized(lines[1])===normalized(title)&&name(lines[0]))return name(lines[0]);
+    return "";
+  }
+  function setCompany(value){
+    if(!current||current.legacy)return;
+    a.profile.company=value;
+    if(current.company===value)return;
+    current.company=value;
+    if(current.saved)try{writeLibrary()}catch{
+      loadError="Couldn’t update the saved company name. Check browser storage.";
+    }
+    if(t.playing())t.refreshCompany?.();
+  }
+
   const newID=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");
   let resume="",jobs=[],current=null,libraryVersion=null,saveError="",loadError="";
   function writeLibrary(){
@@ -7250,7 +7304,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       if(libraryVersion){
         const data=JSON.parse(libraryVersion);
         if(typeof data.resume!=="string"||!Array.isArray(data.jobs)||!data.jobs.every(j=>
-          /^[a-f0-9]{24}$/.test(j.id)&&[j.company,j.title,j.job].every(x=>typeof x==="string"&&x.trim())&&validPair(data.resume,j.job)))throw Error();
+          /^[a-f0-9]{24}$/.test(j.id)&&typeof j.company==="string"&&[j.title,j.job].every(x=>typeof x==="string"&&x.trim())&&validPair(data.resume,j.job)))throw Error();
         resume=data.resume;
         jobs=data.jobs.map(({id,company,title,job})=>({id,company,title,job,saved:true}));
       }
@@ -7315,7 +7369,11 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     v=j.legacy?null:{resume,job:j.job};
     a=plan||{profile:{role:j.title,company:j.company,resumeFacts:[],jobNeeds:[]},practice:{},tracks:{}};
     a.remember=j.saved;a.background=t.connected;
-    if(!j.legacy)a.profile.company=j.company;
+    if(!j.legacy){
+      // Explicit edits belong to one plan. Earlier saved jobs may have a manual label.
+      const detected=companyFromJob(j.job,j.title);
+      setCompany(a.companyOverride||detected||j.company||a.profile.company||"");
+    }
     if(!a.progress&&j.legacy)a.progress={marks:op("marks"),stars:op("stars"),seen:op("seen")};
     jobProgress=a.progress??={};
     const owner=a;
@@ -7386,11 +7444,9 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       if(resume)Z("cv");
       e("clearDocs").textContent=resume?"Clear job":"Clear text";
       e("buildPlan").textContent="Practice this job";
-      e("buildPlan").hidden=false;
-      e("addOnly").classList.toggle("gold",false);e("addOnly").textContent="Add to My jobs";
       e("remember").checked=jobs.some(j=>j.saved&&!j.legacy);
       e("docIntro").textContent=(resume?"Your résumé is ready. Add the next job description. ":"Upload or paste both documents. ")+
-        "Select one or more JD files and review each separately (40–20,000 characters each). "+(t.connected?"Nim prepares your questions while you play.":"Use fictional details. Offline practice uses built-in questions.");
+        "Add one job description at a time (40–20,000 characters per document). Nim looks for the company when you choose a job to practice. "+(t.connected?"Nim prepares your questions while you play.":"Use fictional details. Offline practice uses built-in questions.");
     }
     if(!A.open)A.showModal();
     A.scrollTop=0;parkKeys.initial(A);
@@ -7402,7 +7458,6 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     for(const id of E)if(id!=="cv"||!resume){e(id).value=f(e(id).value);Z(id)}
     s.textContent="Check names, addresses and sensitive details manually before continuing.";
   };
-  let pendingFiles=[];
   const labelFor=id=>id==="cv"?"résumé":"job description";
   function checkDocument(id){
     const text=normalized(e(id).value);
@@ -7427,18 +7482,15 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     e(id+"File").onchange=()=>{
       const files=Array.from(e(id+"File").files);
       if(!files.length)return;
-      const first=files.shift();
-      if(id==="jd")pendingFiles=files;
-      return readDocument(id,first);
+      if(files.length!==1){
+        e(id+"File").value="";
+        s.textContent="Choose one "+labelFor(id)+" file at a time.";return;
+      }
+      return readDocument(id,files[0]);
     };
   }
   async function readDocument(i,o){
-        if(i==="jd"){
-          e("fileQueue").textContent="Reviewing "+o.name+(pendingFiles.length?" · "+pendingFiles.length+" more":"");
-          e("buildPlan").hidden=pendingFiles.length>0;
-          e("addOnly").classList.toggle("gold",pendingFiles.length>0);
-          e("addOnly").textContent=pendingFiles.length?"Add job & review next":"Add to My jobs";
-        }
+        e("consent").checked=false;
         let c = ++T[i];
         (k++,
           (e(i).value = ""),
@@ -7533,12 +7585,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
   e("buildPlan").onclick=()=>submitJob(true);
   e("addOnly").onclick=()=>submitJob(false);
   function finishJob(j,play){
-    if(pendingFiles.length){
-      const rest=pendingFiles,save=e("remember").checked;
-      D(false);e("remember").checked=save;
-      const file=rest.shift();pendingFiles=rest;
-      readDocument("jd",file);
-    }else if(play)activate(j);
+    if(play)activate(j);
     else D(true);
   }
   function submitJob(play){
@@ -7552,16 +7599,15 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         s.textContent=problem;e(id).focus();return;
       }
     }
-    const company=e("company").value.trim(),title=e("jobTitle").value.trim(),job=e("jd").value.trim();
-    if(!company||!title){
-      s.textContent=company?"Enter the job title.":"Enter the company name for your interview and the campus sign.";
-      e(company?"jobTitle":"company").focus();return;
+    const title=e("jobTitle").value.trim(),job=e("jd").value.trim();
+    if(!title){
+      s.textContent="Enter the job title.";e("jobTitle").focus();return;
     }
     if(t.connected&&!e("consent").checked){
       s.textContent="Review both documents and agree to share their text before continuing.";
       e("consent").focus();return;
     }
-    const duplicate=jobs.find(j=>!j.legacy&&normalized(j.company)===normalized(company)&&normalized(j.title)===normalized(title)&&normalized(j.job)===normalized(job));
+    const duplicate=jobs.find(j=>!j.legacy&&normalized(j.title)===normalized(title)&&normalized(j.job)===normalized(job));
     if(duplicate){
       if(!duplicate.saved&&e("remember").checked){
         duplicate.saved=true;
@@ -7571,7 +7617,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       }
       finishJob(duplicate,play);return;
     }
-    const j={id:newID(),company,title,job,saved:e("remember").checked};
+    const j={id:newID(),company:"",title,job,saved:e("remember").checked};
     const previous=resume;
     resume=resume||e("cv").value.trim();
     jobs.unshift(j);
@@ -7591,7 +7637,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     for(const j of jobs){
       const row=r("section",null,"jobRow"+(current===j?" activeJob":""));
       const pick=I("",()=>activate(j),"pickJob");
-      pick.append(r("strong",j.company),r("span",j.title),r("small",(current===j?"Selected · ":"")+(j.legacy?"Earlier plan · Excerpts only":j.saved?"Saved on this browser":"This tab only")));
+      pick.append(r("strong",j.title),r("span",j.company||(current===j?"Company not found":j.job.slice(0,80)+(j.job.length>80?"…":""))),r("small",(current===j?"Selected · ":"")+(j.legacy?"Earlier plan · Excerpts only":j.saved?"Saved on this browser":"This tab only")));
       pick.setAttribute("aria-pressed",String(current===j));
       const tools=r("div",null,"jobActions");
       if(!j.saved)tools.append(I("Save",()=>saveJob(j)));
@@ -7599,6 +7645,18 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       remove.setAttribute("aria-label","Remove "+namesFor(j));tools.append(remove);
       row.append(pick,tools);
       if(!j.legacy){
+        if(current===j){
+          const edit=r("details"),label=r("label","Company name"),field=r("input");
+          field.type="text";field.maxLength=120;field.value=j.company;
+          label.append(field);
+          edit.append(r("summary",j.company?"Edit company name":"Add company name"),label,I("Update company",()=>{
+            if(current!==j)return;
+            const value=field.value.trim();
+            if(!value){field.focus();return}
+            a.companyOverride=value;setCompany(value);ce();G();D(true);
+          }));
+          row.append(edit);
+        }
         const view=r("details");view.append(r("summary","Review job description"),r("p",j.job,"jobCopy"));row.append(view);
       }
       n.append(row);
@@ -10064,7 +10122,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
 })();
 const parkCoach=studioModule.create({resetAll:askReset,
  switchPlan:()=>{exam3.reset();hhe();exam3.init(true)},
- nearest:nearestScrolls,activeMaze:()=>Ua,
+ nearest:nearestScrolls,activeMaze:()=>Ua,refreshCompany:()=>{mazePlate(Ua);fitMazeTitle()},
  names:pa,topics:ro,connected:g0,scope:()=>v0,name:mu,ticket:()=>hc,url:H2,key:Q2,nim:()=>foxPortrait,play:pH,playing:()=>Ua>=0,pdf:Zt,make:Tk,clearPrivate:()=>{exam3.reset();Ky();Mr.replaceChildren();if(mu())exam3.init(true)}});
 
 const exam3=assessmentModule.create({nextName:()=>pa[parkNeighbor(Ua,1)],d:Mr,$:Vr,coach:parkCoach,topics:ro,names:pa,kp:mH,connected:g0,name:mu,scope:()=>v0,active:()=>Ua,dead:()=>Mg<1,
@@ -10258,7 +10316,7 @@ const parkKeys=(()=>{
         match('#vBack')||match('#vItems [aria-pressed=true]')||match('#vItems button,.vchoice input')||
         match('#vMedia .vhot')||match('#vText')||
         match('#vNext.vgold,#vAnother.vgold,#vAction,#vBegin,#vDone')||
-        match('#vNext,#vReturn,#vAll,#shuffleView,#company')||
+        match('#vNext,#vReturn,#vAll,#shuffleView,#jobTitle')||
         match('button.gold')||match(':not(.x,#vExit,.closeView,#studioClose)')||list[0];
       if(!start)return;
       const box=root.getBoundingClientRect(),target=start.getBoundingClientRect();

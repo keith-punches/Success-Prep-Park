@@ -68,7 +68,7 @@ On macOS or Linux, use `python3 -m http.server 8000 --bind 127.0.0.1`. Visit [ht
 ### Check your copy
 
 - Look for **Preview mode** under the entry form **before** typing anything. If it’s missing, stop and recheck the connection script.
-- Use `Alex` and `alex@example.com`. Select **Continue**. Close setup to check that the mazes stay locked, then reopen it. Paste a fictional résumé and a different fictional job description (40–20,000 characters each). Enter a company and title, then choose **Practice this job** to see 16 interview types. Open Recruiter Screen and look for eight scrolls.
+- Use `Alex` and `alex@example.com`. Select **Continue**. Close setup to check that the mazes stay locked, then reopen it. Paste a fictional résumé and a different fictional job description (40–20,000 characters each). Enter the job title, then choose **Practice this job** to see 16 interview types. Open Recruiter Screen and look for eight scrolls.
 - Try **Video Library**. Both videos should load from your own site. In your browser’s developer tools, the Network tab should show no requests to `supabase.co` during preview play.
 - Repeat these checks whenever you replace `index.html` or merge updates from upstream. A fresh upstream file can restore the original connection.
 
@@ -83,9 +83,9 @@ Any static HTTPS host can serve the same files. Keep video paths relative. [GitH
 
 ## Practice for several jobs
 
-1. Add one reviewed résumé, the company name, job title and job description. You can select multiple job description files and review each separately.
+1. Add your résumé, a job title and one job description. Upload one PDF, DOCX or TXT at a time, or paste the text.
 2. Choose **Add to My jobs** to keep a job for later, or **Practice this job** to start. To keep your reviewed text and progress across visits, check **Save my résumé, this job and practice on this browser** on a private device.
-3. Open **My jobs** to add another role with the same résumé or select an existing one. Each job has its own questions, interview picks, answers, stars and maze progress. The company appears on the campus sign and beside the interview title.
+3. Open **My jobs** to add another role with the same résumé or select an existing one. Each job has its own questions, interview picks, answers, stars and maze progress. Nim reads the company from the selected job description when you start practice. Saving another job leaves your current interview unchanged. The company appears on the campus sign and beside the interview title. If the name is missing or incorrect, open **My jobs** and add or edit it on the selected job.
 4. Remove individual jobs from the list. Removing the last job that uses the saved résumé removes that résumé from browser storage. **Reset my Data** clears the entire collection for this player.
 
 Selecting a job starts its route and profile in the background if needed. Entering a maze starts its first question before movement. Each time one finishes, Nim checks the player’s current location and prioritizes the next closest scroll by walking distance. Ready questions are reused. If a request fails, standard practice and a retry button remain available.
