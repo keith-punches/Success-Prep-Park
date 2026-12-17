@@ -85,7 +85,7 @@ Any static HTTPS host can serve the same files. Keep video paths relative. [GitH
 
 1. Add your résumé, a job title and one job description. Upload one PDF, DOCX or TXT at a time, or paste the text.
 2. Choose **Add to My jobs** to keep a job for later, or **Practice this job** to start. To keep your reviewed text and progress across visits, check **Save my résumé, this job and practice on this browser** on a private device.
-3. Open **My jobs** to add another role with the same résumé or select an existing one. Each job has its own questions, interview picks, answers, stars and maze progress. Nim reads the company from the selected job description when you start practice. Saving another job leaves your current interview unchanged. The company appears on the campus sign and beside the interview title. If the name is missing or incorrect, open **My jobs** and add or edit it on the selected job.
+3. Open **My jobs** to add another role with the same résumé or select an existing one. Each job has its own questions, interview picks, answers, stars and maze progress. Nim reads the company from the selected job description when you start practice. Saving another job leaves your current interview unchanged. The company appears on the building or reception monitor and beside the interview title. If the name is missing or incorrect, open **My jobs** and add or edit it on the selected job.
 4. Remove individual jobs from the list. Removing the last job that uses the saved résumé removes that résumé from browser storage. **Reset my Data** clears the entire collection for this player.
 
 Selecting a job starts its route and profile in the background if needed. Entering a maze starts its first question before movement. Each time one finishes, Nim checks the player’s current location and prioritizes the next closest scroll by walking distance. Ready questions are reused. If a request fails, standard practice and a retry button remain available.
@@ -109,7 +109,7 @@ The maze uses a fixed perspective camera 36° from overhead. Raised hedges cast 
 - **Seven enemies** roam each maze. Dodge two red clocks, a coffee mug, a printer and a snapping briefcase. Two evil robot heads take turns chasing Nim. Watch for the gold exclamation mark and jump to escape. Each hit costs a life.
 - **Power-ups** help you turn the chase around. Grab an orange clock to turn all seven enemies yellow for 8.1 seconds and earn 20 gold for each one you catch. Eat an orange for a nine-second sprint at 1.5× speed, with puffs of dust at each footfall. Eat an apple to teleport.
 - **Hedges** are walkable. Aim toward a nearby hedge and press Space twice quickly. Run along the top and press Space twice again to jump down. Enemies and pickups stay on the paths.
-- **Gates** are always open. Leave through the green gate on the right to arrive on the left of the next maze. The blue gate on the left brings you to the right side of the previous maze. Returning through a gate preserves what you collected during the run.
+- **Gates** are always open. Leave through the green gate on the right to arrive on the left of the next maze. The blue gate on the left brings you to the right side of the previous maze. A biplane tows the company and destination interview across the sky as you arrive. Play pauses for three seconds, then Nim heads into the maze. With reduced motion enabled, the plane and banner stay still for those three seconds. Returning through a gate preserves what you collected during the run.
 
 | Action | Controls |
 | --- | --- |
