@@ -2,7 +2,7 @@
 
 [Play the game](https://keith-punches.github.io/Success-Prep-Park/) · [Maze tutorial, 60 seconds](./maze-play.mp4) · [Interview tutorial, 60 seconds](./my-interview.mp4) · [Run your own copy](#run-your-own-copy)
 
-I’m Keith Punches. I built this game from 27 years of recruiting experience to help job seekers practice the questions they hope nobody asks. Pick a maze, find Nim’s wisdom scrolls, and build an interview around what you want to work on. The game is free to play.
+I’m Keith Punches. I built this game from 27 years of recruiting experience to help job seekers practice the questions they hope nobody asks. Pick a maze, find Nim’s wisdom scrolls, and build an interview around what you want to work on. The game is free to play. Have your résumé and a target job description ready. The live game requires both and your consent for AI personalization.
 
 If you’re looking for work, please keep your money and enjoy the game. Sharing it with a friend helps, too. [Why I built this](https://www.patreon.com/NimsInterVerse/posts/everyone-someone-178226180) · [Support Nim on Patreon](https://www.patreon.com/NimsInterVerse)
 
@@ -10,7 +10,7 @@ If you’re looking for work, please keep your money and enjoy the game. Sharing
 
 ## Run your own copy
 
-Classic mode runs in a modern browser with WebGL. You don’t need an API key, database, Node.js, or a build step. The HTML includes the game, Three.js, lesson content, and other bundled dependencies. Keep these three files together, with their names unchanged.
+A disconnected preview runs in a modern browser with WebGL. You don’t need an API key, database, Node.js, or a build step. The HTML includes the game, Three.js, lesson content, and other bundled dependencies. Keep these three files together, with their names unchanged.
 
 | File | Purpose |
 | --- | --- |
@@ -21,7 +21,7 @@ Classic mode runs in a modern browser with WebGL. You don’t need an API key, d
 Keep [LICENSE](./LICENSE) and the embedded third-party notices with copies you distribute.
 
 > [!IMPORTANT]
-> This repository also serves the live game. Its checked-in `index.html` points to the original Supabase project. **Disconnect your copy before entering any details or turning on hosting.** Otherwise it can send check-ins and coaching requests to the original operator. Choosing Classic in the game does **not** disconnect attendance.
+> This repository also serves the live game. Its checked-in `index.html` points to the original Supabase project. **Disconnect your copy before entering any details or turning on hosting.** Otherwise it can send check-ins and coaching requests to the original operator.
 
 ### Option A — Copy and paste in Terminal
 
@@ -68,11 +68,11 @@ On macOS or Linux, use `python3 -m http.server 8000 --bind 127.0.0.1`. Visit [ht
 ### Check your copy
 
 - Look for **Preview mode** under the entry form **before** typing anything. If it’s missing, stop and recheck the connection script.
-- Use `Alex` and `alex@example.com`. Pick **Enter the InterVerse** and skip AI setup. You should see 16 interview types. Open Recruiter Screen and look for eight scrolls.
+- Use `Alex` and `alex@example.com`. Select **Continue**. Close setup to check that the mazes stay locked, then reopen it. Paste a fictional résumé and a different fictional job description (40–20,000 characters each). Select **Choose my interview** to see 16 interview types. Open Recruiter Screen and look for eight scrolls.
 - Try **Video Library**. Both videos should load from your own site. In your browser’s developer tools, the Network tab should show no requests to `supabase.co` during preview play.
 - Repeat these checks whenever you replace `index.html` or merge updates from upstream. A fresh upstream file can restore the original connection.
 
-## Publish a Classic copy on GitHub Pages
+## Publish a disconnected preview on GitHub Pages
 
 1. Use your disconnected fork, or create a new repository and upload the edited HTML, both MP4s, and the license to the top level of `main`. Include the README and update its play link to your site.
 2. Open **Settings → Pages**. Under **Build and deployment**, select **Deploy from a branch**, choose **main** and **/(root)**, then **Save**.
@@ -110,18 +110,20 @@ The maze uses a fixed perspective camera 36° from overhead. Raised hedges cast 
 | Navigate menus | Tab, Shift+Tab, or arrows. Enter selects. Esc closes or resumes. |
 | Practice | On a choice, use ↑ ↓ for answers and ← → for questions. In a text box, Enter adds a line and Ctrl+Enter or ⌘+Enter requests review. |
 
-Open **My Interview** from any maze or the interview types page. Review your picks and choose **Start My Interview**. You can move between questions, return to drafts, and add unscored follow-ups. Classic includes self-review. Finish the questions to see results and download your workbook as PDF or Word. Score **70%** to graduate and save a certificate. Retry missed topics to improve your score.
+Open **My Interview** from any maze or the interview types page. Review your picks and choose **Start My Interview**. You can move between questions, return to drafts, and add unscored follow-ups. Standard questions use self-review. Finish the questions to see results and download your workbook as PDF or Word. Score **70%** to graduate and save a certificate. Retry missed topics to improve your score.
 
 ## What the connected game adds
 
-The live deployment uses separate services for attendance, résumé-based examples, voice transcription, and AI feedback. **This repository contains the browser client.** The database setup, owner console, and deployed coaching service are separate. Copying the files gives you a working Classic game. A new Supabase project alone won’t enable coaching.
+The live deployment uses separate services for attendance, résumé-based examples, voice transcription, and AI feedback. **This repository contains the browser client.** The database setup, owner console, and deployed coaching service are separate. Copying the files gives you a browser game with built-in practice questions. A new Supabase project alone won’t enable coaching.
 
 ### Player privacy
 
 - On the original hosted site, entry shares your first name, email, and activity times with the operator for attendance. The email is self-reported. It is not a password or identity check.
-- **Personalize with AI** is optional. Paste text or load a résumé and job description as PDF, DOCX, or TXT files up to 8 MB each. Review the extracted text and remove contact details and confidential information before consenting.
+- After check-in, paste or upload **both a résumé and a job description** (PDF, DOCX or TXT, up to 8 MB and 40–20,000 characters each). Review the extracted text and remove contact details and confidential information before consenting.
 - The original files stay on your device. Reviewed text can go to TypeSafe AI (Jev) for route planning and OpenAI for coaching. Transcription sends recorded audio, and AI review sends submitted responses and relevant context.
-- On shared devices, leave **Remember my plan and practice on this browser** off. Someone using that browser and email could reopen saved material. Download your work first if you want to keep it. **Reset to Classic** clears local practice and progress for that player. It leaves attendance records and downloaded files intact.
+- On shared devices, leave **Remember my plan and practice on this browser** off. Someone using that browser and email could reopen saved material. Download your work first if you want to keep it. **Reset my Data** clears the player’s local plan, practice and progress and returns them to document setup. Attendance records and downloaded files remain intact.
+- A remembered plan can reopen without another upload if it contains excerpts from both documents. Otherwise, add both documents again. Standard questions stay available while personalization runs or if coaching is unavailable.
+- The browser checks that the two inputs contain distinct text. It cannot authenticate a résumé or job posting. A disconnected preview requires both inputs and uses built-in questions without sending the documents to a coach.
 
 ### Developer notes for an independent backend
 
@@ -158,7 +160,7 @@ Test check-in, sign-out, and consent with sample data. Verify every request goes
 | Blank maze | Try an updated browser with WebGL and hardware acceleration enabled. Check the browser console for errors. |
 | Video won’t play | Check both filenames, capitalization, and the folder. Open the MP4 directly. The in-game player also has transcripts. |
 | Progress looks missing | Use the same browser profile, site address, port, and email. Private windows and cleared site data can lose progress. |
-| Coaching is unavailable | Preview mode does not call a live coach. Use Classic for local testing. A connected host needs its own working services. |
+| Coaching is unavailable | Preview mode does not call a live coach. Use fictional documents for local testing. A connected host needs its own working services. |
 
 ## Contribute
 
