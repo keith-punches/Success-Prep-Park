@@ -95,7 +95,7 @@ The maze uses a fixed perspective camera 36° from overhead. Raised hedges cast 
 | Working with others | Management, Leading Without Authority, Leadership |
 | Navigating a search | Protocol, Negotiations, Networking |
 
-- **Scrolls** give you a lesson, examples, knowledge points, and gold. Pick **Add to My Interview** to save a topic for practice. Collect all eight for a star.
+- **Scrolls** unfurl with a soft paper sound and show a lesson and one interview question. You earn knowledge points and gold. Pick **Add to My Interview** to save a topic for practice. Collect all eight for a star.
 - **Daisies** stay fixed on the hedges. Turn toward a flower when you’re directly beside it, or run onto it from the hedge. The flower stays highlighted until you close its tip. The tip goes into your workbook.
 - **Seven enemies** roam each maze. Dodge two red clocks, a coffee mug, a printer and a snapping briefcase. Two evil robot heads take turns chasing Nim. Watch for the gold exclamation mark and jump to escape. Each hit costs a life.
 - **Power-ups** help you turn the chase around. Grab an orange clock to turn all seven enemies yellow for 8.1 seconds and earn 20 gold for each one you catch. Eat an orange for a nine-second sprint at 1.5× speed, with puffs of dust at each footfall. Eat an apple to teleport.
