@@ -68,7 +68,7 @@ On macOS or Linux, use `python3 -m http.server 8000 --bind 127.0.0.1`. Visit [ht
 ### Check your copy
 
 - Look for **Preview mode** under the entry form **before** typing anything. If it’s missing, stop and recheck the connection script.
-- Use `Alex` and `alex@example.com`. Select **Continue**. Close setup to check that the mazes stay locked, then reopen it. Paste a fictional résumé and a different fictional job description (40–20,000 characters each). Select **Choose my interview** to see 16 interview types. Open Recruiter Screen and look for eight scrolls.
+- Use `Alex` and `alex@example.com`. Select **Continue**. Close setup to check that the mazes stay locked, then reopen it. Paste a fictional résumé and a different fictional job description (40–20,000 characters each). Enter a company and title, then choose **Practice this job** to see 16 interview types. Open Recruiter Screen and look for eight scrolls.
 - Try **Video Library**. Both videos should load from your own site. In your browser’s developer tools, the Network tab should show no requests to `supabase.co` during preview play.
 - Repeat these checks whenever you replace `index.html` or merge updates from upstream. A fresh upstream file can restore the original connection.
 
@@ -80,6 +80,15 @@ On macOS or Linux, use `python3 -m http.server 8000 --bind 127.0.0.1`. Visit [ht
 4. Open that address in a private window and repeat the checks above. Share the Pages URL with players.
 
 Any static HTTPS host can serve the same files. Keep video paths relative. [GitHub Pages publishing guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+
+## Practice for several jobs
+
+1. Add one reviewed résumé, the company name, job title and job description. You can select multiple job description files and review each separately.
+2. Choose **Add to My jobs** to keep a job for later, or **Practice this job** to start. To keep your reviewed text and progress across visits, check **Save my résumé, this job and practice on this browser** on a private device.
+3. Open **My jobs** to add another role with the same résumé or select an existing one. Each job has its own questions, interview picks, answers, stars and maze progress. The company appears on the campus sign and beside the interview title.
+4. Remove individual jobs from the list. Removing the last job that uses the saved résumé removes that résumé from browser storage. **Reset my Data** clears the entire collection for this player.
+
+Selecting a job starts its route and profile in the background if needed. Entering a maze starts its first question before movement. Each time one finishes, Nim checks the player’s current location and prioritizes the next closest scroll by walking distance. Ready questions are reused. If a request fails, standard practice and a retry button remain available.
 
 ## Play a round
 
@@ -121,8 +130,8 @@ The live deployment uses separate services for attendance, résumé-based exampl
 - On the original hosted site, entry shares your first name, email, and activity times with the operator for attendance. The email is self-reported. It is not a password or identity check.
 - After check-in, paste or upload **both a résumé and a job description** (PDF, DOCX or TXT, up to 8 MB and 40–20,000 characters each). Review the extracted text and remove contact details and confidential information before consenting.
 - The original files stay on your device. Reviewed text can go to TypeSafe AI (Jev) for route planning and OpenAI for coaching. Transcription sends recorded audio, and AI review sends submitted responses and relevant context.
-- On shared devices, leave **Remember my plan and practice on this browser** off. Someone using that browser and email could reopen saved material. Download your work first if you want to keep it. **Reset my Data** clears the player’s local plan, practice and progress and returns them to document setup. Attendance records and downloaded files remain intact.
-- A remembered plan can reopen without another upload if it contains excerpts from both documents. Otherwise, add both documents again. Standard questions stay available while personalization runs or if coaching is unavailable.
+- Saving is optional and local to this browser. Saved jobs include the full reviewed résumé and job descriptions, drafts, answers and progress. Anyone with this browser and the same email can reopen them. Leave saving off on shared devices. A reset leaves attendance records and downloaded files intact.
+- An earlier saved plan with both sets of excerpts remains available separately. To build a reusable library, supply your full reviewed résumé once.
 - The browser checks that the two inputs contain distinct text. It cannot authenticate a résumé or job posting. A disconnected preview requires both inputs and uses built-in questions without sending the documents to a coach.
 
 ### Developer notes for an independent backend
@@ -136,7 +145,7 @@ If you want connected features, build and test your own services first. Use synt
 | `/rest/v1/rpc/park_out` | JSON `{"ticket":"…"}` → end the session. An empty HTTP 204 is accepted. |
 | `/functions/v1/park-coach` | JSON with a ticket and action (`route`, `profile`, `batch`, `drills`, or `grade`), or multipart `ticket`, `track`, and `audio` for transcription |
 
-The client sends the public key in the `apikey` header. Search `index.html` for `/functions/v1/park-coach` and each action to inspect payloads and the expected fields inside `result`. For coaching responses other than routing and transcription, the current client also checks for `"effort":"medium"`. Transcription expects `{"result":{"text":"…"}}`.
+The client requests a single scroll per batch using a one-element `indices` array. The client sends the public key in the `apikey` header. Search `index.html` for `/functions/v1/park-coach` and each action to inspect payloads and the expected fields inside `result`. For coaching responses other than routing and transcription, the current client also checks for `"effort":"medium"`. Transcription expects `{"result":{"text":"…"}}`.
 
 Follow these steps to connect your fork.
 
