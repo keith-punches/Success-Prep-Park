@@ -283,12 +283,12 @@ footer p,footer h2{margin-bottom:1.35vh}
 #game{overflow:hidden}
 #field{isolation:isolate}
 #game aside{position:relative;z-index:2}
-.gateLabel{--beam:#44cdff;position:absolute;z-index:3;pointer-events:none;box-sizing:border-box;max-width:min(34%,215px);background:#101d3bf7;color:white;border:2px solid var(--beam);box-shadow:0 3px 0 #101632,0 0 12px #0f2849a1;border-radius:12px;padding:7px 12px 8px;line-height:1.12;text-align:left;font:14px/1.12 N,sans-serif}
+.gateLabel{--beam:#44cdff;position:absolute;z-index:3;pointer-events:none;box-sizing:border-box;width:max-content;max-width:min(34%,215px);background:#101d3bf7;color:white;border:2px solid var(--beam);box-shadow:0 3px 0 #101632,0 0 12px #0f2849a1;border-radius:12px;padding:7px 12px 8px;line-height:1.12;text-align:left;font:14px/1.12 N,sans-serif}
 .gateLabel strong{display:block;font-weight:400}
 .gateLabel span{display:block;color:var(--beam);letter-spacing:1.2px;font-size:10px;margin-bottom:3px}
-.gateLabel::after{position:absolute;content:"";bottom:-7px;left:10px;width:10px;height:10px;background:#101d3b;border-right:2px solid var(--beam);border-bottom:2px solid var(--beam);transform:rotate(45deg)}
+.gateLabel::after{position:absolute;content:"";bottom:-7px;left:calc(var(--tip,18px) - 8px);width:10px;height:10px;background:#101d3b;border-right:2px solid var(--beam);border-bottom:2px solid var(--beam);transform:rotate(45deg)}
 .gateGreen{--beam:#66ffad;text-align:right}
-.gateGreen::after{right:10px;left:auto}
+.gateLabel.clearPath{visibility:hidden}
 #modal.v3 #vBegin{width:100%;margin-top:9px}
 #modal.v3 #vQueue{margin:9px 0;color:#95ffe2;border-color:#5ecbb5;background:#163844}
 #modal.v3 #vQueue[aria-pressed=true]{color:#132241;background:#80e8ca}
@@ -5988,7 +5988,7 @@ function flowerAt(node){
   const cx=rect.left+x*rect.width/Kc,cy=rect.top+y*rect.height/ph;
   const r=size*.4;
   if(cx-r<0||cy-r<0||cx+r>innerWidth||cy+r>innerHeight)return null;
-  for(const el of document.querySelectorAll('#field .gateLabel,#mazePlate,#hint:not(:empty),#keyPause')){
+  for(const el of document.querySelectorAll('#field .gateLabel:not(.clearPath),#mazePlate,#hint:not(:empty),#keyPause')){
     const b=el.getBoundingClientRect();
     if(b.width&&b.height&&cx+r>b.left&&cx-r<b.right&&cy+r>b.top&&cy-r<b.bottom)return null;
   }
@@ -6100,8 +6100,9 @@ function parkLabels(){
     el.lastChild.textContent=(i?'':'← ')+pa[dest]+(i?' →':'');
     el.setAttribute('aria-label',(i?'Right':'Left')+' gate to '+pa[dest]+', open. Move outward to enter.');
   });
+  positionGateLabels();
 }
-let boardShift=0,plateInSky=false,plateEdge=0;
+let boardShift=0;
 function layoutMaze(){
   if(!Kc||!ph){boardShift=0;va=1;return}
   const frame=Vr("mazePlate");
@@ -6110,7 +6111,8 @@ function layoutMaze(){
   const maxScale=ph*.771/(15*mazeDepth*dh+1.85*fh);
   const natural=Math.min(Kc/width,maxScale);
   const sky=ph*.603-7.6*mazeDepth*dh*natural-1.1*fh*natural;
-  plateInSky=Kc<660 && ph>=260 && (Kc-width*natural)/2<115;
+  // Leave headroom for the left gate label below the title on short screens.
+  const plateInSky=Kc<660 && ph>=345 && (Kc-width*natural)/2<115;
   const side=Math.round(plateInSky?Math.max(88,Math.min(106,sky-17,Kc*.294)):Math.min(134,Math.max(94,Kc*.112),Math.max(92,ph*.36)));
   const pad=plateInSky?0:side+22;
   va=Math.min((Kc-pad)/width,maxScale,plateInSky?(ph*.603-side-24)/(7.55*mazeDepth*dh+.95*fh):Infinity);
@@ -6119,7 +6121,7 @@ function layoutMaze(){
   const rim=Kc/2+boardShift-13.5*va;
   const left=plateInSky?9:Math.max(8,Math.round((rim-side)/2));
   const top=plateInSky?9:Math.max(7,Math.min(Math.round(ph*.706-side/2),ph-side-13));
-  plateEdge=left+side+11;
+  positionGateLabels();
   Vr("hint").style.left=(Kc/2+boardShift)+"px";
   Vr("hint").style.maxWidth=Math.floor((Kc-(plateInSky?0:pad))*.92)+"px";
   frame.style.setProperty("--plateSize",side+"px");
@@ -6140,34 +6142,37 @@ function fitMazeTitle(){
   while(size>10&&(title.scrollWidth>limit||title.offsetHeight+Vr("mazeEmblem").offsetHeight+4>limit))frame.style.fontSize=--size+"px";
   if(company&&title.offsetHeight+Vr("mazeEmblem").offsetHeight+4>limit)company.hidden=true;
 }
-document.fonts.ready.then(fitMazeTitle);
+document.fonts.ready.then(()=>{fitMazeTitle();positionGateLabels()});
+const gateBounds=[];
+function positionGateLabels(){
+  if(!Kc||!ph)return;
+  gateNodes.forEach((el,i)=>{
+    const [x,y,scale]=bg(i?24.94:-.94,6);
+    const w=el.offsetWidth,h=el.offsetHeight;
+    // Favor the outer margin. The tip reaches the gate cap even when the title wraps.
+    const left=Math.round(Math.max(5,Math.min(Kc-w-5,i?x-18:x+18-w)));
+    const top=Math.max(4,Math.round(y-61*scale/44)-h-9);
+    el.style.left=left+'px';
+    el.style.top=top+'px';
+    el.style.setProperty('--tip',Math.round(x-left)+'px');
+    gateBounds[i]={left,top,right:left+w,bottom:top+h};
+  });
+}
 function drawGates(ctx,time){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pulse=reduced?.6:(1+Math.sin(time*4))*.5;
   for(const dir of [-1,1]){
     let [x,y,scale]=bg(dir===-1?-.94:24.94,6);
     const light=dir<0?'#42caff':'#64ffa6';
-    const base=dir<0?'#2456c9':'#008960',el=gateNodes[dir<0?0:1];
-    let inset=Math.max(5,(dir<0?x:Kc-x)-scale*.73);
-    const top=plateInSky?14:Math.max(5,Math.min(y-2.15*scale-45,bg(0,0)[1]-Math.max(76,scale*1.22+66)));
-    if(plateInSky){
-      const maxWidth=Math.floor((Kc-plateEdge-17)/2);
-      inset=dir<0?plateEdge:6;
-      if(el.style.maxWidth!==maxWidth+"px")el.style.maxWidth=maxWidth+"px";
-    }else if(el.style.maxWidth)el.style.maxWidth="";
-    const anchor=dir<0?inset+16:Kc-inset-16;
-    const key=[inset,top].join();
-    if(el.dataset.position!==key){el.dataset.position=key;el.style[dir<0?'left':'right']=inset+'px';el.style.top=top+'px'}
+    const base=dir<0?'#2456c9':'#008960',i=dir<0?0:1;
+    const bounds=gateBounds[i];
+    if(bounds&&pi){
+      // On narrow boards the label can extend over the path. Keep Nim and nearby pickups visible.
+      const [px,py,s]=bg(pi.x,pi.z,pi.wall?hedgeHeight:0);
+      gateNodes[i].classList.toggle('clearPath',(pi.z<5.8||yh||pi.wall)&&px+s>bounds.left&&px-s<bounds.right&&
+        py+s>bounds.top&&py-s*(yh?3.5:1.9)<bounds.bottom);
+    }
     ctx.save();
-    ctx.strokeStyle='#101b3a90';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(anchor,top+34);
-    if(plateInSky&&dir<0){
-      ctx.lineTo(anchor,plateEdge-7);
-      ctx.lineTo(anchor-8,plateEdge+1);
-      ctx.lineTo(x+8,plateEdge+1);
-      ctx.lineTo(x,plateEdge+9);
-    }else ctx.lineTo(x,top+64);
-    ctx.lineTo(x,y-scale*1.2);ctx.stroke();
-    ctx.strokeStyle=light;ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([]);
     ctx.translate(x,y);ctx.scale(scale/44,scale/44);
 
     const rect=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(a,b,w,h)};
@@ -6791,9 +6796,17 @@ Vr("back").onclick = () => $y();
 Vr("pause").onclick = () => $y();
 Vr("help").onclick = X5;
 window.onblur = () => $y();
+function exitDirection(node){
+  return node===600?-1:node===624?1:0;
+}
+function enterGate(dir){
+  Object.assign(pi,Xc(pi.n));
+  // A flip can finish at the threshold. Preserve the turn until touchdown.
+  if(yh)xh=dir;
+  else goGate(dir);
+}
 function Y5(t) {
   if(travelling||Vr("studio").open)return;
-  if(!Mr.open && !yh && Ua>=0 && !To && !pi.wall && !pi.f && ((pi.n===600&&t===-1)||(pi.n===624&&t===1))){goGate(t);return}
   if (!(Mr.open || Ua < 0)) {
     if (To) {
       To.kind === 7 && t && (xh = t);
@@ -6802,6 +6815,10 @@ function Y5(t) {
     if (!t) {nimMove.jump();return}
     delete pi.entryStep;
     if(nimMove.steer(t))return;
+    // Accept a slightly late outward turn while Nim is still within the gate tile.
+    if(!pi.wall&&exitDirection(pi.n)===t&&(!pi.f||(Math.abs(pi.d)===100&&pi.f<=.5))){
+      return enterGate(t);
+    }
     if(!yh&&pickFlower(Math.round(pi.z)*100+Math.round(pi.x),t))return;
     (wh && !nimMove.walking(pi.n + t)) ||
       (wh && ((wh = !1), (Vr("hint").textContent = ""), (vh = 1.8)),
@@ -6937,10 +6954,8 @@ function AH(t, e) {
     if (!t.f) {
       let n = fhe.filter((i) => t===pi?nimMove.walking(t.n+i):ZA.has(t.n+i));
       if (t == pi) {
-        const dir=t.n===600?-1:t.n===624?1:0;
-        if(!pi.wall && dir && !yh && (xh===dir||(!xh&&t.d===dir))){
-          Object.assign(t,Xc(t.n));xh=0;goGate(dir);return
-        }
+        const dir=exitDirection(t.n);
+        if(!t.wall&&dir&&(xh||t.d)===dir)return enterGate(dir);
         if ((n.includes(xh) && ((t.d = xh), (xh = 0)), !n.includes(t.d))) {
           t.d = 0;
           break;
