@@ -295,8 +295,9 @@ footer p,footer h2{margin-bottom:1.35vh}
 .gateLabel.upright{transform:translate(-50%,-50%) rotate(-90deg)}
 .gateGreen.upright{transform:translate(-50%,-50%) rotate(90deg)}
 .gateLabel.confirmExit{border-color:#ffda64;box-shadow:0 3px 0 #101632,0 0 10px #ffc540}
-#gateConfirm{position:absolute;z-index:3;pointer-events:none;left:50%;bottom:2%;transform:translateX(-50%);width:max-content;max-width:94%;padding:7px 12px;border-radius:10px;background:#101d3b;color:#ffdf77;font:14px N,sans-serif;text-align:center}
-#gateConfirm:empty,#gateConfirm:not(:empty)+#hint{display:none}
+#gateConfirm,#hawkCue{position:absolute;z-index:3;pointer-events:none;left:50%;bottom:2%;transform:translateX(-50%);width:max-content;max-width:94%;padding:7px 12px;border-radius:10px;background:#101d3b;color:#ffdf77;font:14px N,sans-serif;text-align:center}
+#hawkCue{top:3%;bottom:auto;color:#fff4c1;border:2px solid #ff8753}
+#gateConfirm:empty,#hawkCue:empty,#gateConfirm:not(:empty)+#hint{display:none}
 #modal.v3 #vBegin{width:100%;margin-top:9px}
 #modal.v3 #vQueue{margin:9px 0;color:#95ffe2;border-color:#5ecbb5;background:#163844}
 #modal.v3 #vQueue[aria-pressed=true]{color:#132241;background:#80e8ca}
@@ -697,7 +698,7 @@ dialog:is(#modal,#viewPicker,#resetDialog,#studio,#film) :is(button,summary,a,in
 @media(max-width:560px){#modal .readControls button{flex:1}#modal .readControls{gap:6px}#modal .readControls :is(select,button){font-size:14px;padding:6px}#modal .readLabel{font-size:15px}}
 </style>
 <section id=home><div id=hero><canvas id=art role="img" aria-label="Nim the fox, wearing trail goggles, an orange scarf and a compass pendant, offers a paw between two red clocks"></canvas><button type="button" class="location" id="viewHome"></button><header><span id="byline">A game by Keith Punches</span><button id="logout" hidden>Sign out</button><button id=sound aria-label="Toggle sound"></button><button hidden id=guideHome aria-label="My guide"></button><button hidden id=saved aria-label="Bookmarks"></button></header><h1>Nim's <span>InterVerse</span></h1></div>
-<button type="button" id="watchMaze" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M9 6.8v10.4l8-5.2z"/></svg>Watch How to Play<small>1 min</small></button><footer><p><b class="introHero">Build your own mock interview</b>Dodge clocks, office creatures and robot heads as Nim opens scrolls. Turn toward a daisy or walk onto it along a hedge for a tip. Choose <b>Add to My Interview</b> to mix topics. At a gate, press twice to travel. Left goes back through blue, right moves ahead through green. Review your picks in <b>My Interview</b> and start when you’re ready. Score <b>70%</b> to graduate.</p><form id="entry"><h2>Ready for your first adventure?</h2>
+<button type="button" id="watchMaze" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M9 6.8v10.4l8-5.2z"/></svg>Watch How to Play<small>1 min</small></button><footer><p><b class="introHero">Build your own mock interview</b>Dodge clocks, office creatures and robot heads as Nim opens scrolls. Turn toward a daisy or walk onto it along a hedge for a tip. On hedges, dodge the hawk or tap ↓ twice to duck. Choose <b>Add to My Interview</b> to mix topics. At a gate, press twice to travel. Left goes back through blue, right moves ahead through green. Review your picks in <b>My Interview</b> and start when you’re ready. Score <b>70%</b> to graduate.</p><form id="entry"><h2>Ready for your first adventure?</h2>
 <p id="docNotice">Use one résumé to practice for multiple jobs. Add a résumé and job description or pick a saved job after check-in. TypeSafe AI and OpenAI use reviewed text to personalize practice.</p><div class="fields"><label>First name<input id="given" autocomplete="given-name" maxlength="40" placeholder="First name" required></label>
 <label>Email address<input id="address" required type="email" autocomplete="email" maxlength="254" placeholder="you@example.com"></label>
 <button id="enter" class="gold">Continue →</button></div>
@@ -706,7 +707,7 @@ dialog:is(#modal,#viewPicker,#resetDialog,#studio,#film) :is(button,summary,a,in
 <button id="watchInterview" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M9 6.8v10.4l8-5.2z"/></svg>Watch the Interview Tutorial<small>1 min</small></button></section>
 <div class="nimCommunity"><button hidden type="button" class="nfOpen" id="nfHome" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" d="M4 4h16a1 1 0 0 1 1 1v11H9l-6 5V5a1 1 0 0 1 1-1zM7 8h10M7 12h6"/></svg>Feedback</button><a class="nimStory" href="https://www.patreon.com/NimsInterVerse/posts/everyone-someone-178226180" target="_blank" rel="noopener noreferrer" aria-label="Why I Built This on Patreon (opens in a new tab)" title="Opens Patreon in a new tab"><span aria-hidden="true">🦊</span>Why I Built This<svg class="out" aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a><a class="supportNim" href="./support.html" target="_blank" rel="noopener noreferrer" aria-label="Support Nim (opens in a new tab)" title="Opens support options in a new tab"><span aria-hidden="true">❤️</span>Support Nim<svg class="out" aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
 </footer></section>
-<section id=game hidden><nav><span id=playerName></span><button id=back>‹ Park</button><span id=life style="color:#ff647b"></span><b id=coins></b><span id=xp></span><span id=power></span><button id=pause>Pause</button><button id=help aria-label="Game rules">?</button></nav><div id=field tabindex="-1" role="group" aria-label="Maze. Arrows move, Space flips. Double Space jumps onto a hedge. Run and double Space to jump down. Tab pauses to browse controls."><canvas id=sky></canvas><canvas id=board></canvas><canvas id=actors></canvas><canvas id=nimLayer aria-hidden="true" style="pointer-events:none"></canvas><h2 id="mazePlate" aria-live="polite" aria-atomic="true"><span id="mazeEmblem" aria-hidden="true"></span><span id="mazeTitle"></span></h2><div id=gateConfirm role="status"></div><div id=hint></div><div id="keyPause" role="status">Paused · Esc to play</div></div><aside><div id=list></div><section id=guide><button type="button" id="typesMaze"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>All Interview Types</button><button id="myMaze" class="myIv">My Interview (0)</button><button id=rules>Game rules</button><button id="libraryMaze" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M9 6.8v10.4l8-5.2z"/></svg>Video Library</button><div><kbd>W A S D</kbd> or <kbd>← ↑ ↓ →</kbd> Move</div><div><kbd>Space</kbd> Flip · ×2 Hedge　<kbd>P</kbd> Pause</div></section></aside><div id=keys><button type="button" id="viewGame" class="location"></button><span>Arrows / WASD · Move　 Space · Flip　 Double Space · Hedge　 P · Pause　 Tab · Controls</span><div id=pad></div><button hidden type="button" class="nfOpen" id="nfMaze" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" d="M4 4h16a1 1 0 0 1 1 1v11H9l-6 5V5a1 1 0 0 1 1-1zM7 8h10M7 12h6"/></svg>Feedback</button></div></section>
+<section id=game hidden><nav><span id=playerName></span><button id=back>‹ Park</button><span id=life style="color:#ff647b"></span><b id=coins></b><span id=xp></span><span id=power></span><button id=pause>Pause</button><button id=help aria-label="Game rules">?</button></nav><div id=field tabindex="-1" role="group" aria-label="Maze. Arrows move, Space flips. Double Space jumps onto a hedge. On the hedge, tap Down twice to duck the hawk. Run and double Space to jump down. Tab pauses to browse controls."><canvas id=sky></canvas><canvas id=board></canvas><canvas id=actors></canvas><canvas id=nimLayer aria-hidden="true" style="pointer-events:none"></canvas><h2 id="mazePlate" aria-live="polite" aria-atomic="true"><span id="mazeEmblem" aria-hidden="true"></span><span id="mazeTitle"></span></h2><div id=hawkCue role="status"></div><div id=gateConfirm role="status"></div><div id=hint></div><div id="keyPause" role="status">Paused · Esc to play</div></div><aside><div id=list></div><section id=guide><button type="button" id="typesMaze"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>All Interview Types</button><button id="myMaze" class="myIv">My Interview (0)</button><button id=rules>Game rules</button><button id="libraryMaze" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M9 6.8v10.4l8-5.2z"/></svg>Video Library</button><div><kbd>W A S D</kbd> or <kbd>← ↑ ↓ →</kbd> Move</div><div><kbd>Space</kbd> Flip · ×2 Hedge　<kbd>P</kbd> Pause</div></section></aside><div id=keys><button type="button" id="viewGame" class="location"></button><span>Arrows / WASD · Move　 Space · Flip　 Double Space · Hedge　 ↓↓ · Duck　 P · Pause　 Tab · Controls</span><div id=pad></div><button hidden type="button" class="nfOpen" id="nfMaze" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" d="M4 4h16a1 1 0 0 1 1 1v11H9l-6 5V5a1 1 0 0 1 1-1zM7 8h10M7 12h6"/></svg>Feedback</button></div></section>
 <dialog id="nimFeedback" aria-labelledby="nfHeading">
  <div class="nfHead"><img alt="" id="nfFox"><div><small>NOTE TO KEITH</small><h2 id="nfHeading">How’s it going?</h2></div><button type="button" id="nfX" aria-label="Close feedback">×</button></div>
  <form id="nfForm">
@@ -5294,12 +5295,12 @@ const nimRig=(()=>{
   const fur=0xff711e,rust=0xca3b13,cream=0xffedbd,ink=0x301b24,boot=0x472331,
     teal=0x008f94,night=0x0a4051,sea=0x13c6bb,gold=0xffb42b,fire=0xff390a;
   const mix=(a,b,t)=>a+(b-a)*t;
-  function head(parent,t,blink){
-    const m=joint(parent,0,13.15,.35,-.32+.13*t);
+  function head(parent,t,blink,duck){
+    const m=joint(parent,0,13.15-3.5*duck,.35,-.32+.13*t-.42*duck);
     box(m,0,0,0,15,11,11,fur);box(m,0,5.5,0,12,2,9,fur);
     box(m,0,-4,1.3,13,4,10,cream);
     for(const s of [-1,1]){
-      const ear=joint(m,s*5.8,5.2,-1,0,0,-s*.18);
+      const ear=joint(m,s*5.8,5.2,-1,-1.24*duck,0,-s*.18);
       box(ear,0,2,0,5,5,4,fur);box(ear,0,5,0,3.8,3,3.5,ink);
       box(ear,0,7.65,0,2.4,2.8,3,ink);box(ear,0,2.8,2,2.8,4,.6,0xffb676);
       box(m,s*7.3,-1.45,1.4,3,4.3,7,fur);box(m,s*7,-3.1,2.4,3.7,2.5,6,cream);
@@ -5333,15 +5334,15 @@ const nimRig=(()=>{
     const len=Math.hypot(Y-y,Z-z),seg=joint(m,x,y,z,Math.atan2(z-Z,y-Y));
     box(seg,0,-len/2,0,width,len+.75,width,color);
   }
-  function pose(yaw,run,sprint,phase,clock,air,landing){
+  function pose(yaw,run,sprint,phase,clock,air,landing,duck){
     const cycle=phase*2*PI, tuck=sin(PI*air)**1.5;
-    const breath=sin(clock*3.1),stride=run*(1-tuck),lean=.31+sprint*.31-run*.13;
+    const breath=sin(clock*3.1),stride=run*(1-tuck),lean=.31+sprint*.31-run*.13+.68*duck;
     const bounce=stride*(.66+.45*sprint)*(-cos(cycle*2));
-    const hipY=7.85+run*2.85+bounce+(1-run)*breath*.35-landing*1.8;
+    const hipY=7.85+run*2.85+bounce+(1-run)*breath*.35-landing*1.8-4.1*duck;
     const camera=joint(base,0,0,0,.12);
     const heading=joint(camera,0,0,0,0,yaw);
     const pivot=joint(heading,0,0,0,2*PI*air*air*(3-2*air));
-    const hip=joint(pivot,0,hipY-17+1.6*tuck,-1.3*tuck);
+    const hip=joint(pivot,0,hipY-17+1.6*tuck,-1.3*tuck-4*duck);
     const body=joint(hip,0,0,0,lean+.82*tuck,-.18*stride*sin(cycle));
     // Opposite hands and feet lead. Bend each knee from ankle contact to toe-off.
     for(const s of [-1,1]){
@@ -5350,7 +5351,7 @@ const nimRig=(()=>{
       const reach=5.2+2.3*sprint;
       const ankleZ=mix(s*3.2-1,reach*(p<contact?1-2*p/contact:-cos(PI*swing)),run);
       const ankleY=2.3-hipY+run*(4.4+2*sprint)*sin(PI*swing)-min(0,bounce);
-      const y=mix(ankleY,.4,tuck),z=mix(ankleZ,3.9,tuck);
+      const y=mix(ankleY,.4,tuck),z=mix(ankleZ,3.9,tuck)+4.8*duck;
       const length=max(.1,Math.hypot(y,z)),bend=sqrt(max(.1,5.3**2-length**2/4));
       const ky=y/2+bend*z/length,kz=z/2-bend*y/length;
       const x=s*(2.6+1.15*(1-run)+.9*tuck);
@@ -5359,7 +5360,7 @@ const nimRig=(()=>{
       box(foot,0,-.25,1,4.15,3.1,6,boot);box(foot,0,-1.85,1,4.5,.95,6.4,ink);
       box(foot,0,.4,3.5,3.9,1.12,1.5,0xbf5b27);
       const pump=-cos(2*PI*p)*stride;
-      const shoulder=joint(body,s*5,6.95,0,-.28+.67*s*(1-run)-pump*(1.10+.24*sprint)+.67*tuck,0,s*(.24+.18*(1-run)));
+      const shoulder=joint(body,s*5,6.95,0,-.28+.67*s*(1-run)*(1-duck)-1.17*duck-pump*(1.10+.24*sprint)+.67*tuck,0,s*(.24+.18*(1-run)));
       box(shoulder,0,-2,0,3.9,5.2,4.3,teal);box(shoulder,0,-4,0,4.05,1.65,4.4,sea);
       const elbow=joint(shoulder,0,-4.6,0,-1.13-.38*sprint-.32*tuck);
       box(elbow,0,-1.4,0,3.5,3.3,3.8,night);box(elbow,0,-3.65,0,3.6,3.6,4,boot);
@@ -5384,18 +5385,18 @@ const nimRig=(()=>{
     // A linked, counterbalancing brush, with a cream tip.
     let tail=joint(hip,0,1,-2.6,.21+run*.07,(yaw<0?-1:1)*.78*(1-run)+.19*sin(clock*4),0);
     for(let i=0;i<6;i++){
-      tail=joint(tail,0,0,i?-2.8:0,.157-.115*run+.077*sin(clock*6-i*.73)+.13*tuck,.065*cos(clock*4-i*.6));
+      tail=joint(tail,0,0,i?-2.8:0,.157-.115*run-.17*duck+.077*sin(clock*6-i*.73)+.13*tuck,.065*cos(clock*4-i*.6));
       const w=[3.5,5.5,7,7.6,6.3,4][i];
       box(tail,0,0,-1.55,w,w,3.72,i>=4?cream:i<1?rust:fur);
     }
-    head(body,tuck,clock%4.8>4.65);
+    head(body,tuck,clock%4.8>4.65,duck);
   }
   let lastKey='';
-  function draw(yaw,run,sprint,phase,clock,air,landing){
-    const key=[yaw,run,sprint,phase,Math.floor(clock*36),air,landing].join('/');
+  function draw(yaw,run,sprint,phase,clock,air,landing,duck=0){
+    const key=[yaw,run,sprint,phase,Math.floor(clock*36),air,landing,duck].join('/');
     if(key===lastKey)return canvas;
     lastKey=key;depth.fill(-1e4);rgba.fill(0);
-    pose(yaw,run,sprint,phase,clock,air,landing);
+    pose(yaw,run,sprint,phase,clock,air,landing,duck);
     for(let y=3;y<side-3;y++)for(let x=3,p=y*side+3;x<side-3;x++,p++){
       if(depth[p]>-9999)continue;
       if(depth[p-2]>-9999||depth[p+2]>-9999||depth[p-2*side]>-9999||depth[p+2*side]>-9999)
@@ -5409,6 +5410,180 @@ const nimRig=(()=>{
 })();
 // Airborne motion never writes fractional, off-grid positions to saved boards.
 // A layer transfer keeps its take-off node until the feet touch the new surface.
+// Hedge encounter. Only the escape flag belongs to the saved maze. The flight,
+// aim and defense windows advance on the same clock as the player's movement.
+const hedgeHawk=(()=>{
+  const lead=1.15,climb=.92,radius=.78,tau=Math.PI*2;
+  const {sin,cos,abs,min,max,random}=Math;
+  let gone=false,next=0,dive=null,angle=random()*tau,duck=0,downAt=null;
+  let voice=null,lastCall=-1;
+  const cue=Vr('hawkCue');
+  function stopSound(){
+    if(voice){try{voice.stop()}catch{}voice=null}
+  }
+  window.addEventListener('nimquiet',stopSound);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSound()});
+  // A ragged pair of harmonics, a noisy rasp, and different pitch contours.
+  function squawk(){
+    if(Yc||document.hidden)return;
+    try{
+      Rf??=new AudioContext();
+      if(Rf.state==='suspended')Rf.resume().catch(()=>{});
+      const calls=[[1210,740,.57,1],[940,1480,.62,2],[1530,870,.74,1],[1160,680,.65,3]];
+      lastCall=(lastCall+1+Math.floor(random()*(calls.length-1)))%calls.length;
+      const [start,end,seconds,notes]=calls[lastCall],rate=Rf.sampleRate;
+      const sound=Rf.createBuffer(1,Math.ceil(rate*seconds),rate),out=sound.getChannelData(0);
+      let phase=0,noise=0;
+      const pitch=.93+.14*random();
+      for(let i=0;i<out.length;i++){
+        const t=i/rate,u=t/seconds,p=(u*notes)%1;
+        noise=.71*noise+.29*(2*random()-1);
+        const hz=pitch*(start+(end-start)*u+375*sin(p**.6*Math.PI)+44*sin(t*219)+88*noise);
+        phase+=tau*hz/rate;
+        const envelope=min(1,p*22)*max(0,1-p)**.65*(.78+.22*sin(t*326));
+        out[i]=envelope*(.103*sin(phase)+.057*sin(phase*1.997)+.029*sin(phase*3.06)+.085*noise);
+      }
+      stopSound();
+      const source=Rf.createBufferSource();
+      source.buffer=sound;source.connect(Rf.destination);voice=source;
+      source.onended=()=>{source.disconnect();if(voice===source)voice=null};
+      source.start();
+    }catch{}
+  }
+  function reset(escaped=false){
+    gone=!!escaped;dive=null;next=0;duck=0;downAt=null;
+    cue.textContent='';stopSound();
+  }
+  function message(){
+    const text=duck>0?'Ducking':dive&&dive.time<0?'Hawk! Move or tap ↓ twice':'';
+    if(cue.textContent!==text)cue.textContent=text;
+  }
+  function input(dir){
+    if(!pi.wall)return false;
+    if(dir!==100||yh){
+      downAt=null;duck=0;message();return false;
+    }
+    const now=performance.now();
+    if(downAt!==null&&now-downAt<=320){
+      downAt=null;duck=1.32;xh=0;message();
+    }else downAt=now;
+    return true;
+  }
+  function controls(dt){
+    duck=max(0,duck-dt);
+    // Hold just the first Down on a hedge so ducking cannot turn into a daisy.
+    if(downAt!==null&&performance.now()-downAt>320){
+      downAt=null;duck=0;Y5(100,true);
+    }
+    message();
+  }
+  function lockOn(){
+    // Advance around the compass by 80–160 degrees. Never chase after locking.
+    angle=(angle+tau*(2+2*random())/9)%tau;
+    dive={x:pi.x,z:pi.z,dx:cos(angle),dz:sin(angle),bend:(random()<.5?-1:1)*(2+random()*1.8),time:-lead};
+    squawk();message();
+  }
+  function step(dt){
+    if(!pi.wall||gone)return;
+    if(!next)next=3+random()*2;
+    next-=dt;
+    if(!dive&&next<=lead)lockOn();
+    if(!dive)return;
+    const before=dive.time;
+    dive.time=before<0?-next:before+dt;
+    if(before<0&&dive.time>=0){
+      next=3+random()*2;
+      if(!duck&&!vh&&Math.hypot(pi.x-dive.x,pi.z-dive.z)<radius){
+        reset();loseLife();return;
+      }
+      message();
+    }
+    if(dive.time>=climb)dive=null;
+  }
+
+  // Articulated wings sweep back on approach, then flare as the talons drop.
+  function bird(c,flap,flare,bank){
+    const ink='#21132e',shadow='#41203d',wine='#832f48',red='#db4b36',gold='#ffad21',cream='#ffebac';
+    function poly(fill,points,stroke=0){
+      c.beginPath();
+      for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
+      c.closePath();c.fillStyle=fill;c.fill();
+      if(stroke){c.strokeStyle=ink;c.lineWidth=stroke;c.stroke()}
+    }
+    function mirror(draw){
+      for(const sign of [-1,1]){c.save();c.scale(sign,1);draw(sign);c.restore()}
+    }
+    c.save();c.rotate(bank);c.lineJoin='round';
+    poly(ink,[-5,-5,-10,-16,0,-14,10,-16,5,-4]);
+    poly(red,[-5,-7,-7,-13,0,-11,7,-13,5,-7]);
+    mirror(sign=>{
+      c.translate(5,-2);c.rotate(-.14-.39*flap+bank*sign*.25);
+      c.scale(.68+.32*flare,1);
+      poly(shadow,[0,-4,12,-11,24,-10,33,-16,30,-7,36,-9,30,0,32,1,24,6,26,8,15,10,6,7,0,5],2);
+      poly(wine,[1,-4,12,-10,24,-9,30,-12,24,-4,14,-3,7,3,0,3]);
+      poly('#f07942',[1,-4,12,-10,24,-9,13,-7,7,-3]);
+      for(let k=0;k<4;k++){
+        const x=9+k*4;
+        poly(ink,[x,4-k,x+10,1-k*2,x+5,6-k]);
+        poly('#ab4252',[x,-k,x+7,-3-k*1.4,x+3,1-k]);
+      }
+    });
+    poly(shadow,[-10,-4,-8,8,0,14,8,8,10,-4],2);
+    poly('#df8850',[-7,1,0,4,7,1,4,9,0,12,-4,9]);
+    mirror(()=>{
+      c.translate(6,7+4*flare);
+      poly(gold,[-3,-2,1,-4,5,1,5,5,2,2,1,6,-1,2,-4,4],1.6);
+      poly(cream,[-1,-1,2,0,1,2,-2,1]);
+    });
+    poly('#592641',[-10,-9,-5,-7,0,-10,6,-7,10,-9,9,-2,11,5,5,4,0,8,-5,4,-11,5,-9,-2],2);
+    poly('#bb4639',[-7,-7,0,-9,7,-7,0,-4]);
+    mirror(()=>{
+      poly(cream,[1,1,9,-3,7,3,3,5,2,6]);
+      poly(ink,[0,0,10,-5,8,0,5,3,2,2]);
+      poly('#ff3722',[2,0,8,-3,6,1,3,2]);
+      c.fillStyle='#fff475';c.fillRect(4,-1,2,2);
+    });
+    poly(gold,[-4,3,0,0,4,3,1,9,0,6],1.5);
+    poly('#fff891',[-3,3,0,1,2,3,0,4]);c.restore();
+  }
+  function draw(ctx,ground=false){
+    if(!dive||!pi.wall||gone||To)return;
+    const {x,z,dx,dz,bend,time}=dive;
+    const u=time/(time<0?lead:climb),v=u*u,still=stillCrew.matches;
+    if(ground&&time<0){
+      const [tx,ty,s]=bg(x,z,hedgeHeight);
+      // A fixed inner ring shows exactly where the talons will land.
+      ctx.save();ctx.translate(tx,ty);ctx.scale(s,s*.81);
+      ctx.beginPath();ctx.arc(0,0,radius,0,tau);
+      ctx.fillStyle='#db15274d';ctx.fill();
+      ctx.strokeStyle='#561532';ctx.lineWidth=.17;ctx.stroke();
+      ctx.strokeStyle='#ff563e';ctx.lineWidth=.10;ctx.stroke();
+      ctx.beginPath();ctx.arc(0,0,radius+.12,-Math.PI/2,-Math.PI/2-tau*u);
+      ctx.strokeStyle='#fff2ac';ctx.lineWidth=.075;ctx.stroke();
+      ctx.restore();
+    }
+    // Curve in from above, skim the marked tile once, then bank and climb away.
+    const reach=still?0:u*5.8,side=still?0:bend*v;
+    const bx=x+dx*reach-dz*side,bz=z+dz*reach+dx*side;
+    ctx.save();
+    ctx.globalAlpha=min(1,(1-abs(u))*6);
+    if(ground){
+      const [sx,sy,unit]=bg(bx,bz,hedgeHeight);
+      ctx.fillStyle='#27132d59';ctx.beginPath();
+      ctx.ellipse(sx,sy,unit*(1.1-.5*v),unit*.24,0,0,tau);ctx.fill();
+      ctx.restore();return;
+    }
+    const lift=still?2.6:1.85+v*4.3;
+    const [cx,cy,size]=bg(bx,bz,hedgeHeight+lift);
+    ctx.translate(cx,cy-size*.55);
+    const scale=max(.59,size*.047);
+    ctx.scale(scale,scale);
+    bird(ctx,still?.2:sin(time*15)*(.38+.62*abs(u)),1-v,still?0:dx*.28+u*bend*.13);
+    ctx.restore();
+  }
+  return {reset,input,controls,step,draw,get gone(){return gone},get duck(){return duck}};
+})();
+
 const nimMove=(()=>{
   const duration=.594, windowMs=330, wallHeight=hedgeHeight, dust=[];
   const {abs,cos,sin,PI,min,max,atan2}=Math;
@@ -5454,6 +5629,7 @@ const nimMove=(()=>{
       const dir=lastAim||pi.d||hop.dir;
       const target=destination(!pi.wall,dir);
       if(!target){vH('Move closer to a hedge and try again');return}
+      if(pi.wall)hedgeHawk.reset(true);
       hop.target=target;hop.left=yh;hop.after=pi.d||dir;
       xh=0;
       hA(pi.wall?545:1075);
@@ -5486,7 +5662,7 @@ const nimMove=(()=>{
         const up=!pi.wall,dir=hop.after;
         pi={...hop.target,wall:up};xh=0;lastAim=0;
         if(onLayer(pi.n+dir,up))pi.d=dir;
-        if(up){releaseChase(3);vH('On hedge · Run + double Space or double-tap to jump down')}
+        if(up){releaseChase(3);vH(hedgeHawk.gone?'On hedge · Run + double Space to jump down':'Watch for the hawk · Move or tap ↓ twice to duck')}
         else{vh=max(vh,.45);releaseChase(1.2);vH('Back on the path')}
       }
     }else AH(pi,dist);
@@ -5514,7 +5690,11 @@ const nimMove=(()=>{
   }
   function idle(dt){if(!stillCrew.matches)clock+=dt}
   function unitSize(scale){return scale*(va<21?.056:.047)}
-  function frame(){return nimRig.draw(yaw,run,fast,phase,clock,stillCrew.matches?0:(yh?1-yh/duration:0),land)}
+  function frame(){
+    const left=hedgeHawk.duck;
+    const duck=stillCrew.matches?Number(left>0):min(1,left*8,(1.32-left)*12);
+    return nimRig.draw(yaw,run*(1-duck),fast*(1-duck),phase,clock,stillCrew.matches?0:(yh?1-yh/duration:0),land,duck);
+  }
   function draw(ctx){
 
     ctx.save();
@@ -5992,7 +6172,7 @@ function flowerAt(node){
   const cx=rect.left+x*rect.width/Kc,cy=rect.top+y*rect.height/ph;
   const r=size*.4;
   if(cx-r<0||cy-r<0||cx+r>innerWidth||cy+r>innerHeight)return null;
-  for(const el of document.querySelectorAll('#field .gateLabel,#gateConfirm,#mazePlate,#hint:not(:empty),#keyPause')){
+  for(const el of document.querySelectorAll('#field .gateLabel,#gateConfirm,#hawkCue,#mazePlate,#hint:not(:empty),#keyPause')){
     const b=el.getBoundingClientRect();
     if(b.width&&b.height&&cx+r>b.left&&cx-r<b.right&&cy+r>b.top&&cy-r<b.bottom)return null;
   }
@@ -6503,7 +6683,7 @@ function resetPractice(wasElsewhere=false){
   Vr("studioMsg").textContent="";
   Vr("studioTitle").textContent="Add your résumé and job description";
   Vr("entryStatus").textContent="";
-  parkFlowers=[];paintedFlowers.clear();j5=[];Cg=[];gh=[];ZA=new Set();Sg=new Set();pi=Xc(1212);nimMove.reset();
+  hedgeHawk.reset();parkFlowers=[];paintedFlowers.clear();j5=[];Cg=[];gh=[];ZA=new Set();Sg=new Set();pi=Xc(1212);nimMove.reset();
   releaseChase();
   jl=new Set();Mg=3;$c=Nf=hH=Mo=Wl=jy=dH=0;Eg=null;wh=true;xh=yh=0;zy();
   // Never reload the old saved plan, even if storage has been disabled.
@@ -6565,7 +6745,7 @@ function rollLayout(paths){
 }
 function previewOrder(id,track){
   const saved=track.explore?.board;
-  const resume=saved?.actor&&!track.explore.over&&(track.explore.seen?.length||track.explore.bloomed||saved.gold||saved.dots||saved.lives<3);
+  const resume=saved?.actor&&!track.explore.over&&(track.explore.seen?.length||track.explore.bloomed||saved.gold||saved.dots||saved.hawkGone||saved.lives<3);
   const paths=resume&&saved.paths?new Set(saved.paths):pathsFor(id);
   const dist=routeDistances(resume?saved.actor.n:1212,paths);
   let items;
@@ -6578,6 +6758,7 @@ function previewOrder(id,track){
   return items.sort((l,r)=>(dist.get(l.n)??999)-(dist.get(r.n)??999)||l.id-r.id).map(o=>o.id);
 }
 function populateMaze(t){
+  hedgeHawk.reset();
   mazePaths(t);
   ((Sg = new Set(ZA)), Sg.delete(1212), (gh = []));
   function i(s, o, A, l) {
@@ -6703,7 +6884,7 @@ Vr("saved").onclick = wH;
 function Ky() {
   readingFlower=null;paintedFlowers.clear();
   nimAudio.stop();
-  parkKeys.showTile(Ua);exam3.checkpoint();
+  parkKeys.showTile(Ua);exam3.checkpoint();hedgeHawk.reset();
   chapters.home();
   ((To = null),
     (Jc = null),
@@ -6741,11 +6922,11 @@ function X5() {
     Mr.open ||
     (bh(
       "Game rules",
-      "<b>Game paused \xB7 Your timers are frozen</b><p>Walk to a gate halfway along either edge. Press left twice at the blue gate to go back or right twice at the green gate to move ahead. Press again while the prompt is showing. Moving away or jumping cancels the prompt. Exit right to enter from the left, or exit left to enter from the right. Return through either gate to find just the dots, daisies, scrolls and power-ups you left behind. In AI mode, Nim prepares nearby examples first. You can save any topic right away. The route loops around the park.</p><p>Turn toward a visible daisy from the path or the hedge, or walk onto it along the hedge for a tip. Close the thought bubble to resume. Your collected tips appear at the end of your results and workbook.</p><p>Read a scroll for knowledge points and 25 gold. Choose Add to My Interview to practice that topic later, or head back to the maze. Tap collected titles to revisit them. Collect all eight for a maze star. My Interview combines your choices from every maze. Review or remove topics and start whenever you like. Score 70% to graduate. Retry missed topics and keep your best scores.</p><section><kbd>W A S D</kbd> or <kbd>\u2190 \u2191 \u2193 \u2192</kbd> Move<br><kbd>Space</kbd> Flip over enemies or items　<kbd>P</kbd> Pause<br><kbd>Space</kbd> twice to jump onto a hedge. Run along the hedge and press twice again to jump down. Aim with the movement keys. Enemies and pickups stay on the paths.<br>On touchscreens, swipe to move, tap to flip and double-tap to change levels.</section><section class=deskHint><b>Keyboard shortcuts</b><br>Press <kbd>Tab</kbd> in the maze to pause on My Interview. Use the arrows or <kbd>Tab</kbd> to move between controls and <kbd>Enter</kbd> to choose. <kbd>Shift + Tab</kbd> goes back. <kbd>Esc</kbd> closes a window or returns to play.<br>Use <kbd>↑ ↓</kbd> to browse answers and <kbd>← →</kbd> on a choice to switch questions. In a text answer, <kbd>Enter</kbd> adds a line. <kbd>Ctrl / ⌘ + Enter</kbd> requests review.</section><article>" +
+      "<b>Game paused \xB7 Your timers are frozen</b><p>Walk to a gate halfway along either edge. Press left twice at the blue gate to go back or right twice at the green gate to move ahead. Press again while the prompt is showing. Moving away or jumping cancels the prompt. Exit right to enter from the left, or exit left to enter from the right. Return through either gate to find just the dots, daisies, scrolls and power-ups you left behind. In AI mode, Nim prepares nearby examples first. You can save any topic right away. The route loops around the park.</p><p>Turn toward a visible daisy from the path or the hedge, or walk onto it along the hedge for a tip. Close the thought bubble to resume. Your collected tips appear at the end of your results and workbook.</p><p>Read a scroll for knowledge points and 25 gold. Choose Add to My Interview to practice that topic later, or head back to the maze. Tap collected titles to revisit them. Collect all eight for a maze star. My Interview combines your choices from every maze. Review or remove topics and start whenever you like. Score 70% to graduate. Retry missed topics and keep your best scores.</p><section><kbd>W A S D</kbd> or <kbd>\u2190 \u2191 \u2193 \u2192</kbd> Move<br><kbd>Space</kbd> Flip over enemies or items　<kbd>P</kbd> Pause<br><kbd>Space</kbd> twice to jump onto a hedge. Run along the hedge and press twice again to jump down. Aim with the movement keys. Ground enemies and pickups stay on the paths.<br><b>Watch the sky!</b> A hawk dives every 3–5 seconds on the hedge. When it squawks, leave the red circle or tap <kbd>↓</kbd> twice to duck. A hit costs one life. Jump down to shake it off for the rest of this maze run.<br>On touchscreens, swipe to move, tap to flip and double-tap to change levels.</section><section class=deskHint><b>Keyboard shortcuts</b><br>Press <kbd>Tab</kbd> in the maze to pause on My Interview. Use the arrows or <kbd>Tab</kbd> to move between controls and <kbd>Enter</kbd> to choose. <kbd>Shift + Tab</kbd> goes back. <kbd>Esc</kbd> closes a window or returns to play.<br>Use <kbd>↑ ↓</kbd> to browse answers and <kbd>← →</kbd> on a choice to switch questions. In a text answer, <kbd>Enter</kbd> adds a line. <kbd>Ctrl / ⌘ + Enter</kbd> requests review.</section><article>" +
         [
           [
             Vy,
-            "Two red clocks roam the maze. Nim runs 3% faster than all seven enemies. Three hits end your run.",
+            "Two red clocks roam the maze. Nim runs 3% faster than all seven ground enemies. Three hits end your run.",
           ],
           [
             crewArt.printer[0][0],
@@ -6837,7 +7018,7 @@ function gatePending(){
   }
   return true;
 }
-function Y5(t) {
+function Y5(t,delayedDown=false) {
   if(travelling||Vr("studio").open)return;
   if (!(Mr.open || Ua < 0)) {
     if (To) {
@@ -6850,6 +7031,10 @@ function Y5(t) {
       return goGate(t);
     }
     clearGatePrompt();
+    if(!delayedDown&&hedgeHawk.input(t)){
+      if(wh){wh=false;vh=1.8;Vr("hint").textContent=""}
+      return;
+    }
     if (!t) {nimMove.jump();return}
     delete pi.entryStep;
     if(nimMove.steer(t))return;
@@ -7007,6 +7192,10 @@ function AH(t, e) {
   ((t.x = (t.n % 100) + t.f * (t.d % 100)),
     (t.z = Math.floor(t.n / 100) + t.f * Math.trunc(t.d / 100)));
 }
+function loseLife(){
+  releaseChase(3);Mg--;hA(140);nimAudio.say("no");
+  To=DT(pi,ZA);Vr("hint").textContent="";
+}
 function phe(t) {
   if (!(wh || Mr.open||travelling||Vr("studio").open||parkKeys.paused())) {
     if (To) {
@@ -7024,6 +7213,10 @@ function phe(t) {
               : ((wh = !0), yH(!1))));
       return;
     }
+    if(pi.wall){
+      hedgeHawk.controls(t);
+      if(Mr.open)return;
+    }
     const previousX=pi.x,previousZ=pi.z,wasJumping=yh>0;
     ((jy += t),
       jy > dH && (Vr("hint").textContent = ""),
@@ -7031,8 +7224,12 @@ function phe(t) {
       (vh = Math.max(0, vh - t)),
       (Wl = Math.max(0, Wl - t)),
       (Mo = Math.max(0, Mo - t)),
-      nimMove.step(t, t * 3.52 * 1.03 * (Wl ? 1.5 : 1)));
+      nimMove.step(t, hedgeHawk.duck?0:t * 3.52 * 1.03 * (Wl ? 1.5 : 1)));
     if(travelling||wh||Mr.open)return;
+    if(pi.wall){
+      hedgeHawk.step(t);
+      if(To){zy();return}
+    }
     if(pi.wall&&!yh&&(wasJumping||pi.x!==previousX||pi.z!==previousZ)){
       const here=Math.round(pi.z)*100+Math.round(pi.x);
       if(paintedFlowers.has(here)&&pickFlower(here,0))return;
@@ -7084,7 +7281,7 @@ function phe(t) {
                 sleep: 0.585,
               }));
           else if (!vh) {
-            (releaseChase(3),Mg--, hA(140), nimAudio.say("no"), (To = DT(pi, ZA)), (Vr("hint").textContent = ""));
+            loseLife();
             break;
           }
         }
@@ -7131,8 +7328,12 @@ function mhe(t) {
   // Keep the flower centers intact for hit testing, even under Nim's feet.
   const front=Vr("nimLayer").getContext("2d");
   front.clearRect(0,0,front.canvas.width,front.canvas.height);
-  if(To)HT(front,To,bg,nimMove.frame());
-  else nimMove.draw(front);
+  if(To)HT(front,To,pi.wall?(x,z)=>bg(x,z,hedgeHeight):bg,nimMove.frame());
+  else{
+    if(pi.wall)hedgeHawk.draw(front,true);
+    nimMove.draw(front);
+    if(pi.wall)hedgeHawk.draw(front);
+  }
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden){stopPropeller();scrollSound.stop();mazeMusic.sync(false)}});
 window.addEventListener("pagehide",()=>{stopPropeller();mazeMusic.sync(false)});
@@ -9241,7 +9442,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       };
       // A player can leave after only a dot, an apple or a timed power-up.
       const progress = resumable && (y.seen.length || y.bloomed || saved.gold ||
-        saved.dots || saved.bag.length !== startingItems || saved.lives < 3);
+        saved.dots || saved.hawkGone || saved.bag.length !== startingItems || saved.lives < 3);
       if (!progress) {
         a();
         return;
@@ -10701,9 +10902,10 @@ const parkCoach=studioModule.create({resetAll:askReset,
 const exam3=assessmentModule.create({nextName:()=>pa[parkNeighbor(Ua,1)],d:Mr,$:Vr,coach:parkCoach,topics:ro,names:pa,kp:mH,connected:g0,name:mu,scope:()=>v0,active:()=>Ua,dead:()=>Mg<1,
  nim:()=>foxPortrait,home:Ky,list:gH,collect:bw,marked:id=>el.has(id),toggle:id=>{el.has(id)?el.delete(id):el.add(id);Ap("marks",[...el])},safe:()=>{vh=Math.max(vh,1.08)},unlink:()=>{Jc=null},
  pdf:Zt,make:Tk,
- snap:()=>({flowers:parkFlowers.map(f=>({...f})),paths:[...ZA],gold:$c,knowledge:Nf,lives:Mg,dots:hH,remain:[...Sg],bag:gh.map(o=>[o.n,o.img===z5?-1:o.img===G5?-2:o.img===V5?-3:o.id]),actor:{...pi},enemies:Cg.map(e=>({...e})),places:[...j5],items:[...jl],hunt:Mo,speed:Wl,chaseNext:pursuit.next}),
+ snap:()=>({hawkGone:hedgeHawk.gone,flowers:parkFlowers.map(f=>({...f})),paths:[...ZA],gold:$c,knowledge:Nf,lives:Mg,dots:hH,remain:[...Sg],bag:gh.map(o=>[o.n,o.img===z5?-1:o.img===G5?-2:o.img===V5?-3:o.id]),actor:{...pi},enemies:Cg.map(e=>({...e})),places:[...j5],items:[...jl],hunt:Mo,speed:Wl,chaseNext:pursuit.next}),
  restore:b=>{
  if(!b||!b.actor)return;
+ hedgeHawk.reset(b.hawkGone);
  if(b.paths) ZA=new Set(b.paths);else mazePaths(Ua,true);
  sH(ZA);readingFlower=null;paintedFlowers.clear();jy=0;xh=yh=0;releaseChase(3);
  pursuit.next=b.chaseNext??0;
