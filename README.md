@@ -123,6 +123,12 @@ The maze uses a fixed perspective camera 36° from overhead. Raised hedges cast 
 
 Open **My Interview** from any maze or the interview types page. Review your picks and choose **Start My Interview**. You can move between questions, return to drafts, and add unscored follow-ups. Standard questions use self-review. Finish the questions to see results and download your workbook as PDF or Word. Score **70%** to graduate and save a certificate. Retry missed topics to improve your score.
 
+### Hear your questions
+
+**Read aloud** is on by default in My Interview. Choose Marin, Cedar, or an available English device voice. Select a speed from 0.75× to 1.5×. Replay, pause or resume a question at any time. The AI-generated interviewer reads the prompt on screen. Choosing **Text** or **Voice** controls how you answer. Recording stops narration before microphone access. Muting game sound silences the interviewer too.
+
+With Marin or Cedar selected, the game can send the first question to OpenAI when you open My Interview, then prepare the next while you answer. The narration request contains the question and voice choice alongside your check-in ticket. It sends no separate documents, recorded response or answer history. Up to 24 recent clips stay in memory for replay and are cleared on job change, sign-out, page exit or turning off reading. Choose **Device voice** for local playback. If cloud narration is unavailable, Nim tries an installed English voice. Text stays visible even when no voice is available.
+
 ## What the connected game adds
 
 The live deployment uses separate services for attendance, résumé-based examples, voice transcription, and AI feedback. **This repository contains the browser client.** The database setup, owner console, and deployed coaching service are separate. Copying the files gives you a browser game with built-in practice questions. A new Supabase project alone won’t enable coaching.
@@ -145,13 +151,15 @@ If you want connected features, build and test your own services first. Use synt
 | `/rest/v1/rpc/park_enter` | JSON `{"given":"Alex","mail":"alex@example.com"}` → a JSON string containing an opaque, unpredictable session ticket |
 | `/rest/v1/rpc/park_pulse` | JSON `{"ticket":"…","is_active":true}` → JSON boolean. Called about every 30 seconds and on activity changes. |
 | `/rest/v1/rpc/park_out` | JSON `{"ticket":"…"}` → end the session. An empty HTTP 204 is accepted. |
-| `/functions/v1/park-coach` | JSON with a ticket and action (`route`, `profile`, `batch`, `drills`, or `grade`), or multipart `ticket`, `track`, and `audio` for transcription |
+| `/functions/v1/park-coach` | JSON with a ticket and action (`route`, `profile`, `batch`, `drills`, `grade`, or `narrate`), or multipart `ticket`, `track`, and `audio` for transcription |
 
 The client requests a single scroll per batch using a one-element `indices` array. The route action uses a separate `matchConsent` flag for evidence matching. A successful route and matches are reused for the selected pair. A batch with `format: "preview1"` asks for only the topic, source references, coaching sentence and example question. The drills action with `format: "expand1"` fills in the rest for selected topics. Earlier complete cards remain supported.
 
+The hosted service chooses models server-side. Operators can set `PARK_ROUTE_MODEL` (Jev), `PARK_PROFILE_MODEL`, `PARK_SCROLL_MODEL`, `PARK_INTERVIEW_MODEL` and `PARK_REVIEW_MODEL` (GPT-6 Luna), `PARK_TRANSCRIPTION_MODEL` (GPT-Transcribe) and `PARK_SPEECH_MODEL` (GPT-Realtime-2.1 Mini). Choose models compatible with the respective endpoints. `PARK_PROFILE_EFFORT` and `PARK_SCROLL_EFFORT` default to medium and support low for testing. The browser cannot select the server model.
+
 The browser records local User Timing entries for collections (`nim.scroll.ready` or `nim.scroll.miss`), synchronous rendering of available scrolls (`nim.scroll.render`) and the wait until a late question appears (`nim.scroll.wait`). These contain no document text and aren’t sent to a server. Rendering time excludes the unfurl animation. A missed scroll closed before completion has no wait measurement.
 
-The client sends the public key in the `apikey` header. Search `index.html` for `/functions/v1/park-coach` and each action to inspect payloads and the expected fields inside `result`. For coaching responses other than routing and transcription, the current client also checks for `"effort":"medium"`. Transcription expects `{"result":{"text":"…"}}`.
+The client sends the public key in the `apikey` header. Search `index.html` for `/functions/v1/park-coach` and each action to inspect payloads and the expected fields inside `result`. The client checks for medium reasoning in coaching results. It also accepts low reasoning on profile and scroll requests that opt in with `flexEffort`. Routing, narration and transcription use separate response formats. The `narrate` action takes a question and voice and returns a private, uncached 24 kHz mono WAV. Transcription expects `{"result":{"text":"…"}}`.
 
 Follow these steps to connect your fork.
 
