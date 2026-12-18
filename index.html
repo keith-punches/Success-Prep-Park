@@ -6776,7 +6776,7 @@ async function goGate(dir){
     if(Ua!==dest)return;
     chapters.resize();
     const now=performance.now()/1000;
-    chapters.game(now,jl.size);mhe(now);
+    chapters.game(now,scrollProgress());mhe(now);
     if(!reduced&&field.animate)field.animate([{opacity:.66},{opacity:1}],{duration:180});
     await gateArrival(field,dir,dest,reduced);
     if(Ua===dest&&!document.hidden&&!Mr.open){
@@ -6864,7 +6864,7 @@ function resetPractice(wasElsewhere=false){
   Vr("entryStatus").textContent="";
   hedgeHawk.reset();parkFlowers=[];paintedFlowers.clear();j5=[];Cg=[];gh=[];ZA=new Set();Sg=new Set();pi=Xc(1212);nimMove.reset();
   releaseChase();
-  jl=new Set();Mg=3;$c=Nf=hH=Mo=Wl=jy=dH=0;Eg=null;wh=true;xh=yh=0;zy();
+  heldScrolls=[];jl=new Set();Mg=3;$c=Nf=hH=Mo=Wl=jy=dH=0;Eg=null;wh=true;xh=yh=0;zy();
   // Never reload the old saved plan, even if storage has been disabled.
   exam3.init(true);
   parkCoach.refresh();
@@ -6934,9 +6934,26 @@ function previewOrder(id,track){
     plannedLayouts.set(track,layout);
     items=layout.scrolls.map(({n},id)=>({n,id}));
   }
-  return items.sort((l,r)=>(dist.get(l.n)??999)-(dist.get(r.n)??999)||l.id-r.id).map(o=>o.id);
+  const covered=exam3.interviewCoverage(id);
+  return items.filter(o=>!covered.has(o.id)).sort((l,r)=>(dist.get(l.n)??999)-(dist.get(r.n)??999)||l.id-r.id).map(o=>o.id);
+}
+// Keep uncollected positions reversible. Removing a suggestion from My Interview
+// can reveal that scroll again, but never revives a physically collected item.
+let heldScrolls=[];
+function scrollProgress(){return jl.size+heldScrolls.length}
+function syncScrolls(){
+  const covered=exam3.interviewCoverage(Ua);
+  const items=[...gh,...heldScrolls];
+  gh=[];heldScrolls=[];
+  for(const item of items){
+    if(jl.has(item.id))continue;
+    (covered.has(item.id)?heldScrolls:gh).push(item);
+  }
+  zy();
+  return covered;
 }
 function populateMaze(t){
+  heldScrolls=[];
   hedgeHawk.reset();
   mazePaths(t);
   ((Sg = new Set(ZA)), Sg.delete(1212), (gh = []));
@@ -6962,6 +6979,7 @@ function populateMaze(t){
   return gh.length;
 }
 function pH(t,entryDir=0) {
+  pendingPickup=null;
   clearGatePrompt();
   const gate=entryDir===1||entryDir===-1;
   if (!mu()) return;
@@ -6989,12 +7007,12 @@ function pH(t,entryDir=0) {
 var oH;
 function zy() {
   Vr("power").style.setProperty("--left", (Mo / Wy) * 100 + "%");
-  let t = [Mg, $c, Nf, jl.size,Math.ceil(Wl), Math.ceil(Mo),!!pi.wall].join();
+  let t = [Mg, $c, Nf, scrollProgress(),Math.ceil(Wl), Math.ceil(Mo),!!pi.wall].join();
   t != oH &&
     ((oH = t),
     (Vr("life").textContent = "\u2665 ".repeat(Mg)),
     (Vr("coins").textContent = "\u{1FA99} " + $c),
-    (Vr("xp").textContent = Nf + " KP \xB7 " + jl.size + "/8 \u{1F4DC}"),
+    (Vr("xp").textContent = Nf + " KP \xB7 " + scrollProgress() + "/8 \u{1F4DC}"),
     Vr("power").classList.toggle("active", Mo > 0),
     (Vr("power").textContent =
       (Wl ? "\u{1F34A} 1.5\xD7 " + Math.ceil(Wl) + "s " : "") +
@@ -7006,6 +7024,7 @@ function zy() {
 }
 var mH = [150, 125, 125, 100, 100, 150, 75, 75];
 function gH() {
+  const covered=syncScrolls();
   parkLabels();
   let t = Vr("list");
   const slot=Array.from(t.children).indexOf(document.activeElement);
@@ -7017,9 +7036,9 @@ function gH() {
           Tg[r].toDataURL() +
           '">' +
           e +
-          (jl.has(r) ? exam3.badge(r) : ""),
+          (covered.has(r) ? " ✓" : jl.has(r) ? " •" : ""),
         () =>
-          jl.has(r) ? q5(Ua, r) : vH("Find the matching scroll in the park"),
+          covered.has(r) ? exam3.dashboard() : jl.has(r) ? q5(Ua, r) : vH("Find the matching scroll in the park"),
       ).style.setProperty("--c", _h[r]);
     }));
   if(slot>0&&parkKeys.paused()&&!Mr.open)t.children[slot]?.focus({preventScroll:true});
@@ -7080,7 +7099,7 @@ function yH(t) {
   if (!t) {
     (bh(
       "Give it another go, " + CA() + "?",
-      "<p>" + jl.size + " scrolls \xB7 " + Nf + " KP \xB7 " + $c + " gold</p><p>Play again with three fresh lives. Your progress stays, and only uncollected items remain.</p>",
+      "<p>" + scrollProgress() + " of 8 topics covered \xB7 " + Nf + " KP \xB7 " + $c + " gold</p><p>Play again with three fresh lives. Your progress stays. Scrolls already in My Interview stay off the board.</p>",
     ),
       (Jc = Ky),
       wa(
@@ -7150,7 +7169,7 @@ function $y() {
     chapters.paused() ||
     (bh(
       "Take a break, " + CA() + ".",
-      "<p>" + pa[Ua] + " \xB7 " + jl.size + "/8 scrolls</p>",
+      "<p>" + pa[Ua] + " \xB7 " + scrollProgress() + "/8 scrolls</p>",
     ),
     wa(Mr, "Resume", tl, "gold"),
     wa(Mr, "Game rules", () => {
@@ -7370,6 +7389,18 @@ function AH(t, e) {
   ((t.x = (t.n % 100) + t.f * (t.d % 100)),
     (t.z = Math.floor(t.n / 100) + t.f * Math.trunc(t.d / 100)));
 }
+// A pending AI card stays on its original tile until its question is known.
+// If the player closes it early, wait until they leave before opening it again.
+let pendingPickup=null;
+function claimScroll(id){
+  const index=gh.findIndex(r=>r.id===id);
+  if(index<0)return false;
+  gh.splice(index,1);
+  pendingPickup=null;
+  jl.add(id);Nf+=mH[id];$c+=25;
+  gH();
+  return true;
+}
 function loseLife(){
   releaseChase(3);Mg--;
   // Save before the death animation. Leaving the page during it must not undo pickups.
@@ -7430,9 +7461,17 @@ function phe(t) {
     if (!yh) {
       let e = Math.round(pi.z) * 100 + Math.round(pi.x);
       Sg.delete(e) && ++hH % 10 == 0 && ($c++, hA(440));
+      if(pendingPickup && _g(pi,pendingPickup)>=.414)pendingPickup=null;
       for (let r of gh)
-        if (_g(pi, r) < 0.414) {
-          if ((gh.splice(gh.indexOf(r), 1), !Number.isInteger(r.id)&&hA(960), r.img == z5)) {
+        if (_g(pi, r) < 0.414 && r!==pendingPickup) {
+          if(Number.isInteger(r.id)){
+            pendingPickup=r;
+            q5(Ua,r.id,true);
+            return;
+          }
+          gh.splice(gh.indexOf(r),1);
+          hA(960);
+          if (r.img == z5) {
             let n = [...ZA].filter(
                 (s) =>
                   Cg.every((o) => _g(Xc(s), o) > 2) &&
@@ -7446,15 +7485,6 @@ function phe(t) {
             (releaseChase(2), (Mo = Wy),
               vH("Hunt! Catch yellow enemies for " + Wy + " seconds"));
           else if (r.img == G5) {Wl=9;nimAudio.say("cheer")}
-          else {
-            (jl.add(r.id),
-              (Nf += mH[r.id]),
-              ($c += 25),
-              gH(),
-              zy(),
-              q5(Ua, r.id, !0));
-            return;
-          }
           break;
         }
       for (let r of Cg)
@@ -7542,7 +7572,7 @@ function xH(t) {
   }
   if(wh&&!travelling&&!Mr.open&&!parkKeys.paused())nimMove.idle(e);
   for (; e > 0;) (phe(Math.min(e, 0.015)), (e -= 0.015));
-  chapters.game(t / 1e3, jl.size);
+  chapters.game(t / 1e3, scrollProgress());
   mhe(t / 1e3);
 }
 requestAnimationFrame(xH);
@@ -9401,6 +9431,30 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         D(t).trim().toLowerCase() === D(e).trim().toLowerCase(),
       m = (e) => n.ids.find((t) => ae(e, t)),
       R = (e) => e.slice().sort((t, i) => ie(t) - ie(i));
+    // A saved job owns its interview list. A suggested or bookmarked topic may
+    // already be in that list even if its pickup was never touched in this maze.
+    const questionKey = text => String(text||"").normalize("NFKC").toLowerCase()
+      .replace(/[’']/gu,"").replace(/[^\p{L}\p{N}+#]+/gu," ").trim();
+    function interviewCoverage(track){
+      const selected = (T.all()?.combined || n)?.ids.filter(id=>b(id)===track) || [];
+      const covered = new Set(selected.map(Y));
+      if(!selected.length)return covered;
+      const topics = new Set(), questions = new Set();
+      for(const id of selected){
+        topics.add(questionKey(C(id)?.topic || v(id)));
+        if(C(id) || !liveLesson(id)){
+          questions.add(questionKey(D(id)));
+          questions.add(questionKey(openingPrompt(id)));
+        }
+      }
+      questions.delete("");
+      _[track].forEach(([topic],index)=>{
+        const id=V(track,index,!!T.all()),card=C(id);
+        if(topics.has(questionKey(card?.topic || topic)) ||
+           ((card || !liveLesson(id)) && questions.has(questionKey(D(id)))))covered.add(index);
+      });
+      return covered;
+    }
     function M(e) {
       if (!B(e))
         return (
@@ -9532,6 +9586,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     }
     window.addEventListener("resize",fitScroll);
     function Z(e, t, i, d, screen = "interview") {
+      const updatingScroll=p.open && p.classList.contains("vp") && screen==="scroll";
       (ue(),
         l.unlink(),
         ($ = d),
@@ -9563,7 +9618,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         (p.tabIndex = -1),
         p.focus({ preventScroll: !0 }));
       if(screen==="scroll"){
-        scrollSound.open();
+        if(!updatingScroll)scrollSound.open();
         queueMicrotask(fitScroll);
         document.fonts.ready.then(fitScroll);
       }
@@ -9612,6 +9667,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         y.over = false;
         y.version = 7;
         delete y.pending;
+        finishIfCovered();
         if (!gate) ee(); // Gate arrivals checkpoint after placing Nim at the door.
         return;
       }
@@ -9627,7 +9683,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
           }),
           s?.exam ? (y.legacy = s) : s?.legacy && (y.legacy = s.legacy),
           ee(),
-          l.list());
+          refreshCoverage());
       };
       if (!resumable) {
         a();
@@ -9637,12 +9693,13 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         (ye(), (y.version = 7), delete y.pending, ee());
       };
       l.restore(saved);
+      finishIfCovered();
       (Z(
         de(),
         F[e],
         "<h3>Pick up where you left off?</h3><p>" +
-          y.seen.length +
-          ' / 8 scrolls \xB7 Resume keeps your progress. Reset maze restores every item and clears maze scores. Both keep your interview selections.</p><div class="vrow"><button class="vgold" id="vResume">Resume</button><button id="vFresh">Reset maze</button></div>',
+          l.progress() +
+          ' / 8 scrolls \xB7 Reset maze clears your score and restores pickups except topics in My Interview. Resume keeps your progress.</p><div class="vrow"><button class="vgold" id="vResume">Resume</button><button id="vFresh">Reset maze</button></div>',
         () => {
           (ye(), l.home());
         },
@@ -9682,15 +9739,21 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     function pe() {
       (ee(), n && p.append(Q()));
     }
+    function finishIfCovered(){
+      if(!y || y.completed || l.progress()!==8)return false;
+      y.completed=true;
+      l.complete(q);
+      I();
+      return true;
+    }
+    function refreshCoverage(){
+      l.list();
+      if(finishIfCovered())l.hint("All 8 topics covered · Review My Interview or take a gate");
+    }
     function K() {
       for (let e of ["myHome", "myMaze"])
         c(e).textContent = "My Interview (" + (n?.ids.length || 0) + ")";
-      w && l.active() >= 0 && q === l.active() && l.list();
-    }
-    function ge(e) {
-      return n && q === l.active() && n.ids.includes(se(e))
-        ? " \u2713"
-        : " \u2022";
+      if(w && l.active() >= 0 && q === l.active())refreshCoverage();
     }
     let J = (e, t) =>
       t
@@ -9826,12 +9889,21 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     });
     window.addEventListener("parkcontent",({detail})=>{
       if(!w||!S||S!==T.all()||!Number.isInteger(detail))return;
+      // A just-generated question may duplicate one selected under a different topic.
+      if(q===detail && l.active()===q && n.ids.length)refreshCoverage();
       const el=c("lessonSummary"),box=c("lessonExample");
       if(!el||!box||!p.open)return;
       const h=el.dataset.skill;
       if(b(h)!==detail||h[0]!=="a")return;
       const state=lessonState(h);
       if(el.dataset.state===state)return;
+      if(state==="ready" && el.dataset.pickup==="pending" && detail===l.active()){
+        if(interviewCoverage(detail).has(Y(h))){
+          ve();
+          l.hint("That question is already in My Interview.");
+        }else Qe(Y(h),true);
+        return;
+      }
       el.dataset.state=state;
       const retryFocused=box.contains(document.activeElement);
       el.innerHTML=lessonSummary(h);box.innerHTML=lessonExample(h);
@@ -9853,13 +9925,15 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       if(liveLesson(h)&&!u)T.prepareMaze(a,[e],true);
       const state=lessonState(h);
       if(t&&liveLesson(h))performance.mark("nim.scroll."+(state==="ready"?"ready":"miss"));
+      const pending = t && state!=="ready" && n.ids.some(id=>b(id)===a);
+      if(pending)t=false;
+      if(t && !l.claimScroll(e))return;
       t &&
         (y.seen.includes(e) || y.seen.push(e),
         n.studied.includes(h) || n.studied.push(h),
         l.collect(s),
         ee());
-      let g = !!(t && y.seen.length === 8 && !y.completed);
-      g && ((y.completed = !0), l.complete(a), I());
+      let g = t && finishIfCovered();
       let k = () => (g ? Xe() : ve()),
         j = m(h),
         L =
@@ -9870,7 +9944,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
               : "Add to My Interview",
         ce = t
           ? "Scroll " +
-            y.seen.length +
+            l.progress() +
             " / 8  \xB7  +" +
             l.kp[e] +
             " KP  \xB7  +25 gold"
@@ -9880,7 +9954,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         v(h),
         '<div class="inkLine" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M16 0l3 13 13 3-13 3-3 13-3-13-13-3 13-3z"/><circle cx="16" cy="16" r="2" fill="#ffecb9"/></svg></div>' +
           '<div class="lessonBody"><div><div class="vtag">What we’d cover</div>' +
-          '<div id="lessonSummary" data-skill="'+h+'" data-state="'+state+'" data-opened="'+opened+'">'+lessonSummary(h)+'</div></div>' +
+          '<div id="lessonSummary" data-pickup="'+(pending?'pending':'')+'" data-skill="'+h+'" data-state="'+state+'" data-opened="'+opened+'">'+lessonSummary(h)+'</div></div>' +
           '<div id="lessonExample" aria-live="polite">'+lessonExample(h)+'</div></div>' +
           (j && j !== h
             ? '<p class="vnote">You already chose this topic from ' +
@@ -9903,7 +9977,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       ),
         (state==="ready"&&liveLesson(h)&&performance.measure("nim.scroll.render",{start:opened})),
         (c("vAdd").onclick = () => {
-          if(lessonState(h)!=="ready")return;
+          if(pending || lessonState(h)!=="ready")return;
           (Pe(h),
             d || l.hint("Added \xB7 My Interview (" + n.ids.length + ")"),
             k());
@@ -9945,11 +10019,11 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     }
     function Xe() {
       (Z(
-        "\u2605  All 8 scrolls collected",
+        "\u2605  All 8 topics covered",
         F[q] + " complete!",
         '<div class="medallion">\u2605</div><h3>Nicely explored, ' +
           r(l.name()) +
-          "!</h3><p>You earned 900 knowledge points. Your interview has " +
+          "!</h3><p>You earned " + l.points() + " knowledge points. Your interview has " +
           We(n.ids.length) +
           '. Press right twice at the green gate to visit ' +r(l.nextName())+'.</p><div class="vrow"><button id="vWalk" class="vmint">Back to the Maze →</button><button id="vExplore">All Interview Types</button><button id="vReview">Review My Interview</button>' +
           (n.ids.length
@@ -9969,7 +10043,13 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       if (S)
         for (let [t, i] of Object.entries(S.tracks))
           i.version === 4 && i.scrolls.forEach((d, a) => e.add(V(t, a, !0)));
-      return R([...e].filter((t) => !m(t) && (!S || C(t))))[0];
+      const coverage=new Map();
+      return R([...e].filter(t=>{
+        if(m(t)||(S&&!C(t)))return false;
+        const track=b(t);
+        if(!coverage.has(track))coverage.set(track,interviewCoverage(track));
+        return !coverage.get(track).has(Y(t));
+      }))[0];
     }
     function Re() {
       return (
@@ -11072,7 +11152,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       init: Oe,
       reset: Ae,
       start: Se,
-      badge: ge,
+      interviewCoverage,
       scroll: Qe,
       cancel: Te,
       checkpoint: ee,
@@ -11089,10 +11169,10 @@ const parkCoach=studioModule.create({resetAll:askReset,
  previewOrder,nearest:nearestScrolls,activeMaze:()=>Ua,refreshCompany:()=>{chapters.resize();mazePlate(Ua);fitMazeTitle()},
  names:pa,topics:ro,connected:g0,scope:()=>v0,name:mu,ticket:()=>hc,url:H2,key:Q2,nim:()=>foxPortrait,play:pH,playing:()=>Ua>=0,pdf:Zt,make:Tk,clearPrivate:()=>{exam3.reset();Ky();Mr.replaceChildren();if(mu())exam3.init(true)}});
 
-const exam3=assessmentModule.create({nextName:()=>pa[parkNeighbor(Ua,1)],d:Mr,$:Vr,coach:parkCoach,topics:ro,names:pa,kp:mH,connected:g0,name:mu,scope:()=>v0,active:()=>Ua,dead:()=>Mg<1,
+const exam3=assessmentModule.create({nextName:()=>pa[parkNeighbor(Ua,1)],d:Mr,$:Vr,coach:parkCoach,topics:ro,names:pa,kp:mH,connected:g0,name:mu,scope:()=>v0,active:()=>Ua,dead:()=>Mg<1,progress:scrollProgress,points:()=>Nf,claimScroll,
  nim:()=>foxPortrait,home:Ky,list:gH,collect:bw,marked:id=>el.has(id),toggle:id=>{el.has(id)?el.delete(id):el.add(id);Ap("marks",[...el])},safe:()=>{vh=Math.max(vh,1.08)},unlink:()=>{Jc=null},
  pdf:Zt,make:Tk,
- snap:()=>({flowers:parkFlowers.map(f=>({...f})),paths:[...ZA],gold:$c,knowledge:Nf,lives:Mg,dots:hH,remain:[...Sg],bag:gh.map(o=>[o.n,o.img===z5?-1:o.img===G5?-2:o.img===V5?-3:o.id]),actor:{...pi},enemies:Cg.map(e=>({...e})),places:[...j5],items:[...jl],hunt:Mo,speed:Wl,chaseNext:pursuit.next}),
+ snap:()=>({flowers:parkFlowers.map(f=>({...f})),paths:[...ZA],gold:$c,knowledge:Nf,lives:Mg,dots:hH,remain:[...Sg],bag:[...gh,...heldScrolls].map(o=>[o.n,o.img===z5?-1:o.img===G5?-2:o.img===V5?-3:o.id]),actor:{...pi},enemies:Cg.map(e=>({...e})),places:[...j5],items:[...jl],hunt:Mo,speed:Wl,chaseNext:pursuit.next}),
  restore:(b,retry=false)=>{
  if(!b||!b.actor)return;
  hedgeHawk.reset();
@@ -11100,11 +11180,12 @@ const exam3=assessmentModule.create({nextName:()=>pa[parkNeighbor(Ua,1)],d:Mr,$:
  sH(ZA);readingFlower=null;paintedFlowers.clear();jy=0;xh=yh=0;releaseChase(3);
  pursuit.next=b.chaseNext??0;
  $c=b.gold;Nf=b.knowledge;Mg=b.lives;hH=b.dots;Sg=new Set(b.remain);jl=new Set(b.items);Mo=Math.min(Wy,b.hunt);Wl=Math.min(9,b.speed);pi={...b.actor};nimMove.reset();restoreCrew(b);
+ heldScrolls=[];
  gh=b.bag.map(([n,id])=>({...Xc(n),img:id===-1?z5:id===-2?G5:id===-3?V5:Tg[id],id:id>=0?id:undefined,col:id===-1?"#ff424d":id===-2?"#ffb11f":id===-3?"#ff8c00":_h[id]}));
  if(Array.isArray(b.flowers))parkFlowers=b.flowers.map(f=>({...f}));else plantFlowers();
  // Reset the actors and temporary boosts only. No layout roll or new flowers.
  if(retry){Mg=3;fH()}
- wh=true;To=null;vh=1.8;gH();zy();Vr("hint").textContent=retry?"Three fresh lives · Move to continue":"Move to resume";
+ wh=true;To=null;vh=1.8;gH();zy();Vr("hint").textContent=scrollProgress()===8?"All 8 topics covered · Review My Interview or take a gate":retry?"Three fresh lives · Move to continue":"Move to resume";
  },hint:vH,complete:t=>{Vl.add(t);W5();Ap("stars",[...Vl]);[523,659,784].forEach((n,j)=>setTimeout(()=>hA(n),140*j))},
  celebrate:fn=>chapters.celebrate(fn),letter:node=>chapters.letter(node),guide:_w,
  certificate:(node,topics,score)=>{
