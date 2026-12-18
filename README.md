@@ -130,7 +130,27 @@ Open **My Interview** from a maze, the completion screen or the interview types 
 - On the closing question, ask the interviewer something you want to know. Example questions stay behind a hint. The simulated interviewer reply uses local practice scenarios and does not represent the employer.
 - Review results by topic and download the workbook. AI reviews and self-checks are listed separately. The 70% graduation goal uses the best main response score on each topic, including self-checks. Follow-ups and optional choice drills are ungraded.
 
-Run the interview checks with `node --test interview-flow.test.cjs` using Node.js 20 or later. They exercise the interview module with synthetic questions, simulated coaching and a minimal dialog. No accounts or network access are needed.
+### Practice a shorter answer
+
+Nim shows a target before each question. In Voice mode, a quiet bar tracks elapsed time. Short cues suggest when to move to the result or wrap up. Recording begins after microphone access and stops automatically at the limit. You can stop earlier, replay, re-record or discard the clip. Only **Transcribe audio** sends it for transcription.
+
+| Question | Aim for | Recording stops |
+| --- | --- | --- |
+| Introduction or elevator pitch | 0:45–1:00 | 1:30 |
+| STAR story | 1:30 | 2:30 |
+| Technical explanation | 1:30–2:00 | 3:00 |
+| Leadership or strategy | 1:30–2:00 | 2:30 |
+| Situational response | 1:00–1:30 | 2:00 |
+| Follow-up | 0:30–0:45 | 1:15 |
+| Your closing question | 0:15–0:30 | 1:00 |
+
+For a 90-second STAR story, try 15 seconds for the situation, 10 for your task, 45 for your actions and 20 for the result. Timing is for practice. Going over the target carries no score penalty.
+
+After review, **Communication efficiency** compares your recording with the target. Edited transcripts show the original clip duration. Typed answers use an estimate of 140 words per minute. When a shorter draft is available, open **Show me a tighter version** to compare it with your own answer. Check facts, numbers and who did what before practicing it. **Let me try again** gives you the same question and a fresh answer box. Your earlier attempt and best score stay in the interview.
+
+AI review requests a specific edit and rehearsal draft in the same request. Opening the draft makes no further AI call. Private self-check can trim simple fillers and exact repeats on your device. It never sends your answer for AI review.
+
+Run the interview checks with `node --test interview-flow.test.cjs` using Node.js 20 or later. They exercise the interview module with synthetic questions, simulated coaching, a fake microphone, a controllable clock and a minimal dialog. No accounts or network access are needed.
 
 ### Hear your questions
 
@@ -161,6 +181,8 @@ If you want connected features, build and test your own services first. Use synt
 | `/rest/v1/rpc/park_pulse` | JSON `{"ticket":"…","is_active":true}` → JSON boolean. Called about every 30 seconds and on activity changes. |
 | `/rest/v1/rpc/park_out` | JSON `{"ticket":"…"}` → end the session. An empty HTTP 204 is accepted. |
 | `/functions/v1/park-coach` | JSON with a ticket and action (`route`, `profile`, `batch`, `drills`, `grade`, or `narrate`), or multipart `ticket`, `track`, and `audio` for transcription |
+
+For `grade`, the browser supplies a `rehearsalWords` target at 130 words per minute for the question type. Actual duration, pauses and speaking rate stay out of the scoring request. The hosted coach returns `brevity` (one specific editing tip) and `revision` (a spoken edit grounded only in the current answer) alongside normal rubric feedback. If the edit adds words, changes numeric figures or appears to change ownership, the browser can fall back to a local edit. A draft is a rehearsal aid and always needs a human check.
 
 The client requests a single scroll per batch using a one-element `indices` array. The route action uses a separate `matchConsent` flag for evidence matching. A successful route and matches are reused for the selected pair. A batch with `format: "preview1"` asks for only the topic, source references, coaching sentence and example question. The drills action with `format: "expand1"` fills in the rest for selected topics. Earlier complete cards remain supported.
 
