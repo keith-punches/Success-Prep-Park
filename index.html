@@ -301,8 +301,15 @@ footer p,footer h2{margin-bottom:1.35vh}
 #hawkCue{top:3%;bottom:auto;color:#fff4c1;border:2px solid #ff8753}
 #gateConfirm:empty,#hawkCue:empty,#gateConfirm:not(:empty)+#hint{display:none}
 #modal.v3 #vBegin{width:100%;margin-top:9px}
-#modal.v3 #vQueue{margin:9px 0;color:#95ffe2;border-color:#5ecbb5;background:#163844}
-#modal.v3 #vQueue[aria-pressed=true]{color:#132241;background:#80e8ca}
+#modal.v3 .interviewTypes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:10px;margin:18px 0}
+#modal.v3 .interviewTypes button{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:76px;padding:14px 16px;text-align:left;background:linear-gradient(120deg,#25375b,#242e54);border:1px solid #587594}
+#modal.v3 .interviewTypes button:hover{border-color:#88edcc}
+#modal.v3 .interviewTypes small{display:block;margin:4px 0 0;color:#bdcdee}
+#modal.v3 .interviewTypes button span:last-child{color:#8df4d7;font-size:14px;text-align:right}
+#modal.v3 .nimHelp{padding:10px 14px;background:#14203d;border-radius:12px}
+#modal.v3 #vPractice .vchoice{margin:8px 0;white-space:normal}
+#modal.v3 :is(.vtip,.vsource,.vmap,#vPractice,p,h3){overflow-wrap:anywhere}
+#modal.v3 #vDrill[hidden]{display:none}
 .routeCard{padding:10px 0;color:#a5fbe5}
 #choices button.recommended:before{content:'✦';position:absolute;top:-7px;left:-3px;color:#11213d;background:#80ffe0;border:2px solid #11213d;border-radius:50%;width:21px;line-height:21px;font-size:16px;box-shadow:0 0 9px #80ffe0}
 #aiNotice{min-height:1.3em}
@@ -1094,6 +1101,17 @@ const practicalSix={
 function sixth(id,index){return index===5&&!starTrack(id)?practicalSix[id]:null}
 for(const [id,[summary,question,tip]] of Object.entries(practicalSix))ro[id][5]=[sixthTopic[id],tip,practicalSix[id][4]];
 // Practical lessons rehearse decisions directly, without asking for a story.
+// Keep the panel objectives useful across professions, including offline practice.
+const panelCases=[
+  ["Explain the same decision to a specialist and a team lead in their own terms. Give the actual opening lines.","A teammate and a director both ask about a recent decision. What would you say to each of them in your first two sentences?"],
+  ["Respond to two competing panel questions in the moment. Address both people and begin a concrete answer.","I ask what went wrong and a colleague asks how you fixed it. What would you say to us in the next 20 seconds?"],
+  ["Give a different example that shows how someone used your work. Explain how you know it helped.","Tell us about something you made that a colleague kept using without your help. How do you know they came back to it?"],
+  ["Resolve a realistic conflict between two named priorities in this role. Ask for a decision and the evidence behind it.","One team wants faster delivery. Another wants fewer errors. You can fund one change. What would you ask before deciding?"],
+  ["Defend a specific result on your résumé. Explain how you measured the change and what you can fairly claim.","Pick one result from your résumé. What did you compare it with, and how much of the change can you attribute to your work?"],
+  ["Revisit a difficult assignment. Explain the first change you made personally and what happened next.","Tell us about a stalled project you took over. What did you change first, and what told you it helped?"],
+  ["Respond directly when a panelist presses you for something confidential. Show how you would keep the conversation useful.","I ask you to show us a confidential work sample with the names hidden. What do you say to me right now?"],
+  ["Ask the panel one specific question that could change your view of the job.","What has made the team’s most important goal hard to reach so far?"]
+];
 const casePrompts={
   7:[
     ["Connect a stated value to a decision the team faces.","The company values openness. How would you raise a concern about a launch date?"],
@@ -1131,7 +1149,7 @@ const casePrompts={
 };
 for(const [id,rows] of Object.entries(casePrompts))rows.forEach((row,i)=>{if(row)ro[id][i]=[ro[id][i][0],...row]});
 function practiceSummary(id,i){
-  return sixth(id,i)?.[0]||casePrompts[id]?.[i]?.[0];
+  return (id===3 && panelCases[i]?.[0]) || sixth(id,i)?.[0]||casePrompts[id]?.[i]?.[0];
 }
 var dS="My interview prep guide";async function Tk(t,e,r){if(e==="txt")return new Blob([`\uFEFFNim's InterVerse\r
 `+dS+`\r
@@ -9441,7 +9459,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         return card?.standard||(!starTrack(b(e))&&card&&([card.question,card.followup,card.scenario,card.approach].some(storyPrompt)||card.topic!==v(e))) ? null : card;
       },
       le = (e) => sixth(b(e),Y(e))?.slice(1,4)||Ke[Y(e) < 5 ? b(e) * 5 + Y(e) : 75 + Y(e)],
-      D = (e) => C(e)?.question || le(e)[0],
+      D = (e) => C(e)?.question || (b(e)===3 ? panelCases[Y(e)][1] : le(e)[0]),
       ne = () => T.all()?.profile?.role || "Interview practice",
       B = (e) => !!(C(e) && l.connected && !T.all().sample),
       P = (e) => _e(b(e), Y(e)),
@@ -9450,8 +9468,8 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       ae = (e, t) =>
         v(t) === v(e) ||
         D(t).trim().toLowerCase() === D(e).trim().toLowerCase(),
-      m = (e) => n.ids.find((t) => ae(e, t)),
-      R = (e) => e.slice().sort((t, i) => ie(t) - ie(i));
+      m = (e) => n.ids.find((t) => b(t)===b(e) && ae(e, t)),
+      R = (e) => e.slice().sort((t, i) => Number(isClosing(t))-Number(isClosing(i)) || ie(t)-ie(i));
     // A saved job owns its interview list. A suggested or bookmarked topic may
     // already be in that list even if its pickup was never touched in this maze.
     const questionKey = text => String(text||"").normalize("NFKC").toLowerCase()
@@ -9465,7 +9483,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         topics.add(questionKey(C(id)?.topic || v(id)));
         if(C(id) || !liveLesson(id)){
           questions.add(questionKey(D(id)));
-          questions.add(questionKey(openingPrompt(id)));
+          if(!isClosing(id))questions.add(questionKey(openingPrompt(id)));
         }
       }
       questions.delete("");
@@ -9518,10 +9536,9 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         (S = T.all()),
         (n = S?.combined || U.combined || Ye()),
         S && (S.combined = n),
-        (o = n.exam),
-        K());
+        (o = n.exam));
       // Keep submitted work in the workbook. Retire only obsolete story prompts.
-      if(!n.practicalV1){
+      if(!n.practicalV1 && !n.interviews){
         n.changedTopics=n.ids.some(id=>!starTrack(b(id))&&Y(id)===5);
         const obsolete=id=>!starTrack(b(id))&&Y(id)===5;
         n.ids=n.ids.filter(id=>!obsolete(id));
@@ -9552,6 +9569,8 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         }
         n.practicalV1=true;
       }
+      migrateInterviews();
+      K();
     }
     function fe() {
       if(!w||S===T.all())return;
@@ -9589,7 +9608,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       clearTimeout(batchTimer);
       (ue(),
         (U = {}),
-        (y = n = S = o = null),
+        (selectedType = session = y = n = S = o = null),
         (q = -1),
         ($ = null),
         (w = !1),
@@ -9797,7 +9816,8 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
           : "");
     }
     function Ce(e) {
-      if(C(e)?.preview)return lessonExample(e);
+      if(isClosing(e))return J("Your turn to ask",openingPrompt(e));
+      if(C(e)?.preview)return J("Your interview question",openingPrompt(e));
       let t = C(e),
         [, i, d] = G(e);
       return (
@@ -9806,7 +9826,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
           Y(e) === 7 && t?.lessonVersion === 1
             ? "A question you could ask"
             : "A question you might hear",
-          D(e),
+          openingPrompt(e),
         ) +
         J(
           t ? "A scenario from your field" : "Try this situation",
@@ -9878,6 +9898,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     }
     function Pe(e) {
       let t = m(e);
+      (n.prompts??={})[e]=scrollPrompt(e);
       (t && t !== e ? n.ids.splice(n.ids.indexOf(t), 1, e) : t || n.ids.push(e),
         I(),
         K());
@@ -9900,8 +9921,8 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       const state=lessonState(h);
       if(state==="writing")return '<div class="quillWait" role="status"><svg aria-hidden="true" viewBox="0 0 64 54"><path d="M4 50Q16 44 25 49T50 48" stroke="#89532b" fill="none" stroke-width="2"/><g><path d="M18 41Q17 14 54 3L51 17 42 21 49 21Q43 36 18 41" fill="#41695f"/><path d="M13 47Q26 25 48 10" fill="none" stroke="#b68945" stroke-width="3"/></g></svg>Nim is writing your question…</div>';
       if(state==="retry")return '<p class="vnote" role="status">Nim couldn’t finish this scroll. <button type="button" data-retry-example>Try again</button></p>';
-      const label=Y(h)===7 && C(h)?.lessonVersion===1 ? "A question you could ask" : "A question you might hear";
-      return '<div class="samplePrompt"><div class="vtag">'+label+'</div><p>'+r(D(h))+'</p></div>'+networkingLink(h);
+      const label=isClosing(h) ? "Your turn to ask" : "Your interview question";
+      return '<div class="samplePrompt"><div class="vtag">'+label+'</div><p>'+r(scrollPrompt(h))+'</p></div>'+networkingLink(h);
     }
     p.addEventListener("click",ev=>{
       if(!ev.target.closest("[data-retry-example]"))return;
@@ -10026,7 +10047,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         }),
         (c("vCopy").onclick = async () => {
           if(lessonState(h)!=="ready")return;
-          const A = [x(h),v(h),liveLesson(h)?E(h)||C(h)?.requirement||C(h)?.evidence:P(h),liveLesson(h)?"":E(h),D(h)].filter(Boolean).join(`
+          const A = [x(h),v(h),liveLesson(h)?E(h)||C(h)?.requirement||C(h)?.evidence:P(h),liveLesson(h)?"":E(h),scrollPrompt(h)].filter(Boolean).join(`
 
 `);
           try {
@@ -10044,19 +10065,84 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         F[q] + " complete!",
         '<div class="medallion">\u2605</div><h3>Nicely explored, ' +
           r(l.name()) +
-          "!</h3><p>You earned " + l.points() + " knowledge points. Your interview has " +
-          We(n.ids.length) +
-          '. Press right twice at the green gate to visit ' +r(l.nextName())+'.</p><div class="vrow"><button id="vWalk" class="vmint">Back to the Maze →</button><button id="vExplore">All Interview Types</button><button id="vReview">Review My Interview</button>' +
-          (n.ids.length
-            ? '<button id="vStartNow" class="vmint">' + De() + "</button>"
-            : "") +
+          "!</h3><p>You earned " + l.points() + " knowledge points. You saved " +
+          We(idsFor(q).length) + " in this maze. Press right twice at the green gate to visit " +r(l.nextName())+
+          '.</p><div class="vrow"><button id="vWalk" class="vmint">Back to the Maze →</button><button id="vExplore">All Interview Types</button><button id="vReview" class="vgold">My Interview</button>' +
           "</div>",
         ve,
         "maze",
       ),
         (c("vWalk").onclick = ve),(c("vExplore").onclick = he),
-        (c("vReview").onclick = te),
-        c("vStartNow") && (c("vStartNow").onclick = qe));
+        (c("vReview").onclick = chooseInterview));
+    }
+    // Scroll collection belongs to the job. Each interview type owns its own
+    // queue, history, retries, question drafts, and optional practice.
+    let selectedType=null, session=null;
+    function interviewFor(track){
+      return n.interviews[track]??={history:[],mock:[]};
+    }
+    function idsFor(track=selectedType){
+      return n.ids.filter(id=>b(id)===track);
+    }
+    function migrateInterviews(){
+      selectedType=null;session=null;
+      if(!n.interviews){
+        n.interviews={};
+        for(const a of n.history||[])interviewFor(b(a.i)).history.push(a);
+        for(const a of n.mock||[])interviewFor(b(a.i)).mock.push(a);
+        const old=n.exam;
+        if(old){
+          for(const track of new Set(old.list.map(b))){
+            const belongs=id=>b(id)===track;
+            const subset=map=>Object.fromEntries(Object.entries(map||{}).filter(([id])=>belongs(id)));
+            const part=interviewFor(track);
+            const list=old.list.filter(belongs),queue=old.queue.filter(belongs);
+            const exam=part.exam={...old,list,queue,best:subset(old.best),drafts:subset(old.drafts),
+              related:subset(old.related),drills:(old.drills||[]).filter(d=>belongs(d.i))};
+            if(!old.current||!belongs(old.current.i))delete exam.current;
+            if(!old.pending||!belongs(old.pending.i))delete exam.pending;
+            if(!old.hot||!belongs(old.hot)){
+              delete exam.hot;delete exam.inline;delete exam.hotMode;
+            }
+            const done=new Set(part.history.filter(a=>(a.round??0)===(old.round??0)).map(a=>a.i));
+            const active=queue.indexOf(old.queue[old.pos]);
+            const first=queue.findIndex(id=>!done.has(id));
+            exam.pos=active>=0?active:first<0?queue.length:first;
+            if(!exam.current&&!exam.pending&&exam.pos<queue.length&&exam.drafts[queue[exam.pos]]){
+              exam.current=exam.drafts[queue[exam.pos]];delete exam.drafts[queue[exam.pos]];
+            }
+            if(list.length!==old.list.length)delete exam.passed;
+          }
+        }
+        delete n.history;delete n.mock;delete n.exam;
+      }
+      o=null;
+    }
+    function chooseInterview(){
+      if(!T.requireDocs())return;
+      fe();ee();I();
+      selectedType=null;session=null;o=null;
+      const available=F.map((_,i)=>i).filter(track=>idsFor(track).length || n.interviews[track]?.exam);
+      const rows=available.map(track=>{
+        const ids=idsFor(track),part=n.interviews[track],exam=part?.exam;
+        const same=exam&&ids.length===exam.list.length&&ids.every(id=>exam.list.includes(id));
+        const status=!exam?"Start":!same?(ids.length?"List updated":"Previous interview"):
+          exam.pos>=exam.queue.length?"Results": "Resume · "+new Set(part.history.filter(a=>(a.round??0)===exam.round).map(a=>a.i)).size+"/"+exam.queue.length;
+        return '<button type="button" data-interview="'+track+'"><span><b>'+r(F[track])+'</b><small>'+
+          ids.length+' saved question'+(ids.length===1?'':'s')+'</small></span><span>'+status+' →</span></button>';
+      }).join("");
+      Z("My Interview · "+de(),"Choose an interview type",
+        (rows?'<p>Practice one interview at a time. Each keeps its own drafts and results.</p><div class="interviewTypes">'+rows+'</div>':
+          '<p>Open a scroll and choose <b>Add to My Interview</b>. Its interview type will appear here.</p>')+
+        '<div class="vbottom"><div class="vrow"><button id="vAll">Explore mazes</button>'+
+        (l.active()>=0?'<button id="vReturn">Back to Maze</button>':'')+'</div></div>',ve);
+      for(const button of p.querySelectorAll("[data-interview]"))button.onclick=()=>{
+        selectedType=Number(button.dataset.interview);
+        session=interviewFor(selectedType);o=session.exam;
+        te();
+      };
+      c("vAll").onclick=he;
+      if(l.active()>=0)c("vReturn").onclick=ve;
     }
     let We = (e) => e + " topic" + (e === 1 ? "" : "s");
     function $e() {
@@ -10066,7 +10152,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
           i.version === 4 && i.scrolls.forEach((d, a) => e.add(V(t, a, !0)));
       const coverage=new Map();
       return R([...e].filter(t=>{
-        if(m(t)||(S&&!C(t)))return false;
+        if(b(t)!==selectedType||m(t)||(S&&!C(t)))return false;
         const track=b(t);
         if(!coverage.has(track))coverage.set(track,interviewCoverage(track));
         return !coverage.get(track).has(Y(t));
@@ -10075,8 +10161,8 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     function Re() {
       return (
         !!o &&
-        o.list.length === n.ids.length &&
-        o.list.every((e) => n.ids.includes(e))
+        o.list.length === idsFor().length &&
+        o.list.every((e) => b(e)===selectedType && n.ids.includes(e))
       );
     }
     let De = () =>
@@ -10090,23 +10176,24 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       const resume=Re();
       if(first&&resume&&(o.pending||o.pos>=o.queue.length))return "";
       if(first&&resume&&o.current)return o.current.text;
-      const list=resume?o.list:R(n.ids), queue=resume?o.queue:list;
+      const list=resume?o.list:R(idsFor()), queue=resume?o.queue:list;
       const start=first?(resume?o.pos:0):o.pos+1;
       const done=resume?roundAnswers():new Map();
       for(let pos=start;pos<queue.length;pos++){
         const id=queue[pos];
         if(done.has(id))continue;
         if(resume&&o.drafts?.[id])return o.drafts[id].text;
-        return Ze(id,false,list).text;
+        return openingPrompt(id);
       }
       return "";
     }
     function te() {
       if(!T.requireDocs())return;
-      (fe(), ee());
+      fe();ee();
+      if(!session || (!idsFor().length&&!o))return chooseInterview();
       for(const id of n.ids){const card=C(id);if(card&&!card.best&&!preparing.has(card))attempts.delete(card)}
       scheduleDrills(0);
-      let e = R(n.ids),
+      let e = R(idsFor()),
         t = e.length,
         i = $e(),
         d = l.active() >= 0,
@@ -10134,18 +10221,18 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       if (
         (Z(
           We(t) + " \xB7 " + de(),
-          "My Interview",
+          F[selectedType],
           (n.changedTopics?'<p class="vtip">A retired STAR topic changed your interview. Your saved answers are in your workbook. Review your topics before starting again.</p>':"")+
           (t
-            ? "<p>Use Previous, Next or Jump to change questions. Your drafts stay with each topic.<span class=deskHint> Tab moves between controls. Enter selects.</span> Answer every question to see your score. Follow-ups are optional practice.</p>"
-            : "<h3>Build your own interview</h3><p>Explore any maze. Open a scroll and choose <b>Add to My Interview</b>. Combine topics from as many interview types as you like.</p>") +
+            ? "<p>Answer in your own words. Nim may ask one follow-up if a detail is missing. Skip it or answer, then retry or continue. Jump between questions without losing your drafts.</p>"
+            : "<p>No questions saved for this interview type. You can still revisit your previous interview below.</p>") +
 
             (o
               ? '<div class="vtip">' +
                 (Re() ? "Your interview" : "Previous interview") +
                 " \xB7 " +
                 (o.pos === o.queue.length
-                  ? Number(Ie(o).toFixed(1)) + "% overall"
+                  ? Number(Ie(o).toFixed(1)) + "% practice progress"
                   : roundAnswers().size +
                     " / " +
                     o.queue.length +
@@ -10167,14 +10254,14 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
                 '</p><button id="vSuggest">Add Suggested Topic</button></div>'
               : "") +
             (t
-              ? reader.markup()+'<p class="vnote">Reach 70% to graduate. Retry missed topics and keep your best scores. Personalized responses can get AI feedback. Standard responses use a self-check.</p><div class="vrow" id="vModes"><b>Answer by</b><button>Text</button><button>Voice</button></div><p class="vnote">Switch anytime. Only Transcribe sends your recording to OpenAI.</p>'
+              ? reader.markup()+'<p class="vnote">Reach 70% to graduate. Your best attempts count. AI reviews and private self-checks are shown separately. Optional choice drills never change your score.</p><div class="vrow" id="vModes"><b>Answer by</b><button>Text</button><button>Voice</button></div><p class="vnote">Switch anytime. Only Transcribe sends your recording to OpenAI.</p>'
               : "") +
-            '<div id="vOpts"></div><div class="vbottom"><div class="vrow"><button id="vAll">All Interview Types</button>' +
+            '<div id="vOpts"></div><div class="vbottom"><div class="vrow"><button id="vAll">← Change interview type</button>' +
             (d ? '<button id="vReturn">Back to Maze</button>' : "") +
             '</div>'+(t?'<button id="vBegin" class="vgold">'+De()+' →</button>':'')+'</div>',
-          ve,
+          chooseInterview,
         ),
-        (c("vAll").onclick = he),
+        (c("vAll").onclick = chooseInterview),
         d && (c("vReturn").onclick = ve),
         c("vOpts").append(Q()),
         p.querySelectorAll("[data-remove]").forEach(
@@ -10210,7 +10297,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     function qe() {
       if(!T.requireDocs())return;
       scheduleDrills(0);
-      if (!n.ids.length) return te();
+      if (!idsFor().length) return te();
       if (Re()) {
         ((o.mode = N), Be());
         return;
@@ -10223,12 +10310,14 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       )
         return;
       o &&
-        ((n.archive ??= []).push(...n.history, ...n.mock),
-        (n.history = []),
-        (n.mock = []));
+        ((n.archive ??= []).push(...session.history, ...session.mock),
+        (session.history = []),
+        (session.mock = []));
       delete n.changedTopics;
-      let e = R(n.ids);
-      ((o = n.exam =
+      n.prompts??={};
+      for(const id of idsFor())n.prompts[id]??=scrollPrompt(id);
+      let e = R(idsFor());
+      ((o = session.exam =
         { list: e, queue: e.slice(), pos: 0, round: 0, best: {}, mode: N }),
         I(),
         re());
@@ -10244,126 +10333,33 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     }
     for (let e of ["myHome", "myMaze"])
       c(e).onclick = () => {
-        w && !p.open && te();
+        w && !p.open && chooseInterview();
       };
-    let ze = [
-      "Your response",
-      "Best next move",
-      "Choose two",
-      "Best decision",
-      "Your response",
-      "Your response",
-      "Best next move",
-      "Choose two",
-    ];
-    // Closing examples are in the candidate’s voice. All other examples are the interviewer's opening question.
-    function openingPrompt(id) {
-      const card=C(id);
-      if(card && Y(id)===7 && card.lessonVersion===1)
-        return card.followup || "You plan to ask “"+card.question+"” What would the answer tell you about this role?";
-      return D(id);
+    // The queue owns the wording. Background enrichment only supplies coaching.
+    function isClosing(id){return Y(id)===7}
+    function scrollPrompt(id){
+      if(!isClosing(id))return D(id);
+      return b(id)===3
+        ? "Before we wrap up, what’s one question you’d like to ask the panel about this role?"
+        : "Before we finish, what’s one question you’d like to ask us about this opportunity?";
     }
-    function Ze(e, t = !1, list=o?.list) {
-      let i = C(e),
-        [d, a, h] = le(e),
-        s = n.history.filter((H) => H.i === e).length,
-        u = (Y(e) === 5 && starTrack(b(e))) || (b(e) === 1 && Y(e) === 4),
-        g = t || u || (i?.compact&&!i.best) ? 0 : (list.indexOf(e) + s) % ze.length,
-        k = { i: e, kind: ze[g], answer: "", metric: "", type: g, picks: [] },
-        j = i?.best || a,
-        L = i?.alternative || h;
-      k.classic=!i;
-      k.tip = i?.rationale || i?.approach || E(e) || G(e)[1];
-      let ce =
-        (s
-          ? [
-              "",
-              "Another interviewer asks for your recommendation. ",
-              "You get one chance to revise your approach. ",
-              "Your first plan fell through. ",
-            ][1 + ((s - 1) % 3)]
-          : "") + (i?.scenario || d);
-      if (t) {
-        let H =
-            n.mock.filter((me) => me.i === e).at(-1) ||
-            n.history.filter((me) => me.i === e).at(-1),
-          A = u
-            ? [
-                "Which decision was yours alone, and what did you observe afterward?",
-                "Who saw the impact firsthand? What would they say you changed?",
-                "Looking back, what signal did you initially miss?",
-              ]
-            : [
-                "What is the strongest objection to your approach?",
-                "Which signal would cause you to change course?",
-                "How would you explain the tradeoff to the person affected?",
-              ],
-          be = D(e);
-        ((k.text =
-          H ? nextPrompt(H) : (i ? openingPrompt(e) : be + " " + A[n.mock.length % 3])),
-          (k.previousQuestion=H?.text||""),
-          (k.previous = H ? H.text + " \u2014 " + H.answer : ""));
-      } else if (g === 0 || g === 5 || g === 4) {
-        // Scored answers and retries start with a complete prompt. Save probes for practice.
-        k.text = i ? openingPrompt(e) : d +
-            (s
-              ? " " +
-                (u
-                  ? [
-                      "What was your part in that decision?",
-                      "How did you know it worked?",
-                      "What did you do differently next time?",
-                    ]
-                  : [
-                      "What would you change with half the time?",
-                      "How would you justify that to a skeptic?",
-                      "Which piece of evidence would change your mind?",
-                    ])[s % 3]
-              : "");
-      } else if (B(e)) {
-        let H = g === 2 || g === 7;
-        ((k.text =
-          ce +
-          (H
-            ? " Which two actions work best together?"
-            : g === 3
-              ? " Which decision best balances the tradeoffs?"
-              : " What\u2019s your first move?")),
-          (k.items = H ? [j, i.second, L, i.trap] : [j, L, i.trap]),
-          (k.correct = H ? [0, 1] : [0]));
-      } else
-        g === 2 || g === 7
-          ? ((k.text =
-              ce +
-              " Which two moves make your answer more useful to an interviewer?"),
-            (k.items = [
-              j,
-              "Support the choice with a concrete detail and explain what it changes.",
-              L,
-              "Use a polished general principle in place of a specific example.",
-            ]),
-            (k.correct = [0, 1]),
-            (k.tip += " Connect your choice to observable evidence."))
-          : g === 3
-            ? ((k.text =
-                ce +
-                " Your draft approach is \u201C" +
-                L +
-                "\u201D Which revision would strengthen it?"),
-              (k.items = [
-                j,
-                "State the same position more forcefully.",
-                "Replace the example with a list of credentials.",
-              ]),
-              (k.correct = [0]))
-            : ((k.text = ce + " Which response works best?"),
-              (k.items = [
-                j,
-                L,
-                "Describe your background first and leave the decision for a follow-up.",
-              ]),
-              (k.correct = [0]));
-      return (k.items && (k.order = f(k.items.map((H, A) => A))), k);
+    function openingPrompt(id){
+      return n?.prompts?.[id] || scrollPrompt(id);
+    }
+    function Ze(id,practice=false){
+      const card=C(id);
+      const item={i:id,kind:isClosing(id)?"Your turn to ask":"Your response",answer:"",metric:"",
+        type:0,classic:!card,text:openingPrompt(id),tip:card?.approach || E(id) || G(id)[1]};
+      if(practice){
+        const last=session.mock.filter(a=>a.i===id).at(-1)||session.history.filter(a=>a.i===id).at(-1);
+        if(last){
+          item.text=nextPrompt(last);
+          item.privatePrevious=last.method!=="AI review"||!!last.privatePrevious;
+          item.previousQuestion=last.text;
+          item.previous=last.text+" — "+last.answer;
+        }
+      }
+      return item;
     }
     const moreQuestions=[
       "If I remembered just one result from your introduction, which would help me picture you doing this job?",
@@ -10451,7 +10447,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       "Which question would tell you what the team struggles with most and how you could help?"
 ];
     function nextPrompt(last){
-      const id=last.i, ai=C(id), seen=[...n.history,...n.mock].filter(a=>a.i===id);
+      const id=last.i, ai=C(id), seen=[...session.history,...session.mock].filter(a=>a.i===id);
       const normalize=t=>String(t||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()
       const used=new Set([...seen,last].map(a=>normalize(a.text)))
       const past=(Y(id)===5&&starTrack(b(id)))||(b(id)===1&&Y(id)===4), closing=Y(id)===7
@@ -10480,10 +10476,14 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     }
     // Each round owns its drafts. Only submitted answers in this round count.
     function roundAnswers(){
-      return new Map(n.history.filter(a=>(a.round??0)===o.round).map(a=>[a.i,a]));
+      return new Map(session.history.filter(a=>(a.round??0)===o.round).map(a=>[a.i,a]));
     }
     function nextOpen(){
       const done=roundAnswers(),count=o.queue.length;
+      for(let offset=1;offset<=count;offset++){
+        const pos=(o.pos+offset)%count;
+        if(o.drafts?.[o.queue[pos]]?.retry)return pos;
+      }
       for(let offset=1;offset<=count;offset++){
         const pos=(o.pos+offset)%count;
         if(!done.has(o.queue[pos]))return pos;
@@ -10496,7 +10496,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       data[o.current.i]=o.current;
     }
     function hasDraft(item){
-      return !!(item?.answer||item?.picks?.length||item?.addNext);
+      return !!(item?.answer||item?.initial||item?.retry||item?.picks?.length||item?.addNext);
     }
     function jumpTo(pos,review=false){
       if(pos<0||pos>=o.queue.length)return;
@@ -10505,7 +10505,9 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       delete o.current;delete o.pending;delete o.hot;delete o.hotMode;delete o.inline;
       o.pos=pos;
       const id=o.queue[pos],result=roundAnswers().get(id);
-      if(result){
+      if(o.drafts?.[id]?.retry && !review){
+        o.current=o.drafts[id];delete o.drafts[id];
+      }else if(result){
         if(!review&&o.related?.[id]){
           o.inline=o.hotMode=true;o.hot=id;o.current=o.related[id];
           delete o.related[id];
@@ -10529,7 +10531,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         const active=index===o.pos;
         const pendingPractice=active&&o.inline?o.current:o.related?.[id];
         const item=active?o.current:o.drafts?.[id];
-        const status=pendingPractice?"Follow-up":answered.has(id)?"Scored":hasDraft(item)?"Draft":"Unanswered";
+        const status=pendingPractice||item?.initial?"Follow-up":item?.retry?"Retry":answered.has(id)?"Scored":hasDraft(item)?"Draft":"Unanswered";
         return '<option value="'+index+'" '+(active?'selected':'')+'>'+(index+1)+'. '+r(v(id))+' · '+status+'</option>';
       }).join('');
       return '<nav class="questionNav" aria-label="Interview questions">'+
@@ -10539,7 +10541,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     }
     function updateLabel(){
       if(!c("vJumpQ")||o.inline||!o.current)return;
-      c("vJumpQ").selectedOptions[0].textContent=(o.pos+1)+". "+v(o.current.i)+" · "+(hasDraft(o.current)?"Draft":"Unanswered");
+      c("vJumpQ").selectedOptions[0].textContent=(o.pos+1)+". "+v(o.current.i)+" · "+(o.current.initial?"Follow-up":o.current.retry?"Retry":hasDraft(o.current)?"Draft":"Unanswered");
     }
     function wireNav(){
       if(!c("vJumpQ"))return;
@@ -10560,366 +10562,434 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       o.inline=true;o.hotMode=true;o.hot=last.i
       const next=Ze(last.i,true);
       next.text=nextPrompt(last);
+      next.privatePrevious=last.method!=="AI review"||!!last.privatePrevious;
       next.previousQuestion=last.text;next.previous=last.text+' — '+last.answer;
       delete o.pending;o.current=next;I();re(true)
+    }
+
+    function shorten(value,limit){
+      const text=String(value||"").replace(/\s+/g," ").trim();
+      return text.length>limit ? text.slice(0,limit-1).replace(/\s+\S*$/,"")+"…" : text;
+    }
+    // No private drafts, self-checks, other jobs, or archived interviews in model context.
+    function priorContext(item){
+      const latest=new Map();
+      for(const entry of session.history){
+        if(entry.method!=="AI review"||entry.items||entry.i===item.i||!o.list.includes(entry.i))continue;
+        latest.delete(entry.i);
+        latest.set(entry.i,entry);
+      }
+      const turns=[...latest.values()].reverse();
+      return turns.slice(0,3).map(a=>v(a.i)+" — "+shorten(a.answer,245)+
+        (a.probe?.method==="AI review"?" / "+shorten(a.probe.answer,90):"")).join("\n");
+    }
+    function reviewContext(a,practice){
+      if(a.initial)return shorten(a.initial.text,350)+" — "+shorten(a.initial.answer,840);
+      if(practice)return a.privatePrevious===false && o.memory!==false ? (a.previous||"").slice(0,1200) : "";
+      const history=o.memory===false?"":priorContext(a);
+      return history?("Earlier answers in this interview for context only\n"+history).slice(0,1200):"";
+    }
+    function validProbe(item,text){
+      if(typeof text!=="string"||!text.trim()||text.length>450||(!starTrack(b(item.i))&&storyPrompt(text)))return false;
+      const key=questionKey(text);
+      return key && ![item.text,item.initial?.text,item.answer,...session.history.map(turn=>turn.probe?.text)]
+        .some(previous=>questionKey(previous)===key);
+    }
+    // Ask at most once, before revealing coaching. Strong answers go straight to feedback.
+    function gapPrompt(item){
+      if(o.hotMode||item.initial||isClosing(item.i))return "";
+      const ai=item.feedback, checks=item.checks;
+      const needsDetail=ai?ai.specifics<4:!checks?.[1];
+      const needsReason=ai?ai.reasoning<4:!checks?.[2];
+      const offTopic=ai?ai.relevance<4:!checks?.[0];
+      if(!(needsDetail||needsReason||offTopic))return "";
+      if(ai&&validProbe(item,ai.followup))return ai.followup.trim();
+      const text=item.answer;
+      if(needsDetail&&/\d\s*(%|percent)/i.test(text)&&!/baseline|compared|from\s+\d|started at|previously/i.test(text))
+        return "What was the starting point for that change, and how did you measure it?";
+      if(needsDetail&&starTrack(b(item.i))&&Y(item.i)===5&&/\b(?:months?|weeks?|days?|years?)\b/i.test(text)&&!/\bI (?:changed|introduced|replaced|tested|decided|asked|removed|built)\b/i.test(text))
+        return "That gives me the timeline. What did you personally change first?";
+      if(b(item.i)===3)return [
+        "What would the second person hear differently in your opening sentence?",
+        "How would you return to the person who asked the second question?",
+        "How did you know someone kept using your work after the first try?",
+        "What evidence would make you change your recommendation?",
+        "What else might explain the change you described?",
+        "Which decision was yours, and what happened right after it?",
+        "What words would you use if the interviewer pressed you again?"
+      ][Y(item.i)];
+      if(offTopic)return "What would your direct answer be in one sentence?";
+      if(needsReason&&!needsDetail)return "What would convince you that your approach was working?";
+      return C(item.i)?.followup||nextPrompt(item);
+    }
+    // These replies are deliberately labeled as role-play. Never infer an employer policy.
+    function panelReply(question){
+      const replies=[
+        [/\b(pay|salary|compensation|benefits|equity|remote|hybrid|office|visa)\b/i,"I’d ask our recruiter to confirm the current terms in writing. I can talk you through how the team works day to day."],
+        [/\b(next steps?|timeline|hear back|process after)\b/i,"We’ll compare notes as a panel. Your recruiter would be the person to confirm the timing of the next step."],
+        [/\b(screen|candidates?|search|hiring|funnel|recruiting|drop off|drop out)\b/i,"We see strong people reach the technical screen, but the team disagrees on what good evidence looks like. Getting everyone to agree on that would be an early win."],
+        [/\b(success|measure|first|months?|days?|expect|outcomes?|priorit\w*)\b/i,"I’d like you to pick one recurring problem with the team, agree on a baseline and show us a measurable improvement by your first review."],
+        [/\b(culture|feedback|growth|support|mentor\w*|learn\w*|collaborat\w*|management)\b/i,"We pair new teammates with a peer for their first project. We compare notes each week on what helped and where they needed more support."],
+        [/\b(challenges?|struggles?|hardest|hard|risks?|obstacles?|difficult|block\w*)\b/i,"The hardest part is getting two teams to agree on priorities. Last month a handoff stalled because each team thought the other owned the decision."],
+        [/\b(tools?|technology|stack|automation|AI)\b/i,"We try tools on a small task first and compare the results with our current process. A teammate checks accuracy and privacy before we expand the trial."]
+      ];
+      return replies.find(([pattern])=>pattern.test(question))?.[1] ||
+        "I’d want to make sure I understood your question. Which part of the role would you most like me to illustrate with a real example?";
+    }
+    function coaching(a){
+      const id=a.i,card=C(id);
+      const hint=isClosing(id)?(card?.lessonVersion===1||(!card&&b(id)===3)?D(id):
+        "What would a successful first three months look like for the person you hire?"):
+        card?.approach||E(id)||G(id)[1];
+      return '<details class="nimHelp"><summary>'+(isClosing(id)?"See an example question":"Get a hint or practice with choices")+
+        '</summary><p>'+r(hint)+'</p>'+M(id)+
+        (!isClosing(id)?'<button type="button" id="vDrill">Try a choice drill · Ungraded</button><div id="vPractice" aria-live="polite"></div>':"")+'</details>';
+    }
+    function choiceDrill(a){
+      const box=c("vPractice"),card=C(a.i),id=a.i;
+      const ready=card?.scenario && card.best && card.alternative && card.trap;
+      const [question,best,other]=le(id);
+      const prompt=ready ? card.scenario : question;
+      const options=ready?[card.best,card.alternative,card.trap]:[best,other];
+      const why=ready?card.rationale:G(id)[1];
+      c("vDrill").hidden=true;
+      box.innerHTML='<div class="vtag">'+(ready?'Personalized drill':'General practice on this topic')+'</div><p><b>'+r(prompt)+'</b></p><p>Which approach would you try first?</p>'+
+        f(options.map((_,i)=>i)).map(i=>'<button type="button" class="vchoice" data-pick="'+i+'">'+r(options[i])+'</button>').join("");
+      for(const button of box.querySelectorAll("[data-pick]"))button.onclick=()=>{
+        if(o.current!==a)return;
+        const picked=Number(button.dataset.pick);
+        (o.drills??=[]).push({i:id,question:prompt,answer:options[picked],suggestion:options[0]});
+        I();
+        box.innerHTML='<p><b>You chose</b> '+r(options[picked])+'</p><p><b>One recommended approach</b> '+r(options[0])+'</p><p>'+r(why)+'</p><button type="button" id="vBackToAnswer">Back to my answer</button>';
+        c("vBackToAnswer").onclick=()=>{box.closest("details").open=false;c("vText").focus()};
+        c("vBackToAnswer").focus();
+      };
+      box.querySelector("button")?.focus();
+    }
+    function bindCoaching(a){
+      if(c("vDrill"))c("vDrill").onclick=()=>choiceDrill(a);
+      if(c("vMemory"))c("vMemory").onchange=event=>{o.memory=event.target.checked;I()};
+      if(a.initial)c("vSkipProbe").onclick=()=>{
+        if(a.answer.trim()&&!confirm("Discard this follow-up draft and keep your first answer?"))return;
+        commitAnswer(a.initial);
+      };
+      if(a.retry)c("vKeep").onclick=()=>{
+        if(a.answer.trim()&&!confirm("Discard this retry draft? Your earlier attempt will stay saved."))return;
+        delete o.current;o.pending=roundAnswers().get(a.i);I();Fe();
+      };
     }
 
     function re(e = !1) {
       let t = e ? o.hot : o.queue[o.pos],
         i = B(t),
         d = b(t);
-      o.current?.type === 4 && o.current?.items && delete o.current;
+      // Retire in-progress legacy choice tasks without discarding completed work.
+      if(o.current?.items){
+        if(o.current.answer)(n.retiredDrafts??=[]).push({track:x(t),title:v(t),report:o.current.answer});
+        delete o.current;
+      }
       let a = (o.current ??= Ze(t, e));
-      if(a.classic)i=false;
-      const card=a.classic?null:C(t);
-      const closing=card?.lessonVersion===1&&Y(t)===7;
-      // Resume earlier interviews without changing the meaning of an answer already in progress.
-      if(card&&!a.items&&!e&&!a.answer?.trim()&&!a.metric)a.text=openingPrompt(t);
-      const context=a.previous
-        ? a.previousQuestion||a.previous.split(" — ")[0]
-        : card&&!a.items&&!closing&&a.text!==D(t) ? D(t) : "";
-      const lead=context&&context!==a.text
-        ? '<div class="vsource"><b>'+(a.previous?'Previous question':'Original question')+'</b><div>'+r(context)+'</div></div>' : "";
+      if(a.classic || a.initial?.method==="Self-check")i=false;
+      const closing=!e&&isClosing(t);
+      if(!a.initial&&!e&&!a.answer&&!a.metric)a.text=openingPrompt(t);
+      const context=a.previousQuestion||"";
+      const lead=a.initial
+        ? '<div class="vsource"><b>Building on your answer</b><div>'+r(shorten(a.initial.answer,175))+'</div></div>'
+        : context&&context!==a.text ? '<div class="vsource"><b>Previous question</b><div>'+r(context)+'</div></div>' : "";
       ((N = o.mode===1?1:0), I());
-      let h = !a.items,
-        s = e && o.inline ? "Related question · Practice only" : e
-          ? "Extra practice \xB7 " + (n.mock.length + 1)
+      const s = a.initial ? "Follow-up · Optional" : a.retry ? "Try again · Same question" : e && o.inline ? "Related question · Practice only" : e
+          ? "Extra practice \xB7 " + (session.mock.length + 1)
           : "Question " +
             (o.pos + 1) +
             " / " +
             o.queue.length +
             " \xB7 " +
             a.kind;
-      if (
-        (Z(
-          s + " \xB7 " + x(t),
-          v(t),
-          navigatorRow()+'<div class="vprogress"><i style="width:' +
-            (e&&!o.inline ? 1 : (o.pos + 1) / o.queue.length) * 100 +
-            '%"></i></div>'+lead+'<h3>' +
-            r(a.text) +
-            '</h3>'+reader.markup(true)+'<div class="keyNote">'+
-            (h?'Tab to move · Enter for a new line · Ctrl / ⌘ + Enter to review':
-              '↑ ↓ to browse · Enter to select'+(o.queue.length>1?' · ← → to change questions':'')+' · Tab to move')+
-            '</div>' +
-            M(t) +
-            (h && !e && closing && a.text!==D(t)
-              ? "<details><summary>See a question you could ask</summary><p>" +
-                r(D(t)) +
-                "</p></details>"
-              : "") +
-            (e&&o.inline?'<button id="vMainScore" type="button">View original feedback</button>':'')+
-            (a.previous
-              ? "<details><summary>Previous exchange</summary><p>" +
-                r(a.previous) +
-                "</p></details>"
-              : "") +
-            (h
-              ? '<div id="vMedia"></div><textarea id="vText" maxlength="4000" placeholder="What would you say in the room?" aria-label="Your answer"></textarea><div class="vnote" id="vCount"></div><p class="vnote">' +
-                (i
-                  ? "AI review sends this answer, question and relevant context through the park to OpenAI. Omit confidential details."
-                  : "Use the self-check to review your answer privately.") +
-                " " +
-                de() +
-                "</p>"
-              : '<div id="vItems"></div>') +
-            (!e || o.inline ? '<button type="button" id="vQueue" aria-pressed="'+!!a.addNext+'">'+(a.addNext?'✓ Follow-up queued · Undo':'+ Add a follow-up question')+'</button>' : '')+
-            '<div role="status" id="vError"></div><div class="vrow"><button id="vSubmit" class="vgold">' +
-            (h
-              ? i
-                ? "Get AI feedback"
-                : "Review my answer"
-              : "Check answer") +
-            "</button>" +
-            (h && i ? '<button id="vSelf">Use self-check</button>' : "") +
-            '<button id="vLeave">' +
-            (e && !o.inline ? "Finish practice" : "Back to My Interview") +
-            "</button></div>",
-          e && !o.inline ? Ne : te,
-        ),
-        wireNav(),
-        reader.mount(a.text,e?"":anticipated()),
-        (c("vLeave").onclick = e && !o.inline ? Ne : te),
-        c("vMainScore")&&(c("vMainScore").onclick=()=>jumpTo(o.pos,true)),
-        c("vQueue")&&(c("vQueue").onclick=()=>{
-          a.addNext=!a.addNext;updateLabel();
-          c("vQueue").setAttribute("aria-pressed",String(a.addNext));
-          c("vQueue").textContent=a.addNext?"✓ Follow-up queued · Undo":"+ Add a follow-up question";I()
+      Z(
+        s + " \xB7 " + x(t),
+        v(t),
+        navigatorRow()+'<div class="vprogress"><i style="width:' +
+          (e&&!o.inline ? 1 : (o.pos + 1) / o.queue.length) * 100 +
+          '%"></i></div>'+lead+'<h3>' +
+          r(a.text) +
+          '</h3>'+reader.markup(true)+'<div class="keyNote">'+
+          'Tab to move · Enter for a new line · Ctrl / ⌘ + Enter to review</div>' +
+          (!e&&!a.initial ? coaching(a) : "") +
+          (e&&o.inline?'<button id="vMainScore" type="button">View original feedback</button>':'')+
+          (a.previous
+            ? "<details><summary>Previous exchange</summary><p>" +
+              r(a.previous) +
+              "</p></details>"
+            : "") +
+          '<div id="vMedia"></div><textarea id="vText" maxlength="4000" placeholder="'+(closing?"Ask one question in your own words.":"What would you say in the room?")+'" aria-label="'+(closing?"Your question":"Your answer")+'"></textarea><div class="vnote" id="vCount"></div><p class="vnote">' +
+          (i
+            ? "AI review sends this response, the prompt and relevant context to OpenAI. Omit confidential details."
+            : "Use the self-check to review your response privately.") +
+          " " + de() + "</p>" +
+          (i && !e && !a.initial && priorContext(a) ? '<label class="vnote"><input id="vMemory" type="checkbox" '+(o.memory===false?'':'checked')+'> Include excerpts from earlier AI-reviewed answers in this interview</label>':"")+
+          '<div role="status" id="vError"></div><div class="vrow"><button id="vSubmit" class="vgold">' +
+          (i ? "Get AI feedback" : "Review my answer") +
+          "</button>" +
+          (i ? '<button id="vSelf">Use self-check</button>' : "") +
+          (a.initial ? '<button id="vSkipProbe">Use my first answer</button>' : "") +
+          (a.retry ? '<button id="vKeep">Keep previous attempt</button>' : "") +
+          '<button id="vLeave">' +
+          (e && !o.inline ? "Finish practice" : "Change interview type") +
+          "</button></div>",
+        e && !o.inline ? Ne : te,
+      );
+      wireNav();
+      reader.mount(a.text,e?"":anticipated());
+      c("vLeave").onclick = e && !o.inline ? Ne : chooseInterview;
+      if(c("vMainScore"))c("vMainScore").onclick=()=>jumpTo(o.pos,true);
+      bindCoaching(a);
+      let u = c("vText"),
+        g = c("vSubmit"),
+        k = c("vSelf"),
+        j = c("vError");
+      ((u.value = a.answer),
+        (u.oninput = () => {
+          ((a.answer = u.value),
+            (c("vCount").textContent = a.answer.length + " / 4,000"),
+            I());
+          updateLabel();
         }),
-        h)
-      ) {
-        let u = c("vText"),
-          g = c("vSubmit"),
-          k = c("vSelf"),
-          j = c("vError");
-        ((u.value = a.answer),
-          (u.oninput = () => {
-            ((a.answer = u.value),
-              (c("vCount").textContent = a.answer.length + " / 4,000"),
-              I());
-            updateLabel();
-          }),
-          u.oninput());
-        let L = (A) => {
-            reader.block(A);
-            ((g.disabled = A), k && (k.disabled = A));
-            const nav=p.querySelector(".questionNav");
-            if(nav){nav.inert=A;nav.classList.toggle("navBusy",A)}
-          },
-          ce = oe;
-        const disposeMedia = Ge(
-          c("vMedia"),
-          u,
-          a.text,
-          N,
-          {
-            live: l.connected, silence:reader.silence,
-            transcribe: (A) => T.ask({ track: d, audio: A }),
-          },
-          L,
-          (A) => {
-            ((a.metric = A), I());
-          },
-        );
-        X=disposeMedia;
-        let H = async (A) => {
-          if (u.value.trim().length < 12) {
-            j.textContent = "Give Nim at least one short sentence to review.";
-            return;
-          }
-          if (!A) {
-            tt(a);
-            return;
-          }
-          let be = {
-            action: "grade",
-            role: ne().slice(0, 300),
-            track: d,
-            index: Y(t),
-            answer: a.answer,
-            question: a.text.slice(0, 1e3),
-            evidence: C(t)?.evidence?.slice(0, 400) || "",
-            needs: [C(t)?.requirement, E(t)]
-              .filter(Boolean)
-              .join(" \xB7 ")
-              .slice(0, 600),
-            challenge: e,
-            previous: (a.previous || context).slice(0, 1200),
-          };
-          (L(!0),
-            (u.readOnly = !0),
-            (c("vMedia").inert = !0),
-            (j.textContent = "Nim is reviewing your response\u2026"));
-          try {
-            let me = await T.ask(be);
-            if (ce !== oe) return;
-            let xe = ["relevance", "specifics", "reasoning", "clarity"].map(
-              (ke) => me[ke],
-            );
-            if (xe.some((ke) => !Number.isInteger(ke) || ke < 0 || ke > 5))
-              throw Error("Scoring is unavailable. Try the self-check.");
-            if(!starTrack(d)&&storyPrompt(me.followup))me.followup=nextPrompt(a);
-            ((a.feedback = me),
-              (a.method = "AI review"),
-              (a.tip =
-                "Relevance " +
-                xe[0] +
-                "/5 \xB7 Specifics " +
-                xe[1] +
-                "/5 \xB7 Reasoning " +
-                xe[2] +
-                "/5 \xB7 Clarity " +
-                xe[3] +
-                "/5"),
-              Le(a, xe.reduce((ke, ot) => ke + ot, 0) * 5));
-          } catch (me) {
-            ce === oe &&
-              ((j.textContent =
-                me.message +
-                " Your draft is here. Try again or use the self-check."),
-              L(!1),
-              (u.readOnly = !1),
-              (c("vMedia").inert = !1));
-          }
+        u.oninput());
+      let L = (A) => {
+          reader.block(A);
+          for(const id of ["vSkipProbe","vKeep","vMemory"])if(c(id))c(id).disabled=A;
+          ((g.disabled = A), k && (k.disabled = A));
+          const nav=p.querySelector(".questionNav");
+          if(nav){nav.inert=A;nav.classList.toggle("navBusy",A)}
+        },
+        ce = oe;
+      const disposeMedia = Ge(
+        c("vMedia"),
+        u,
+        a.text,
+        N,
+        {
+          live: l.connected, silence:reader.silence,
+          transcribe: (A) => T.ask({ track: d, audio: A }),
+        },
+        L,
+        (A) => {
+          ((a.metric = A), I());
+        },
+      );
+      X=disposeMedia;
+      let H = async (A) => {
+        if (u.value.trim().length < (closing?4:8)) {
+          j.textContent = "Give Nim at least one short sentence to review.";
+          return;
+        }
+        if (!A) {
+          tt(a);
+          return;
+        }
+        let be = {
+          action: "grade",
+          role: ne().slice(0, 300),
+          track: d,
+          index: Y(t),
+          answer: a.answer,
+          question: a.text.slice(0, 1e3),
+          evidence: C(t)?.evidence?.slice(0, 400) || "",
+          needs: [C(t)?.requirement, E(t)]
+            .filter(Boolean)
+            .join(" \xB7 ")
+            .slice(0, 600),
+          challenge: e || !!a.initial,
+          previous: reviewContext(a,e),
         };
-        ((g.onclick = () => H(i)), k && (k.onclick = () => H(!1)));
-      } else et(a);
-    }
-    function et(e) {
-      let t = e.type === 4,
-        i = () => {
-          ((c("vItems").innerHTML = e.order
-            .map(
-              (d) =>
-                '<button class="vchoice" data-id="' +
-                d +
-                '" aria-pressed="' +
-                e.picks.includes(d) +
-                '"><b>' +
-                (e.picks.includes(d)
-                  ? t
-                    ? e.picks.indexOf(d) + 1
-                    : "\u2713"
-                  : "\u25CB") +
-                "</b><span>" +
-                r(e.items[d]) +
-                "</span></button>",
-            )
-            .join("")),
-            c("vItems")
-              .querySelectorAll("button")
-              .forEach(
-                (d) =>
-                  (d.onclick = () => {
-                    let a = +d.dataset.id;
-                    (e.picks.includes(a)
-                      ? (e.picks = e.picks.filter((h) => h !== a))
-                      : e.correct.length === 1
-                        ? (e.picks = [a])
-                        : e.picks.length < e.correct.length && e.picks.push(a),
-                      I(),updateLabel(),
-                      i(),
-                      c("vItems")
-                        .querySelector('[data-id="' + a + '"]')
-                        .focus());
-                  }),
-              ));
-        };
-      (i(),
-        (c("vSubmit").onclick = () => {
-          if (e.picks.length !== e.correct.length) {
-            c("vError").textContent =
-              "Select " +
-              e.correct.length +
-              " response" +
-              (e.correct.length === 1 ? "" : "s") +
-              (t ? " in order." : ".");
-            return;
-          }
-          let d = e.picks.filter((a, h) =>
-            t ? e.correct[h] === a : e.correct.includes(a),
-          ).length;
-          ((e.answer = e.picks.map((a) => e.items[a]).join(" \u2192 ")),
-            (e.method = "Answer key"),
-            d < e.correct.length &&
-              (e.tip +=
-                " Recommended response \xB7 " +
-                e.correct.map((a) => e.items[a]).join(" \u2192 ")),
-            Le(e, (100 * d) / e.correct.length));
-        }));
+        (L(!0),
+          (u.readOnly = !0),
+          (c("vMedia").inert = !0),
+          (j.textContent = "Nim is reviewing your response\u2026"));
+        try {
+          let me = await T.ask(be);
+          if (ce !== oe || o?.current!==a) return;
+          let xe = ["relevance", "specifics", "reasoning", "clarity"].map(
+            (ke) => me[ke],
+          );
+          if (xe.some((ke) => !Number.isInteger(ke) || ke < 0 || ke > 5))
+            throw Error("Scoring is unavailable. Try the self-check.");
+          if(![me.worked,me.improve].every(x=>typeof x==="string"&&x.trim()))throw Error("Incomplete feedback.");
+          if(!validProbe(a,me.followup))me.followup="";
+
+          ((a.feedback = me),
+            (a.method = "AI review"),
+            (a.tip =
+              "Relevance " +
+              xe[0] +
+              "/5 \xB7 Specifics " +
+              xe[1] +
+              "/5 \xB7 Reasoning " +
+              xe[2] +
+              "/5 \xB7 Clarity " +
+              xe[3] +
+              "/5"),
+            Le(a, xe.reduce((ke, ot) => ke + ot, 0) * 5));
+        } catch (me) {
+          ce === oe &&
+            ((j.textContent =
+              me.message +
+              " Your draft is here. Try again or use the self-check."),
+            L(!1),
+            (u.readOnly = !1),
+            (c("vMedia").inert = !1));
+        }
+      };
+      ((g.onclick = () => H(i)), k && (k.onclick = () => H(!1)));
     }
     function tt(e) {
-      let t = [
+      const close=!o.hotMode&&isClosing(e.i);
+      const prompts=close?[
+        "I asked one clear question in my own words.",
+        "I connected it to something specific about this role or conversation.",
+        "The answer could change my decision or what I do next.",
+        "I gave the interviewer room to explain."
+      ]:[
         "I answered the question directly.",
         "I gave a specific example or concrete steps.",
-        "I explained why the choice matters and how to judge its impact.",
-        "I kept my answer focused and made my reasoning clear.",
+        "I explained why it matters or how I’d judge the result.",
+        "My answer was focused and easy to follow."
       ];
-      (Z(
-        "Self-check \xB7 25 points each",
-        v(e.i),
-        navigatorRow()+"<p>" +
-          r(e.answer) +
-          '</p><div class="vtip">' +
-          r(C(e.i)?.approach || G(e.i)[1]) +
-          "</div>" +
-          t
-            .map(
-              (i) =>
-                '<label class="vchoice"><input type="checkbox">' +
-                i +
-                "</label>",
-            )
-            .join("") +
-          '<div class="vrow"><button id="vScore" class="vgold">Score my answer</button><button id="vEdit">Edit answer</button></div>',
-        () => re(!!o.hotMode),
-      ),
-        wireNav(),
-        p.querySelectorAll('input[type="checkbox"]').forEach((box,index)=>{
-          box.checked=!!e.checks?.[index];
-          box.onchange=()=>{(e.checks??=[])[index]=box.checked;I()};
-        }),
-        (c("vEdit").onclick = () => re(!!o.hotMode)),
-        (c("vScore").onclick = () => {
-          let i = [...p.querySelectorAll('input[type="checkbox"]')].map((a) => a.checked),
-            d = i.indexOf(!1);
-          ((e.method = "Self-check"),
-            (e.tip =
-              (d < 0
-                ? "Next, try a more concise version. "
-                : [
-                    "Start with your decision. ",
-                    "Use one concrete detail. ",
-                    "Add the impact or a trade-off. ",
-                    "Make your reasoning clear. ",
-                  ][d]) + (C(e.i)?.approach || G(e.i)[1])),
-            Le(e, 25 * i.filter(Boolean).length));
-        }));
+      Z("Private self-check · 25 points each",v(e.i),
+        navigatorRow()+'<p><b>'+r(e.text)+'</b></p><p>'+r(e.answer)+'</p>'+
+        (close?'<div class="vtip"><b>Simulated interviewer reply</b><p>'+r(panelReply(e.answer))+'</p></div>':"")+
+        prompts.map(text=>'<label class="vchoice"><input type="checkbox">'+text+'</label>').join("")+
+        '<div class="vrow"><button id="vScore" class="vgold">Finish self-check</button><button id="vEdit">Edit answer</button></div>',
+        ()=>re(!!o.hotMode));
+      wireNav();
+      const boxes=[...p.querySelectorAll('input[type="checkbox"]')];
+      boxes.forEach((box,index)=>{
+        box.checked=!!e.checks?.[index];
+        box.onchange=()=>{(e.checks??=[])[index]=box.checked;I()};
+      });
+      c("vEdit").onclick=()=>re(!!o.hotMode);
+      c("vScore").onclick=()=>{
+        e.method="Self-check";
+        e.checks=boxes.map(box=>box.checked);
+        const strength=e.checks.indexOf(true), gap=e.checks.indexOf(false);
+        const suggestions=close?
+          ["Ask just one question.","Refer to one detail you heard.","Ask about something that could change your decision.","Try opening with “What” or “How”." ]:
+          ["Lead with your answer.","Name the exact step you took or would take.","Explain how you’d know it worked.","Try a sentence for each main idea."];
+        e.tip=(strength>=0?"You marked “"+prompts[strength]+"” ":"")+
+          (gap<0?(close?"Try asking the same question in fewer words.":"Try the answer aloud without notes."):suggestions[gap]);
+        Le(e,25*e.checks.filter(Boolean).length);
+      };
     }
-    function Le(e, t) {
-      o.current === e &&
-        ((e.score = t),
-        (e.round = o.round),
-        (o.pending = e),
-        delete o.current,
-        o.hotMode
-          ? n.mock.push(e)
-          : (n.history.push(e), (o.best[e.i] = Math.max(t, o.best[e.i] ?? 0))),
-        I(),
-        Fe());
+    function Le(item,score){
+      if(o.current!==item)return;
+      item.score=score;item.round=o.round;
+      if(item.initial){
+        const first=item.initial;
+        delete item.initial;
+        first.probe=item;
+        commitAnswer(first);
+        return;
+      }
+      const followup=gapPrompt(item);
+      if(validProbe(item,followup)){
+        o.current={i:item.i,initial:item,text:followup,kind:"Follow-up",answer:"",metric:"",
+          classic:item.classic,retry:item.retry,type:0};
+        I();re();return;
+      }
+      commitAnswer(item);
     }
-    let Me = (e) =>
-      [
-        e.tip,
-        ...(e.feedback
-          ? [
-              "What worked \xB7 " + e.feedback.worked,
-              "Improve \xB7 " + e.feedback.improve,
-              "Try saying \xB7 " + e.feedback.revision,
-              "Follow-up \xB7 " + e.feedback.followup,
-            ]
-          : []),
-        e.metric,
+    function commitAnswer(item){
+      if(!o.hotMode&&isClosing(item.i))item.reply=panelReply(item.answer);
+      o.pending=item;
+      delete o.current;
+      if(o.hotMode)session.mock.push(item);
+      else{
+        session.history.push(item);
+        o.best[item.i]=Math.max(item.score,o.best[item.i]??0);
+      }
+      I();Fe();
+    }
+    function feedbackLines(e){
+      const coach=e.feedback;
+      return [e.tip,coach?.worked&&"What worked · "+coach.worked,
+        coach?.improve&&"Try next · "+coach.improve,
+        coach?.revision&&"Suggested wording · "+coach.revision,e.metric].filter(Boolean);
+    }
+    function Me(e){
+      return [
+        e.reply&&"Simulated interviewer reply · "+e.reply,
+        ...feedbackLines(e),
+        ...(e.probe?["Follow-up · "+e.probe.text,"My response · "+e.probe.answer,
+          e.probe.method+" · Practice only",...feedbackLines(e.probe)]:[])
       ].filter(Boolean);
+    }
+    function retryAnswer(item){
+      const draft=o.drafts?.[item.i];
+      if(draft?.retry){jumpTo(o.pos);return}
+      o.current={...Ze(item.i),text:item.items?openingPrompt(item.i):item.text,retry:true};
+      delete o.pending;
+      I();re();
+    }
+    function coachCard(item){
+      const f=item.feedback;
+      if(!f)return '<div class="vtip"><b>From your self-check</b><p>'+r(item.tip)+'</p></div>';
+      return '<div class="vtip"><div class="vtag">What worked</div><p>'+r(f.worked)+
+        '</p><div class="vtag">One thing to try</div><p>'+r(f.improve)+'</p>'+
+        (f.revision?'<details><summary>See suggested wording</summary><p>'+r(f.revision)+'</p></details>':"")+'</div>';
+    }
     function Fe() {
-      let e = o.pending,
-        t = o.hotMode, inline=!!o.inline, extra=!t||inline;
+      const e=o.pending, t=o.hotMode, inline=!!o.inline,extra=!t||inline;
       const open=extra?nextOpen():-1;
-      const again=extra?'<button id="vAnother" class="'+(e.addNext?'vgold':'vmint')+'">'+(o.related?.[e.i]?'Resume follow-up →':e.addNext?'Answer follow-up →':'+ Ask me another')+'</button>':'';
-      const advance='<button id="vNext" class="'+(e.addNext?'':'vgold')+'">'+(t&&!inline?'Push me further →':open<0?'See results':open===o.pos+1?'Next topic →':'Return to question '+(open+1)+' →')+'</button>';
-      (Z(
-        e.method + " \xB7 " + (t ? "Extra practice" : "Round " + (o.round + 1)),
-        v(e.i),
-        navigatorRow()+"<h3>" +
-          e.score +
-          "%" +
-          (t
-            ? " \xB7 ungraded practice"
-            : e.score < 70
-              ? " \xB7 keep practicing"
-              : " \xB7 nicely done") +
-          "</h3><details><summary>Question and my answer</summary><p>" +
-          r(e.text) +
-          "</p><p>" +
-          r(e.answer) +
-          '</p></details><div class="vtip">' +
-          Me(e)
-            .map((i) => "<p>" + r(i) + "</p>")
-            .join("") +
-          '</div>'+(extra?'<p class="vnote">Follow-ups practice this topic from another angle. Your interview score stays the same.</p>':'')+
-          '<div class="vrow">'+(e.addNext?again+advance:advance+again)+(t&&!inline?'<button id="vEnd">Finish practice</button>':'')+'</div>',
-        t&&!inline ? Ne : te,
-      ),
-        wireNav(),
-        t&&!inline && (c("vEnd").onclick = Ne),
-        extra && (c("vAnother").onclick=()=>askRelated(e)),
-        (c("vNext").onclick = () => {
-          delete o.pending;
-          if(t&&!inline){re(true);return}
-          delete o.inline;delete o.hot;delete o.hotMode;
-          if(open>=0){jumpTo(open);return}
-          o.pos=o.queue.length;I();je()
-        }));
+      const again=extra&&!e.probe&&!isClosing(e.i)?'<button id="vAnother">'+(o.related?.[e.i]?'Resume follow-up →':'+ Extra practice')+'</button>':'';
+      const advance='<button id="vNext" class="vgold">'+(t&&!inline?'Push me further →':open<0?'See results':open===o.pos+1?'Next topic →':'Return to question '+(open+1)+' →')+'</button>';
+      const exchange='<details><summary>Question and my answer</summary><p>'+r(e.text)+'</p><p>'+r(e.answer)+'</p>'+
+        (e.tip?'<p class="vnote">'+r(e.tip)+'</p>':'')+'</details>';
+      Z(e.method+" · "+(t?"Extra practice":"Round "+(o.round+1)),v(e.i),
+        navigatorRow()+
+        (e.reply?'<div class="vsource"><b>Simulated interviewer reply</b><p>'+r(e.reply)+'</p></div>':"")+
+        '<h3>'+e.score+'% · '+(t?'Ungraded practice':e.method==='Self-check'?'Self-check':'First response')+'</h3>'+
+        exchange+coachCard(e)+
+        (e.probe?'<div class="vtag">Follow-up · '+r(e.probe.method)+' · Ungraded</div><p><b>'+r(e.probe.text)+'</b></p><p>'+r(e.probe.answer)+'</p>'+coachCard(e.probe):'')+
+        (e.metric?'<p class="vnote">'+r(e.metric)+'</p>':"")+
+        (extra?'<p class="vnote">Keep your best attempt. Follow-ups and choice drills do not change your score.</p>':'')+
+        '<div class="vrow">'+(!t?'<button id="vRetryNow" class="vmint">'+(o.drafts?.[e.i]?.retry?"Resume retry":"Try again")+'</button>':'')+advance+again+
+        (t&&!inline?'<button id="vEnd">Finish practice</button>':'<button id="vSwitch">Change interview type</button>')+'</div>',
+        t&&!inline?Ne:te);
+      wireNav();
+      if(extra)c("vSwitch").onclick=chooseInterview;
+      if(!t)c("vRetryNow").onclick=()=>retryAnswer(e);
+      if(t&&!inline)c("vEnd").onclick=Ne;
+      if(again)c("vAnother").onclick=()=>askRelated(e);
+      c("vNext").onclick=()=>{
+        delete o.pending;
+        if(t&&!inline){re(true);return}
+        delete o.inline;delete o.hot;delete o.hotMode;
+        if(open>=0){jumpTo(open);return}
+        o.pos=o.queue.length;I();je();
+      };
+    }
+    function progressByMethod(part=session){
+      const o=part.exam;
+      const lines=[];
+      for(const method of ["AI review","Self-check","Answer key"]){
+        const scores=new Map();
+        for(const entry of part.history)if(entry.method===method && o.list.includes(entry.i))
+          scores.set(entry.i,Math.max(entry.score,scores.get(entry.i)||0));
+        if(scores.size){
+          const mean=[...scores.values()].reduce((a,b)=>a+b,0)/scores.size;
+          lines.push((method==="Answer key"?"Earlier choice scores":method)+" · "+Number(mean.toFixed(1))+"% across "+We(scores.size));
+        }
+      }
+      if(o.drills?.length)lines.push("Optional choice drills · "+o.drills.length+" completed · Ungraded");
+      return lines;
+    }
+    function reviewHighlights(){
+      const latest=new Map(session.history.map(turn=>[turn.i,turn]));
+      const ranked=[...latest.values()].filter(a=>a.feedback).sort((a,b)=>a.score-b.score);
+      const focus=ranked[0],win=ranked.at(-1);
+      return '<div class="vsource">'+progressByMethod().map(line=>'<p>'+r(line)+'</p>').join("")+'</div>'+
+        (win?'<div class="vtip"><div class="vtag">Keep doing this · '+r(v(win.i))+'</div><p>'+r(win.feedback.worked)+'</p><div class="vtag">Practice next · '+r(v(focus.i))+'</div><p>'+r(focus.probe?.feedback?.improve||focus.feedback.improve)+'</p></div>':"")+
+        (o.drills?.length?'<details><summary>My choice drills</summary>'+o.drills.map(a=>'<p><b>'+r(a.question)+'</b></p><p>My choice · '+r(a.answer)+'</p><p>Suggested · '+r(a.suggestion)+'</p>').join("")+'</details>':"");
     }
     let Ie = (e) =>
       e.list.reduce((t, i) => t + (e.best[i] || 0), 0) / e.list.length;
@@ -10933,7 +11003,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       return Object.entries(n?.flowers||{}).map(([index,ids])=>[F[index],ids.filter(id=>Number.isInteger(id)&&daisyAdvice[index]?.[id]).map(id=>({id,tip:daisyAdvice[index][id]}))]).filter(([,tips])=>tips.length)
     }
     function daisyResults(){
-      const groups=daisyGroups();
+      const groups=daisyGroups().filter(([name])=>name===F[selectedType]);
       if(!groups.length)return "";
       return '<section class="petalBook"><h3>Daisy wisdom</h3>'+groups.map(([name,tips])=>'<h4>'+r(name)+'</h4>'+tips.map(({id,tip})=>'<p><img alt="" src="'+daisySprites[id%4].toDataURL()+'"><span>'+r(tip)+'</span></p>').join("")).join("")+'</section>';
     }
@@ -10950,18 +11020,18 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
                 ? "Ready to graduate"
                 : "One more round";
       (Z(
-        "My Interview \xB7 " + We(o.list.length),
+        F[selectedType]+" · " + We(o.list.length),
         d,
         "<h3>" +
           Number(e.toFixed(1)) +
-          "% overall</h3><p>" +
+          "% practice progress</h3>"+reviewHighlights()+"<p>" +
           (t
             ? "You reached the 70% goal."
             : "Retry only topics below 70%. Your best scores carry over.") +
-          '</p><div class="vtag">Your results by topic</div>' +
+          '</p><p class="vnote">Practice progress averages your best score on each topic, including self-checks. It measures practice in Nim’s InterVerse.</p><div class="vtag">Your results by topic</div>' +
           o.list
             .map((a) => {
-              let h = n.history.filter((g) => g.i === a),
+              let h = session.history.filter((g) => g.i === a),
                 s = h[0].score,
                 u = o.best[a] - s;
               return (
@@ -11003,22 +11073,22 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
             : t
               ? "Graduate with Nim \u2192"
               : "Retry missed topics") +
-          '</button><button id="vDashboard">My Interview</button></div><button id="vHot" class="vhot">Interview Me Like You Mean It</button><p class="vnote">Optional follow-ups \xB7 No effect on your grade. Scores reflect practice only.</p><div class="vrow"><button id="vDownload">Download workbook</button><button id="vRepeat">Practice again</button></div>'+daisyResults(),
+          '</button><button id="vDashboard">Change interview type</button></div><button id="vHot" class="vhot">Interview Me Like You Mean It</button><p class="vnote">Optional follow-ups \xB7 No effect on your grade. Scores reflect practice only.</p><div class="vrow"><button id="vDownload">Download workbook</button><button id="vRepeat">Practice again</button></div>'+daisyResults(),
         te,
       ),
         (c("vDownload").onclick = () => {
-          Ue(p);c("vDownload").remove();
+          Ue(p,selectedType);c("vDownload").remove();
           const book=p.querySelector(".petalBook");
           if(book)book.before(p.querySelector(".aiFiles"));
           p.querySelector(".aiFiles")?.scrollIntoView({block:"nearest"});p.querySelector(".aiFiles a")?.focus();
         }),
-        (c("vDashboard").onclick = te),
+        (c("vDashboard").onclick = chooseInterview),
         (c("vRepeat").onclick = () => {
           let a = o.list.slice();
-          ((n.archive ??= []).push(...n.history, ...n.mock),
-            (n.history = []),
-            (n.mock = []),
-            (o = n.exam =
+          ((n.archive ??= []).push(...session.history, ...session.mock),
+            (session.history = []),
+            (session.mock = []),
+            (o = session.exam =
               {
                 list: a,
                 queue: a.slice(),
@@ -11047,27 +11117,32 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
     function Ne() {
       (delete o.current, delete o.pending, (o.hotMode = !1), I(), je());
     }
-    function Ue(e) {
+    function Ue(e,track=null) {
       if (!n) return;
-      let t = [...(n.retiredDrafts||[])],
-        i = [...(n.archive || []), ...n.history, ...n.mock],
+      const included=id=>track===null||b(id)===track;
+      const parts=Object.entries(n.interviews).filter(([id])=>track===null||Number(id)===track).map(([,part])=>part);
+      const practice=parts.flatMap(part=>part.mock);
+      let t = (n.retiredDrafts||[]).filter(row=>track===null||row.track===F[track]),
+        i = [...(n.archive || []), ...parts.flatMap(part=>part.history), ...practice].filter(turn=>included(turn.i)),
         d = new Set([
-          ...(o?.list || []),
+          ...parts.flatMap(part=>part.exam?.list||[]),
           ...n.ids,
           ...n.studied,
           ...i.map((s) => s.i),
         ]);
-      o &&
+      for(const part of parts)if(part.exam){
+        const o=part.exam;
         t.push({
-          track: "My Interview",
+          track: x(o.list[0]),
           title: "My progress",
           report:
             (o.list.every((s) => o.best[s] != null)
-              ? "Best overall \xB7 " + Number(Ie(o).toFixed(1)) + "%"
+              ? "Practice progress · " + Number(Ie(o).toFixed(1)) + "%"
               : "Practice in progress") +
             `
 
 ` +
+            progressByMethod(part).join("\n")+"\n"+
             o.list.map(
               (s) =>
                 x(s) +
@@ -11078,13 +11153,16 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
             ).join(`
 `),
         });
+      }
       for (let s of d) {
+        if(!included(s))continue;
+        const o=n.interviews[b(s)]?.exam;
         let u = C(s),
           [, g, k] = G(s),
           j = [
             P(s),
             E(s),
-            D(s),
+            openingPrompt(s),
             g,
             k,
             u?.scenario,
@@ -11097,7 +11175,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         for (let L of i)
           L.i === s &&
             j.push(
-              (n.mock.includes(L)
+              (practice.includes(L)
                 ? "Extra practice"
                 : "Round " + (L.round + 1)) +
                 " \xB7 " +
@@ -11110,6 +11188,8 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
               ...Me(L),
             );
         const draft=o?.current?.i===s?o.current:o?.drafts?.[s]||o?.related?.[s];
+        if(draft?.initial)j.push(draft.initial.text,"First answer · "+draft.initial.answer,"Follow-up · "+draft.text);
+        for(const drill of o?.drills||[])if(drill.i===s)j.push("Optional drill · Ungraded",drill.question,drill.answer,"Suggested · "+drill.suggestion);
         (draft?.answer && j.push("Draft · " + draft.answer),
           t.push({
             track: x(s) + (u ? " \xB7 Personalized" : " \xB7 Standard"),
@@ -11120,7 +11200,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
           }));
       }
       function a(s, u) {
-        if (u?.exam)
+        if ((track===null||Number(s)===track)&&u?.exam)
           for (let g of [
             ...u.history,
             ...u.mock,
@@ -11138,9 +11218,9 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
         s !== "combined" && a(s, u.legacy || u);
       if (S) for (let [s, u] of Object.entries(S.tracks)) a(s, u.round);
       let h = T.notebook().filter(
-        (s) => s.answer || s.feedback || !d.has("a" + s.id),
+        (s) => (track===null||s.track===F[track])&&(s.answer || s.feedback || !d.has("a" + s.id)),
       );
-      const blooms=daisyGroups().map(([name,tips])=>({track:"Daisy wisdom",title:name,report:tips.map(({tip},i)=>(i+1)+". "+tip).join("\n\n")}));
+      const blooms=daisyGroups().filter(([name])=>track===null||name===F[track]).map(([name,tips])=>({track:"Daisy wisdom",title:name,report:tips.map(({tip},i)=>(i+1)+". "+tip).join("\n\n")}));
       (t.length || h.length || blooms.length) && Je(l, e, [...t, ...h,...blooms], ne(), T.labels);
     }
     function Ve() {
@@ -11180,7 +11260,7 @@ You\u2019ll prepare questions that reveal what success looks like, what\u2019s d
       over: O,
       onPause: pe,
       files: Ue,flower:rememberFlower,daisyGroups,
-      dashboard: te,
+      dashboard: chooseInterview,
     };
   }
   return ct(ut);
@@ -11383,7 +11463,7 @@ const parkKeys=(()=>{
       const list=stops(root);
       const match=sel=>list.find(el=>el.matches(sel));
       const start=match('#vAdd,#vResume,#vWalk,.petalX,#resetCancel,#skipFilm')||
-        match('#vBack')||match('#vItems [aria-pressed=true]')||match('#vItems button,.vchoice input')||
+        match('#vBack,[data-interview]')||match('#vItems [aria-pressed=true]')||match('#vItems button,.vchoice input')||
         match('#vMedia .vhot')||match('#vText')||
         match('#vNext.vgold,#vAnother.vgold,#vAction,#vBegin,#vDone')||
         match('#vNext,#vReturn,#vAll,#shuffleView,#jobTitle')||

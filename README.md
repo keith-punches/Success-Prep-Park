@@ -6,7 +6,7 @@ I’m Keith Punches. I built this game from 27 years of recruiting experience to
 
 If you’re looking for work, please keep your money and enjoy the game. Sharing it with a friend helps, too. [Why I built this](https://www.patreon.com/NimsInterVerse/posts/everyone-someone-178226180) · [Support Nim on Patreon](https://www.patreon.com/NimsInterVerse)
 
-**Example practice run** — Take *Your opening pitch* from Recruiter Screen, add *Setting priorities* from Manager Screen, then open **My Interview**. Practice both topics together and take your workbook with you.
+**Example practice run** — Take *Your opening pitch* from Recruiter Screen, add *Setting priorities* from Manager Screen, then open **My Interview**. Choose **Recruiter Screen** to rehearse your pitch. Use **Change interview type** to switch to **Manager Screen**. Your drafts and progress stay with each type.
 
 ## Run your own copy
 
@@ -121,13 +121,22 @@ The maze uses a fixed perspective camera 36° from overhead. Raised hedges cast 
 | Navigate menus | Tab, Shift+Tab, or arrows. Enter selects. Esc closes or resumes. |
 | Practice | On a choice, use ↑ ↓ for answers and ← → for questions. In a text box, Enter adds a line and Ctrl+Enter or ⌘+Enter requests review. |
 
-Open **My Interview** from any maze or the interview types page. Review your picks and choose **Start My Interview**. You can move between questions, return to drafts, and add unscored follow-ups. Standard questions use self-review. Finish the questions to see results and download your workbook as PDF or Word. Score **70%** to graduate and save a certificate. Retry missed topics to improve your score.
+### Practice one interview type at a time
+
+Open **My Interview** from a maze, the completion screen or the interview types page. Choose a type with saved questions and select **Start My Interview**. Use **Change interview type** to return to the list. Each job keeps a separate question list, drafts, practice history and results for each type. Older mixed interviews are split by type when opened.
+
+- Speak or type your own answer to the question you saved. Use **Get a hint** for help. Optional choice drills let you practice a decision without changing your answer or score.
+- Nim may ask one follow-up about a missing detail. Answer it or choose **Use my first answer**. Review the feedback, try again or continue. In a private self-check, you mark your own strengths and gaps.
+- On the closing question, ask the interviewer something you want to know. Example questions stay behind a hint. The simulated interviewer reply uses local practice scenarios and does not represent the employer.
+- Review results by topic and download the workbook. AI reviews and self-checks are listed separately. The 70% graduation goal uses the best main response score on each topic, including self-checks. Follow-ups and optional choice drills are ungraded.
+
+Run the interview checks with `node --test interview-flow.test.cjs` using Node.js 20 or later. They exercise the interview module with synthetic questions, simulated coaching and a minimal dialog. No accounts or network access are needed.
 
 ### Hear your questions
 
 **Read aloud** is on by default in My Interview. Choose Marin, Cedar, or an available English device voice. Select a speed from 0.75× to 1.5×. Replay, pause or resume a question at any time. The AI-generated interviewer reads the prompt on screen. Choosing **Text** or **Voice** controls how you answer. Recording stops narration before microphone access. Muting game sound silences the interviewer too.
 
-With Marin or Cedar selected, the game can send the first question to OpenAI when you open My Interview, then prepare the next while you answer. The narration request contains the question and voice choice alongside your check-in ticket. It sends no separate documents, recorded response or answer history. Up to 24 recent clips stay in memory for replay and are cleared on job change, sign-out, page exit or turning off reading. Choose **Device voice** for local playback. If cloud narration is unavailable, Nim tries an installed English voice. Text stays visible even when no voice is available.
+With Marin or Cedar selected, the game can send the first question to OpenAI when you select an interview type, then prepare the next while you answer. The narration request contains the question and voice choice alongside your check-in ticket. It sends no separate documents, recorded response or answer history. Up to 24 recent clips stay in memory for replay and are cleared on job change, sign-out, page exit or turning off reading. Choose **Device voice** for local playback. If cloud narration is unavailable, Nim tries an installed English voice. Text stays visible even when no voice is available.
 
 ## What the connected game adds
 
@@ -137,7 +146,7 @@ The live deployment uses separate services for attendance, résumé-based exampl
 
 - On the original hosted site, entry shares your first name, email, and activity times with the operator for attendance. The email is self-reported. It is not a password or identity check.
 - After check-in, paste or upload **both a résumé and a job description** (PDF, DOCX or TXT, up to 8 MB and 40–20,000 characters each). Review the extracted text and remove contact details and confidential information before consenting.
-- The original files stay on your device. Reviewed text can go to TypeSafe AI (Jev) for route planning, matching job requirements to résumé passages and identifying practice opportunities. OpenAI uses reviewed text and available matches to write coaching content. For previously saved jobs, choose **Enable Jev matching** under **My jobs** to opt in to matching. Existing personalized questions are retained. Transcription sends recorded audio, and AI review sends submitted responses and relevant context.
+- The original files stay on your device. Reviewed text can go to TypeSafe AI (Jev) for route planning, matching job requirements to résumé passages and identifying practice opportunities. OpenAI uses reviewed text and available matches to write coaching content. For previously saved jobs, choose **Enable Jev matching** under **My jobs** to opt in to matching. Existing personalized questions are retained. Transcription sends recorded audio, and AI review sends submitted responses and relevant context. Later reviews may include excerpts from up to three earlier AI-reviewed answers for the current interview type. Uncheck **Include excerpts** to turn that off. A follow-up review includes the original exchange. Drafts and private self-checks are excluded from AI review history.
 - Saving is optional and local to this browser. Saved jobs include the full reviewed résumé and job descriptions, drafts, answers and progress. Anyone with this browser and the same email can reopen them. Leave saving off on shared devices. A reset leaves attendance records and downloaded files intact.
 - An earlier saved plan with both sets of excerpts remains available separately. To build a reusable library, supply your full reviewed résumé once.
 - The browser checks that the two inputs contain distinct text. It cannot authenticate a résumé or job posting. A disconnected preview requires both inputs and uses built-in questions without sending the documents to a coach.
